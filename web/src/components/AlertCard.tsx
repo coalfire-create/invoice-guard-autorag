@@ -41,7 +41,7 @@ function FactRow({ f, active, onPick }: { f: Fact; active: boolean; onPick: () =
         onClick={onPick}
         aria-current={active}
         title={f.note ? scrub(f.note) : undefined}
-        className={`flex w-full items-center gap-4 rounded-[14px] px-3 py-2 text-left transition-colors duration-150 ${
+        className={`flex w-full items-center gap-4 rounded-[14px] px-3 py-1.5 text-left transition-colors duration-150 ${
           active ? "bg-paper" : "hover:bg-soft"
         }`}
       >
@@ -57,9 +57,9 @@ function FactRow({ f, active, onPick }: { f: Fact; active: boolean; onPick: () =
             <span className="block truncate text-[13px] text-muted">{scrub(f.note)}</span>
           ) : null}
         </span>
-        <span className="flex shrink-0 flex-col items-end gap-1">
-          <StatusChip status={f.status} />
+        <span className="flex shrink-0 items-center gap-2">
           <span className="text-[12px] text-muted">이력 {f.seen_count ?? 0}건</span>
+          <StatusChip status={f.status} />
         </span>
         <span className="shrink-0 text-[20px] leading-none text-[#b0b8c1]" aria-hidden>
           ›
@@ -166,7 +166,7 @@ export function AlertCard({
 
       <Timeline items={r.timeline} onPickCitation={onPickCitation} />
 
-      <div className="mt-4">
+      <div className="mt-3">
         <VerifyLine v={verify} />
       </div>
 
