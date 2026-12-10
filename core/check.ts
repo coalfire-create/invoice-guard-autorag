@@ -1,0 +1,29 @@
+// core/check.ts — ours 파이프라인: 사실 추출(Qwen qwen3.7-plus) → 사실별 검색(AutoRAG Lite) → 대조·인용 검사 → 등급(규칙) → 설명(Qwen qwen3.8-flash).
+import path from "node:path";
+import { extractFacts } from "./extract.js";
+import { compareFacts, verifyCitations, type FactResult, type TimelineEntry } from "./compare.js";
+import { decideRisk, type Risk } from "./risk.js";
+import { explain } from "./explain.js";
+
+export interface CheckResult {
+  id: string; file: string; mode: "ours" | "llm_only" | "naive_rag";
+  vendor: { id: string; name: string } | null; risk: Risk;
+  facts: FactResult[]; headline: string; summary: string; timing_ms: number;
+  timeline?: TimelineEntry[]; claims?: string[];
+}
+
+export async function checkOurs(emlPath: string): Promise<CheckResult> {
+  const t0 = Date.now();
+  const doc = await extractFacts(emlPath);
+  const cmp = await compareFacts(doc.facts, doc.id);
+  const facts = verifyCitations(cmp.facts, cmp.hits);
+  const dec = decideRisk(doc.facts, cmp.vendor, facts, cmp.flags);
+  const summary = await explain(doc.id, dec.risk, dec.headline, cmp.vendor, facts, dec.reasons);
+  return {
+    id: doc.id, file: path.basename(emlPath), mode: "ours",
+    vendor: cmp.vendor ? { id: cmp.vendor.id, name: cmp.vendor.name } : null,
+    risk: dec.risk, headline: dec.headline, facts, summary, timing_ms: Date.now() - t0,
+    ...(cmp.timeline.length ? { timeline: cmp.timeline } : {}),
+    claims: doc.facts.claims,
+  };
+}
