@@ -1,0 +1,43 @@
+{
+ "id": "T16",
+ "mode": "ours",
+ "vendor": {
+  "id": "V8",
+  "name": "Saigon Pepper Export JSC"
+ },
+ "risk": "green",
+ "headline": "계좌가 바뀌었지만 10/14 공문과 전화 확인 기록이 있습니다. (거래처 대장에는 아직 미반영)",
+ "facts": [
+  {
+   "field": "sender.domain",
+   "value": "saigonpepper.vn",
+   "status": "match",
+   "expected": "saigonpepper.vn",
+   "seen_count": 6,
+   "citations": []
+  },
+  {
+   "field": "bank.account",
+   "value": "1191 0000 772651",
+   "status": "changed_with_notice",
+   "expected": "1191 0000 772651",
+   "seen_count": 3,
+   "citations": [
+    {
+     "file": "data/biz/notices/V8_bank_change_letter_20261014.pdf",
+     "quote": "Account No.: 1191 0000 772651"
+    },
+    {
+     "file": "data/biz/chat/KakaoTalk_한빛푸드 구매·재무.txt",
+     "quote": "호치민 본사 번호(+84-28-3822-5519)로 전화해서 란 씨랑 재무 담당 확인했어요"
+    },
+    {
+     "file": "data/biz/invoices/V8-202601-01.pdf",
+     "quote": "Account No.: 0071 0012 84529"
+    }
+   ]
+  }
+ ],
+ "summary": "1월 송장은 Vietcombank 계좌였고 10월 14일 CFO 서명 공문으로 BIDV로 바뀌었습니다. 같은 날 본사 번호로 전화 확인한 기록이 있어 정상으로 봅니다.",
+ "timing_ms": 3890
+}

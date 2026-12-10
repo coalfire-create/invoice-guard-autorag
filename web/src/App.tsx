@@ -1,0 +1,192 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { AskLine, CheckResult, Citation, Trace, VerifyEvent, VerifyState } from "./types";
+import { askStream, openEvents, probeServer } from "./api";
+import { mockAsk, startMockStream } from "./mock";
+import { Inbox } from "./components/Inbox";
+import { AlertCard } from "./components/AlertCard";
+import type { AskState } from "./components/AskPanel";
+import { SourceViewer } from "./components/SourceViewer";
+import { TraceLog, type TraceRow } from "./components/TraceLog";
+
+type Conn = "checking" | "live" | "mock";
+const MAX_TRACES = 300;
+
+function reduceVerify(prev: VerifyState | undefined, v: VerifyEvent): VerifyState {
+  const base: VerifyState = prev ?? { phase: "running", text: "", citations: [], revisions: 0 };
+  switch (v.event) {
+    case "start":
+      return { phase: "running", text: "", citations: [], revisions: 0 };
+    case "preliminary":
+      return { ...base, phase: "running", text: v.text ?? base.text, citations: v.citations ?? base.citations };
+    case "revision":
+      return { ...base, phase: "running", text: v.text ?? base.text, citations: v.citations ?? base.citations, revisions: base.revisions + 1 };
+    case "complete":
+      return {
+        ...base,
+        phase: base.revisions > 0 ? "reinforced" : "confirmed",
+        text: v.text ?? base.text,
+        citations: v.citations ?? base.citations,
+        ms: v.ms,
+      };
+    case "error":
+      return { ...base, phase: "error", text: v.text ?? "검증 중 오류가 났습니다." };
+    default:
+      return base;
+  }
+}
+
+export default function App() {
+  const [conn, setConn] = useState<Conn>("checking");
+  const [results, setResults] = useState<CheckResult[]>([]);
+  const [selected, setSelected] = useState<string | null>(() => new URLSearchParams(location.search).get("doc"));
+  const [activeFact, setActiveFact] = useState<number | null>(null);
+  const [citation, setCitation] = useState<Citation | null>(null);
+  const [traces, setTraces] = useState<TraceRow[]>([]);
+  const [verify, setVerify] = useState<Record<string, VerifyState>>({});
+  const [asks, setAsks] = useState<Record<string, AskState>>({});
+  const seq = useRef(0);
+  const pinned = useRef(selected !== null);
+
+  const pushTrace = useCallback((t: Trace) => {
+    seq.current += 1;
+    const row = { ...t, ts: t.ts ?? new Date().toISOString(), seq: seq.current };
+    setTraces((xs) => [row, ...xs].slice(0, MAX_TRACES));
+  }, []);
+
+  const onResult = useCallback((r: CheckResult) => {
+    const row = { ...r, receivedAt: r.receivedAt ?? new Date().toISOString() };
+    setResults((xs) => [row, ...xs.filter((x) => x.id !== r.id)]);
+    if (!pinned.current) {
+      setSelected(r.id);
+      setActiveFact(null);
+      setCitation(null);
+    }
+  }, []);
+
+  const onVerify = useCallback((v: VerifyEvent) => {
+    setVerify((m) => ({ ...m, [v.id]: reduceVerify(m[v.id], v) }));
+  }, []);
+
+  // 서버 확인 → 실시간 / 목업
+  useEffect(() => {
+    let stop: (() => void) | null = null;
+    let cancelled = false;
+    probeServer().then((list) => {
+      if (cancelled) return;
+      const handlers = { onResult, onTrace: pushTrace, onVerify };
+      if (list) {
+        setConn("live");
+        setResults(list);
+        if (!pinned.current && list[0]) setSelected(list[0].id);
+        stop = openEvents(handlers);
+      } else {
+        setConn("mock");
+        stop = startMockStream(handlers);
+      }
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [onResult, pushTrace, onVerify]);
+
+  const current = useMemo(() => results.find((r) => r.id === selected) ?? null, [results, selected]);
+  const fact = current && activeFact !== null ? (current.facts[activeFact] ?? null) : null;
+
+  const select = (id: string) => {
+    pinned.current = true;
+    setSelected(id);
+    setActiveFact(null);
+    setCitation(null);
+  };
+
+  const pickFact = (i: number) => {
+    if (!current) return;
+    setActiveFact(i);
+    setCitation(current.facts[i]?.citations[0] ?? null);
+  };
+
+  const pickCitation = (c: Citation) => {
+    if (!current) return;
+    // 카드의 사실 행에 있는 인용이면 그 행을 함께 고른다
+    const i = current.facts.findIndex((f) => f.citations.some((x) => x.file === c.file && x.quote === c.quote));
+    if (i >= 0) {
+      setActiveFact(i);
+      setCitation(current.facts[i].citations.find((x) => x.file === c.file && x.quote === c.quote) ?? c);
+    } else {
+      setActiveFact(null);
+      setCitation(c);
+    }
+  };
+
+  const ask = async (question: string) => {
+    if (!current) return;
+    const id = current.id;
+    const add = (l: AskLine) => setAsks((m) => ({ ...m, [id]: { ...m[id], lines: [...(m[id]?.lines ?? []), l] } }));
+    setAsks((m) => ({ ...m, [id]: { question, running: true, lines: [] } }));
+    try {
+      if (conn === "live") await askStream(id, question, add);
+      else await mockAsk(current, add, pushTrace);
+      setAsks((m) => ({ ...m, [id]: { ...m[id], running: false } }));
+    } catch (e) {
+      setAsks((m) => ({ ...m, [id]: { ...m[id], running: false, error: (e as Error).message } }));
+    }
+  };
+
+  // 사실 행 밖에서 고른 인용(에이전트 답변)도 출처 뷰어에 보여 준다
+  const viewerFact = fact ?? (citation ? { field: "에이전트 인용", value: null, status: "match", citations: [citation] } : null);
+
+  return (
+    <div className="flex h-full flex-col">
+      <header className="weave flex items-center gap-4 px-5 py-3 text-sheet">
+        <p className="whitespace-nowrap text-lg font-black tracking-tight">송금지기</p>
+        <p className="hidden text-sm text-sheet/75 md:block">송금 전에, 과거 메일·송장·공문과 먼저 대조합니다</p>
+        <p className="ml-auto flex items-center gap-2 text-xs">
+          {conn === "live" ? (
+            <>
+              <span className="h-2 w-2 rounded-full bg-[#7fd1c0]" />
+              서버 연결됨, inbox 폴더 감시 중
+            </>
+          ) : conn === "mock" ? (
+            <>
+              <span className="h-2 w-2 rounded-full bg-amber-ink" />
+              목업 모드: 서버(8787)가 꺼져 있어 예시 3건으로 보여 줍니다
+            </>
+          ) : (
+            <>서버 확인 중…</>
+          )}
+        </p>
+      </header>
+
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)_440px]">
+        <Inbox items={results} selected={selected} onSelect={select} verify={verify} />
+
+        <main className="min-h-0 overflow-y-auto px-6 py-6">
+          {current ? (
+            <div className="mx-auto max-w-[860px]">
+              <AlertCard
+                key={current.id}
+                r={current}
+                activeFact={activeFact}
+                onPickFact={pickFact}
+                verify={verify[current.id]}
+                ask={asks[current.id]}
+                onAsk={ask}
+                onPickCitation={pickCitation}
+              />
+            </div>
+          ) : (
+            <div className="mx-auto mt-16 max-w-md text-center text-sm leading-6 text-muted">
+              {conn === "checking" ? "서버를 확인하고 있습니다." : "왼쪽에서 문서를 고르면 경고 카드가 열립니다."}
+            </div>
+          )}
+        </main>
+
+        <div className="grid min-h-0 grid-rows-[minmax(0,1fr)_minmax(0,44vh)] border-l border-rule lg:h-auto">
+          <SourceViewer fact={viewerFact} citation={citation} onPickCitation={pickCitation} mock={conn === "mock"} />
+          <TraceLog rows={traces} mock={conn === "mock"} />
+        </div>
+      </div>
+    </div>
+  );
+}
