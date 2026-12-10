@@ -28,6 +28,8 @@ export interface CheckResult {
   facts: Fact[];
   summary: string;
   timing_ms?: number;
+  /** (선택) 이력 타임라인 */
+  timeline?: TimelineItem[];
   /** 화면에서만 쓰는 도착 시각 */
   receivedAt?: string;
 }
@@ -75,4 +77,35 @@ export interface SourceDoc {
   file: string;
   kind: SourceKind;
   text: string;
+}
+
+// GET /api/eval (eval/results/summary.json, CONTRACT 확정 사항 6)
+export type ModeName = "ours" | "naive_rag" | "llm_only";
+export interface ModeScore {
+  detect: number;
+  false_alarm: number;
+  legit_change_fa: number;
+  grade_match: number;
+  citation_acc: number;
+  avg_ms: number;
+  by_type: Record<string, [number, number]>;
+}
+export interface EvalSummary {
+  generated_at?: string;
+  n?: number;
+  modes: Partial<Record<ModeName, ModeScore>>;
+}
+
+export interface TimelineItem {
+  date: string;
+  field: string;
+  value: string | number;
+  file: string;
+}
+
+/** 비교 토글: 다른 방식으로 돌린 판정 */
+export interface ModeVerdict {
+  risk: Risk;
+  headline: string;
+  timing_ms?: number;
 }

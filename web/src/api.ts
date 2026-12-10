@@ -1,5 +1,5 @@
 // 서버(8787, Vite 프록시 /api) 연결. 서버가 없으면 App이 목업 모드로 바꾼다.
-import type { AskLine, CheckResult, SourceDoc, Trace, VerifyEvent } from "./types";
+import type { AskLine, CheckResult, EvalSummary, ModeVerdict, SourceDoc, Trace, VerifyEvent } from "./types";
 
 export interface StreamHandlers {
   onResult: (r: CheckResult) => void;
@@ -97,4 +97,36 @@ export async function askStream(
       /* 무시 */
     }
   }
+}
+
+/** GET /api/eval → summary.json. 없으면(404 등) null */
+export async function fetchEval(): Promise<EvalSummary | null> {
+  try {
+    const r = await fetch("/api/eval");
+    if (!r.ok || !(r.headers.get("content-type") ?? "").includes("json")) return null;
+    const j = await r.json();
+    return j && typeof j === "object" && j.modes ? (j as EvalSummary) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 시험 문서 경로. 결과에 경로가 없으면 서버 작업 트리 기준 시험 폴더로 본다(CONTRACT 확정 4: 상대 경로는 서버 루트 기준) */
+export function emlPathOf(r: CheckResult): string {
+  const anyR = r as CheckResult & { eml?: string };
+  if (anyR.eml) return anyR.eml;
+  const f = r.file ?? `${r.id}.eml`;
+  return f.includes("/") ? f : `eval/biz/tests/${f}`;
+}
+
+/** POST /api/check 를 다른 모드로 (비교 토글) */
+export async function checkWithMode(r: CheckResult, mode: "llm_only" | "naive_rag"): Promise<ModeVerdict> {
+  const res = await fetch("/api/check", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ eml: emlPathOf(r), mode, verify: false }),
+  });
+  if (!res.ok) throw new Error(`판정 요청 실패 (HTTP ${res.status})`);
+  const j = (await res.json()) as CheckResult;
+  return { risk: j.risk, headline: j.headline, timing_ms: j.timing_ms };
 }

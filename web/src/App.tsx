@@ -7,6 +7,7 @@ import { AlertCard } from "./components/AlertCard";
 import type { AskState } from "./components/AskPanel";
 import { SourceViewer } from "./components/SourceViewer";
 import { TraceLog, type TraceRow } from "./components/TraceLog";
+import { EvalView } from "./components/EvalView";
 
 type Conn = "checking" | "live" | "mock";
 const MAX_TRACES = 300;
@@ -44,6 +45,12 @@ export default function App() {
   const [traces, setTraces] = useState<TraceRow[]>([]);
   const [verify, setVerify] = useState<Record<string, VerifyState>>({});
   const [asks, setAsks] = useState<Record<string, AskState>>({});
+  const [view, setView] = useState<"alerts" | "eval">(() => (location.hash === "#eval" ? "eval" : "alerts"));
+  useEffect(() => {
+    const on = () => setView(location.hash === "#eval" ? "eval" : "alerts");
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
   const seq = useRef(0);
   const pinned = useRef(selected !== null);
 
@@ -140,7 +147,24 @@ export default function App() {
     <div className="flex h-full flex-col">
       <header className="weave flex items-center gap-4 px-5 py-3 text-sheet">
         <p className="whitespace-nowrap text-lg font-black tracking-tight">송금지기</p>
-        <p className="hidden text-sm text-sheet/75 md:block">송금 전에, 과거 메일·송장·공문과 먼저 대조합니다</p>
+        <p className="hidden text-sm text-sheet/75 xl:block">송금 전에, 과거 메일·송장·공문과 먼저 대조합니다</p>
+        <nav className="ml-2 flex gap-1 text-sm" aria-label="화면">
+          {(
+            [
+              ["alerts", "경고", "#"],
+              ["eval", "성능 표", "#eval"],
+            ] as const
+          ).map(([k, label, href]) => (
+            <a
+              key={k}
+              href={href}
+              aria-current={view === k ? "page" : undefined}
+              className={`rounded-sm px-3 py-1 font-semibold ${view === k ? "bg-sheet text-ink" : "text-sheet/80 hover:text-sheet"}`}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
         <p className="ml-auto flex items-center gap-2 text-xs">
           {conn === "live" ? (
             <>
@@ -150,7 +174,7 @@ export default function App() {
           ) : conn === "mock" ? (
             <>
               <span className="h-2 w-2 rounded-full bg-amber-ink" />
-              목업 모드: 서버(8787)가 꺼져 있어 예시 3건으로 보여 줍니다
+              목업 모드: 서버가 꺼져 있어 예시 3건으로 보여 줍니다
             </>
           ) : (
             <>서버 확인 중…</>
@@ -158,11 +182,13 @@ export default function App() {
         </p>
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)_440px]">
-        <Inbox items={results} selected={selected} onSelect={select} verify={verify} />
+      <div className={`grid min-h-0 flex-1 grid-cols-1 ${view === "eval" ? "lg:grid-cols-[minmax(0,1fr)_440px]" : "lg:grid-cols-[300px_minmax(0,1fr)_440px]"}`}>
+        {view === "eval" ? null : <Inbox items={results} selected={selected} onSelect={select} verify={verify} />}
 
         <main className="min-h-0 overflow-y-auto px-6 py-6">
-          {current ? (
+          {view === "eval" ? (
+            <EvalView />
+          ) : current ? (
             <div className="mx-auto max-w-[860px]">
               <AlertCard
                 key={current.id}
@@ -182,8 +208,8 @@ export default function App() {
           )}
         </main>
 
-        <div className="grid min-h-0 grid-rows-[minmax(0,1fr)_minmax(0,44vh)] border-l border-rule lg:h-auto">
-          <SourceViewer fact={viewerFact} citation={citation} onPickCitation={pickCitation} mock={conn === "mock"} />
+        <div className={`grid min-h-0 border-l border-rule ${view === "eval" ? "grid-rows-[minmax(0,1fr)]" : "grid-rows-[minmax(0,1fr)_minmax(0,44vh)]"}`}>
+          {view === "eval" ? null : <SourceViewer fact={viewerFact} citation={citation} onPickCitation={pickCitation} mock={conn === "mock"} />}
           <TraceLog rows={traces} mock={conn === "mock"} />
         </div>
       </div>
