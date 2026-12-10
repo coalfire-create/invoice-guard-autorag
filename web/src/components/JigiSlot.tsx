@@ -18,12 +18,29 @@ class Quiet extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-export function JigiSlot({ state, size, onClick, className }: { state: JigiState; size: number; onClick?: () => void; className?: string }) {
+export function JigiSlot({
+  state,
+  size,
+  onClick,
+  className,
+  pulseAt,
+  clipHeight,
+  lift,
+}: {
+  /** 캔버스는 size×size로 그리되 보이는 높이만 줄인다(아래쪽 투명 여백이 내용을 덮지 않게) */
+  clipHeight?: number;
+  lift?: number;
+  state: JigiState;
+  size: number;
+  onClick?: () => void;
+  className?: string;
+  pulseAt?: number;
+}) {
   return (
-    <div className={className} style={{ width: size, height: size }} data-jigi-state={state}>
+    <div className={className} style={{ width: size, height: clipHeight ?? size, overflow: "hidden" }} data-jigi-state={state}>
       <Quiet>
         <Suspense fallback={null}>
-          <Jigi state={state} size={size} onClick={onClick} />
+          <Jigi state={state} size={size} onClick={onClick} pulseAt={pulseAt} lift={lift} />
         </Suspense>
       </Quiet>
     </div>
