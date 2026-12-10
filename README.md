@@ -161,6 +161,10 @@ cp automations.json ~/.autorag/automations.json && autorag automate daemon
 ```
 - `automations.json`의 `paths`를 이 저장소의 `inbox` 절대경로로 바꿔야 합니다.
 
+**실제 메일 연결 (선택)**
+- `.env`에 `MAIL_IMAP_USER`·`MAIL_IMAP_PASS`(Gmail은 2단계 인증 후 앱 비밀번호)를 넣고 `npm run mailwatch` — 시작 이후 새로 온 메일 원문을 `inbox/mail_<uid>.eml`로 저장하고, 위 폴더 감시가 바로 검사합니다.
+- IMAP IDLE로 새 메일을 받고 30초마다 한 번 더 확인합니다. 이미 저장한 메일은 `inbox/.mailwatch_state.json`에 적어 두 번 저장하지 않습니다. 비밀번호·주소는 로그에 찍지 않습니다.
+
 **알아 둘 점**
 - 셸에 이미 `PORT`·`BIZ_DATA_DIR`·`QWEN_*`가 export돼 있으면 `.env`보다 그 값이 먼저 쓰입니다.
 - macOS의 `/tmp` 아래에 받았다면 `BIZ_DATA_DIR`에 `/private/tmp/...` 실제 경로를 쓰세요.
