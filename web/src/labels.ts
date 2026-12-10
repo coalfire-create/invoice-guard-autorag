@@ -84,3 +84,26 @@ export function scrub(s: string | undefined | null): string {
   if (!s) return "";
   return s.replace(/https?:\/\/\S+/gi, "[주소 숨김]").replace(/\bsk-[A-Za-z0-9_-]{8,}/g, "[키 숨김]");
 }
+
+export type ChannelKey = "email" | "pdf" | "image" | "kakao" | "whatsapp" | "messenger";
+
+/** 결과가 들어온 경로. channel이 없으면 파일 확장자로 짐작한다 */
+export function channelOf(r: { channel?: string; messenger?: string; file?: string; id: string }): ChannelKey {
+  const ch = r.channel;
+  if (ch === "messenger") return r.messenger === "kakao" ? "kakao" : r.messenger === "whatsapp" ? "whatsapp" : "messenger";
+  if (ch === "email" || ch === "pdf" || ch === "image") return ch;
+  const f = (r.file ?? "").toLowerCase();
+  if (/\.(png|jpe?g|heic|webp)$/.test(f)) return "image";
+  if (f.endsWith(".pdf")) return "pdf";
+  if (f.endsWith(".txt") || f.endsWith(".json")) return "messenger";
+  return "email";
+}
+
+export const CHANNEL: Record<ChannelKey, { label: string; chip: string }> = {
+  email: { label: "메일", chip: "bg-paper text-ink-soft" },
+  pdf: { label: "PDF", chip: "bg-paper text-ink-soft" },
+  image: { label: "사진", chip: "bg-paper text-ink-soft" },
+  kakao: { label: "카카오톡", chip: "bg-[#FFF9DB] text-[#6b5a00]" },
+  whatsapp: { label: "WhatsApp", chip: "bg-[#E9F8EF] text-[#1d7a46]" },
+  messenger: { label: "메신저", chip: "bg-paper text-ink-soft" },
+};

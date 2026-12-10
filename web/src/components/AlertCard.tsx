@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { CheckResult, Citation, Fact, Risk, VerifyState } from "../types";
-import { RISK, STATUS, fieldLabel, fmtMs, fmtValue, scrub } from "../labels";
+import { RISK, STATUS, channelOf, fieldLabel, fmtMs, fmtValue, scrub } from "../labels";
+import { ChannelChip } from "./ChannelChip";
 import { AskPanel, type AskState } from "./AskPanel";
 import { CompareStrip, type CompareState } from "./CompareStrip";
 import { Timeline } from "./Timeline";
@@ -146,12 +147,15 @@ export function AlertCard({
   onPickCitation: (c: Citation) => void;
 }) {
   const [askOpen, setAskOpen] = useState(false);
+  const ch = channelOf(r);
   return (
     <article className="card px-6 pb-6 pt-6">
       <header className="relative flex items-center gap-5 md:pr-[180px]">
         <RiskIcon risk={r.risk} />
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] text-muted">
+          <p className="flex items-center text-[13px] text-muted">
+            <ChannelChip ch={ch} />
+            <span className="mx-1.5" />
             {r.vendor?.name ?? "거래처 미확인"}
             <span className="mx-1.5">·</span>
             {r.file ?? r.id}
@@ -163,6 +167,7 @@ export function AlertCard({
           </p>
           <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-ink">{RISK[r.risk].say}</h1>
           <p className="mt-1.5 line-clamp-2 text-[15px] leading-6 text-ink-soft">{r.headline}</p>
+          {ch === "image" ? <p className="mt-1 text-[13px] text-muted">사진에서 Qwen이 읽은 글자로 대조했어요</p> : null}
         </div>
         {/* 마스코트 지기(160px) */}
         <JigiSlot state={jigiState} size={208} clipHeight={140} lift={0.42} pulseAt={jigiPulseAt} className="absolute -right-4 -top-6 hidden md:block" />
@@ -174,6 +179,10 @@ export function AlertCard({
             <FactRow key={f.field + i} f={f} active={activeFact === i} onPick={() => onPickFact(i)} />
           ))}
         </ul>
+        {/* 메일이 아니면 발신 주소 행이 없다. 행을 지어내지 않고 이유만 한 줄 */}
+        {ch !== "email" && !r.facts.some((f) => f.field.startsWith("sender.")) ? (
+          <p className="mt-1 text-[13px] text-muted">메일이 아니라 발신 주소는 확인하지 않았어요</p>
+        ) : null}
       </section>
 
       <div className="mt-3 rounded-[16px] bg-soft px-5 py-4">

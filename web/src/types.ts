@@ -30,6 +30,9 @@ export interface CheckResult {
   facts: Fact[];
   summary: string;
   timing_ms?: number;
+  /** 들어온 경로. 없으면 파일 확장자로 짐작 */
+  channel?: "email" | "pdf" | "image" | "messenger" | string;
+  messenger?: "kakao" | "whatsapp" | string;
   /** 메일 본문의 주장(서버 사실 추출 결과) */
   claims?: string[];
   /** (선택) 이력 타임라인 */
@@ -104,6 +107,8 @@ export interface EvalSummary {
   modes: Partial<Record<ModeName, ModeScore>>;
   /** 추가 시험(조용한 계좌 바꿔치기 등). { n, modes: {ours:{detect,false_alarm,grade_match,avg_ms}, …} } 또는 modes 없이 바로 방식별 */
   extra?: ExtraSummary;
+  /** 이메일 밖 경로(PDF·사진·메신저) 시험. extra와 같은 구조 + by_channel */
+  channels?: ExtraSummary & { by_channel?: Record<string, unknown> };
 }
 export interface ExtraSummary {
   n?: number;

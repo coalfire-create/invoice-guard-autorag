@@ -99,3 +99,18 @@ export const WatchIcon = (p: P) => (
     <circle cx="12" cy="13.5" r=".8" />
   </Svg>
 );
+
+export const PhotoIcon = (p: P) => (
+  <Svg {...p}>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <circle cx="9" cy="10" r="1.6" />
+    <path d="m21 16-5-5-7 7" />
+  </Svg>
+);
+export const PdfIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M6 3h9l4 4v14H6z" />
+    <path d="M15 3v4h4" />
+    <path d="M9 13h6M9 16.5h4" />
+  </Svg>
+);
