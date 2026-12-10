@@ -20,6 +20,8 @@ if [[ $# -gt 0 ]]; then
 fi
 
 mkdir -p "$INBOX_DIR"
+# 같은 이름 파일을 지운 직후 다시 넣으면 폴더 감시가 삭제+생성을 한 번의 변경으로 합쳐 create를 놓친다 → 잠깐 쉬었다 넣는다
+sleep "${START_DELAY_SEC:-3}"
 
 drop_doc() {
   local id="$1"
