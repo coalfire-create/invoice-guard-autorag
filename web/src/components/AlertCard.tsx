@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CheckResult, Citation, Fact, Risk, VerifyState } from "../types";
 import { RISK, STATUS, channelOf, fieldLabel, fmtMs, fmtValue, scrub } from "../labels";
 import { ChannelChip } from "./ChannelChip";
@@ -6,6 +6,7 @@ import { AskPanel, type AskState } from "./AskPanel";
 import { CompareStrip, type CompareState } from "./CompareStrip";
 import { Timeline } from "./Timeline";
 import { JigiSlot, type JigiState } from "./JigiSlot";
+import { ClaimsList, DiffBlock, TodoList } from "./CardBlocks";
 
 export const RISK_CIRCLE: Record<Risk, string> = {
   red: "bg-red",
@@ -159,12 +160,19 @@ export function AlertCard({
 }) {
   const [askOpen, setAskOpen] = useState(false);
   const ch = channelOf(r);
+  const wide = useWide();
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // 비교·근거 패널을 열면 본문 맨 아래(패널 위치)로 스크롤
+  useEffect(() => {
+    if (compare || askOpen) bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: "smooth" });
+  }, [!!compare, askOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  const jigi = wide ? { size: 208, clip: 140, pad: "md:pr-[196px]" } : { size: 160, clip: 112, pad: "md:pr-[150px]" };
   return (
-    <article className="card px-6 pb-6 pt-6">
-      <header className="relative flex items-center gap-5 md:pr-[180px]">
+    <article className="card flex h-full min-h-0 flex-col overflow-hidden">
+      <header className={`relative flex shrink-0 items-center gap-5 px-6 pb-4 pt-6 ${jigi.pad}`}>
         <RiskIcon risk={r.risk} />
         <div className="min-w-0 flex-1">
-          <p className="flex items-center text-[13px] text-muted">
+          <p className="flex flex-wrap items-center gap-y-1 text-[13px] text-muted">
             <ChannelChip ch={ch} />
             <span className="mx-1.5" />
             {r.vendor?.name ?? "거래처 미확인"}
@@ -180,48 +188,74 @@ export function AlertCard({
           <p className="mt-1.5 line-clamp-2 text-[15px] leading-6 text-ink-soft">{r.headline}</p>
           {ch === "image" ? <p className="mt-1 text-[13px] text-muted">사진에서 Qwen이 읽은 글자로 대조했어요</p> : null}
         </div>
-        {/* 마스코트 지기(160px) */}
-        <JigiSlot state={jigiState} size={208} clipHeight={140} lift={0.42} pulseAt={jigiPulseAt} className="absolute -right-4 -top-6 hidden md:block" />
+        {/* 마스코트 지기: 카드 안 오른쪽 위(잘리지 않게 카드 테두리 안에 둔다) */}
+        <JigiSlot
+          state={jigiState}
+          size={jigi.size}
+          clipHeight={jigi.clip}
+          lift={0.42}
+          pulseAt={jigiPulseAt}
+          className="absolute right-3 top-3 hidden md:block"
+        />
       </header>
 
-      <section className="mt-4" aria-label="사실별 대조">
-        <ul className="-mx-3">
-          {r.facts.map((f, i) => (
-            <FactRow key={f.field + i} f={f} active={activeFact === i} onPick={() => onPickFact(i)} />
-          ))}
-        </ul>
-        {/* 메일이 아니면 발신 주소 행이 없다. 행을 지어내지 않고 이유만 한 줄 */}
-        {ch !== "email" && !r.facts.some((f) => f.field.startsWith("sender.")) ? (
-          <p className="mt-1 text-[13px] text-muted">메일이 아니라 발신 주소는 확인하지 않았어요</p>
-        ) : null}
-      </section>
+      <div ref={bodyRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pb-4">
+        <DiffBlock r={r} />
 
-      <div className="mt-3 rounded-[16px] bg-soft px-5 py-4">
-        <p className="whitespace-pre-line text-[15px] leading-[1.65] text-ink-soft">{scrub(r.summary)}</p>
-        {r.claims?.length ? (
-          <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-muted">
-            <span className="font-semibold text-ink-soft">{ch === "email" ? "메일의 요구" : ch === "kakao" || ch === "whatsapp" || ch === "messenger" ? "메시지의 요구" : "문서의 요구"}</span> {r.claims.map((c) => scrub(c)).join(" / ")}
+        <div className="grid gap-5 rounded-[16px] bg-soft px-5 py-4 xl:grid-cols-2">
+          <TodoList r={r} />
+          <ClaimsList claims={r.claims} ch={ch} />
+        </div>
+
+        <section aria-label="사실별 대조">
+          <ul className="-mx-3">
+            {r.facts.map((f, i) => (
+              <FactRow key={f.field + i} f={f} active={activeFact === i} onPick={() => onPickFact(i)} />
+            ))}
+          </ul>
+          {/* 메일이 아니면 발신 주소 행이 없다. 행을 지어내지 않고 이유만 한 줄 */}
+          {ch !== "email" && !r.facts.some((f) => f.field.startsWith("sender.")) ? (
+            <p className="mt-1 text-[13px] text-muted">메일이 아니라 발신 주소는 확인하지 않았어요</p>
+          ) : null}
+        </section>
+
+        {r.summary ? (
+          <p className="text-[13px] leading-5 text-muted">
+            <span className="mr-1.5 rounded-[5px] bg-violet-wash px-1.5 py-0.5 text-[11px] font-bold text-violet">Qwen 설명</span>
+            {scrub(r.summary).replace(/\s*\n\s*/g, " ")}
           </p>
         ) : null}
+
+        <Timeline items={r.timeline} onPickCitation={onPickCitation} />
+
+        <CompareStrip r={r} state={compare} />
+        <AskPanel r={r} open={askOpen} state={ask} onAsk={onAsk} onPickCitation={onPickCitation} />
       </div>
 
-      <Timeline items={r.timeline} onPickCitation={onPickCitation} />
-
-      <div className="mt-3">
+      <footer className="shrink-0 border-t border-rule-soft px-6 pb-5 pt-3 shadow-[0_-10px_14px_-14px_rgba(0,29,58,0.25)]">
         <VerifyLine v={verify} />
-      </div>
-
-      <div className="mt-4 flex gap-2">
-        <button className="btn-primary flex-1" onClick={() => setAskOpen(true)}>
-          근거 더 보기
-        </button>
-        <button className="btn-secondary flex-1" onClick={onCompare} disabled={!!compare}>
-          다른 방식과 비교
-        </button>
-      </div>
-
-      <CompareStrip r={r} state={compare} />
-      <AskPanel r={r} open={askOpen} state={ask} onAsk={onAsk} onPickCitation={onPickCitation} />
+        <div className="mt-3 flex gap-2">
+          <button className="btn-primary flex-1" onClick={() => setAskOpen(true)}>
+            근거 더 보기
+          </button>
+          <button className="btn-secondary flex-1" onClick={onCompare} disabled={!!compare}>
+            다른 방식과 비교
+          </button>
+        </div>
+      </footer>
     </article>
   );
+}
+
+/** 넓은 화면(1536px 이상)이면 지기를 크게 */
+function useWide(): boolean {
+  const q = "(min-width: 1536px)";
+  const [wide, setWide] = useState(() => (typeof window !== "undefined" ? window.matchMedia(q).matches : true));
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setWide(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return wide;
 }

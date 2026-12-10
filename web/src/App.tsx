@@ -1,7 +1,7 @@
 import { scrub } from "./labels";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AskLine, CheckResult, Citation, Trace, VerifyEvent, VerifyState } from "./types";
-import { askStream, checkWithMode, openEvents, probeServer } from "./api";
+import { askStream, checkWithMode, fetchTraces, openEvents, probeServer } from "./api";
 import { mockAsk, mockCompare, startMockStream } from "./mock";
 import type { CompareSlot, CompareState } from "./components/CompareStrip";
 import { Inbox } from "./components/Inbox";
@@ -114,6 +114,14 @@ export default function App() {
         setResults(list);
         if (list[0]) setSelected((cur) => cur ?? list[0].id);
         stop = openEvents(handlers);
+        // 새로고침해도 실행 기록이 0회로 시작하지 않게: 서버에 /api/traces가 있으면 최근 기록을 먼저 채운다
+        fetchTraces().then((old) => {
+          if (cancelled || !old?.length) return;
+          const sorted = [...old].sort((x, y) => String(y.ts).localeCompare(String(x.ts))).slice(0, MAX_TRACES);
+          // 실시간으로 이미 들어온 줄 뒤(더 오래된 쪽)에 붙인다. seq는 음수로 겹치지 않게
+          const rows = sorted.map((t, i) => ({ ...t, seq: -1 - i }));
+          setTraces((xs) => [...xs, ...rows].slice(0, MAX_TRACES));
+        });
       } else {
         setConn("mock");
         stop = startMockStream(handlers);
@@ -226,7 +234,7 @@ export default function App() {
 
       <div
         className={`grid min-h-0 flex-1 grid-cols-1 gap-4 p-4 ${
-          view === "eval" ? "lg:grid-cols-[minmax(0,1fr)_420px]" : "lg:grid-cols-[296px_minmax(0,1fr)_420px]"
+          view === "eval" ? "lg:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_420px]" : "lg:grid-cols-[256px_minmax(0,1fr)_340px] 2xl:grid-cols-[296px_minmax(0,1fr)_420px]"
         }`}
       >
         {view === "eval" ? null : <Inbox items={results} selected={selected} onSelect={select} verify={verify} />}
