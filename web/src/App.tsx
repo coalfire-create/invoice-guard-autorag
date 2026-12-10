@@ -133,7 +133,8 @@ export default function App() {
     };
   }, [onResult, pushTrace, onVerify]);
 
-  const current = useMemo(() => results.find((r) => r.id === selected) ?? null, [results, selected]);
+  // 고른 문서가 목록에 없으면(주소의 ?doc= 가 틀린 경우 등) 가장 최근 문서를 보여 준다
+  const current = useMemo(() => results.find((r) => r.id === selected) ?? results[0] ?? null, [results, selected]);
   const jigiState: JigiState = useMemo(() => {
     if (!current) return "idle";
     const recent = Date.now() - (lastTraceAt.current[current.id] ?? 0) < 2000;
