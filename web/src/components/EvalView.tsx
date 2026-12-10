@@ -68,8 +68,6 @@ export function EvalView() {
   const modes = ORDER.filter((m) => data.modes[m]);
   const ours = data.modes.ours;
   const naive = data.modes.naive_rag;
-  const delta = ours && naive ? Math.round((rate(ours.detect) - rate(naive.detect)) * 100) : null;
-  const faDelta = ours && naive ? Math.round((rate(naive.false_alarm) - rate(ours.false_alarm)) * 100) : null;
   const example = state === "example";
   // 추가 시험: extra.modes 또는 extra.{ours,naive_rag,llm_only}
   const extra = (() => {
@@ -89,15 +87,33 @@ export function EvalView() {
     { key: "avg_ms", label: "문서당 시간", note: "평균", fmt: (s) => fmtMs(s.avg_ms) },
   ];
 
+  // 큰 숫자 카드: 세 번째는 추가 시험(계좌 한 줄만 바뀐 송장)이 있으면 그 탐지, 없으면 오경보율.
+  // 세 번째가 오경보율이면 두 번째는 겹치지 않게 등급 일치로.
+  const extraFraud = (data.extra as { n_fraud?: number } | undefined)?.n_fraud ?? 6;
+  const hitsOf = (m: ModeName) => {
+    const d = extra?.rows[m]?.detect;
+    return d === undefined ? "–" : `${Math.round(rate(d) * extraFraud)}/${extraFraud}`;
+  };
+  const third = extra
+    ? {
+        label: "계좌 한 줄만 바뀐 송장",
+        value: hitsOf("ours"),
+        sub: `송금지기 ${hitsOf("ours")} · 일반 RAG ${hitsOf("naive_rag")} · Qwen만 ${hitsOf("llm_only")}`,
+        tone: "text-blue",
+      }
+    : {
+        label: "오경보",
+        value: ours ? pct(ours.false_alarm) : "–",
+        sub: `정상 20건 중 잘못 경고 · 일반 RAG ${naive ? pct(naive.false_alarm) : "–"}`,
+        tone: "text-blue",
+      };
+  const second = extra
+    ? { label: "오경보율", value: ours ? pct(ours.false_alarm) : "–", sub: `정상 20건 중 잘못 경고 · 일반 RAG ${naive ? pct(naive.false_alarm) : "–"}` }
+    : { label: "등급 일치", value: ours ? pct(ours.grade_match) : "–", sub: `정답 등급과 같음 · 일반 RAG ${naive ? pct(naive.grade_match) : "–"}` };
   const big: { label: string; value: string; sub: string; tone?: string }[] = [
     { label: "탐지율", value: ours ? pct(ours.detect) : "–", sub: `사기 20건 중 경고한 비율 · 일반 RAG ${naive ? pct(naive.detect) : "–"}` },
-    { label: "오경보율", value: ours ? pct(ours.false_alarm) : "–", sub: `정상 20건 중 잘못 경고 · 정당한 변경 8건 중 ${ours?.legit_change_fa ?? "–"}건` },
-    {
-      label: "같은 Qwen, 일반 RAG 대비",
-      value: delta === null ? "–" : `${delta > 0 ? "+" : ""}${delta}%p`,
-      sub: `탐지율 차이 · 오경보는 ${faDelta === null ? "–" : Math.abs(faDelta)}%p ${faDelta !== null && faDelta < 0 ? "많음" : "적음"}`,
-      tone: delta !== null && delta > 0 ? "text-blue" : "text-ink",
-    },
+    second,
+    third,
   ];
 
   return (
@@ -242,6 +258,9 @@ export function EvalView() {
           </p>
         </section>
       ) : null}
+      <p className="px-2 text-[13px] text-muted">
+        가상 이력 40건(사기 20은 다른 AI가 공개 사례로 출제). 절대 수치보다 같은 Qwen에서의 차이를 보세요.
+      </p>
     </div>
   );
 }
