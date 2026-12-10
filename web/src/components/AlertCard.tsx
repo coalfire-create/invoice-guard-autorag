@@ -3,6 +3,7 @@ import { RISK, STATUS, fieldLabel, fmtMs, fmtValue } from "../labels";
 import { AskPanel, type AskState } from "./AskPanel";
 import { CompareStrip, type CompareState } from "./CompareStrip";
 import { Timeline } from "./Timeline";
+import { BokiSlot, type BokiState } from "./BokiSlot";
 
 const STAMP_COLOR: Record<Risk, string> = {
   red: "text-red",
@@ -90,7 +91,9 @@ export function AlertCard({
   onPickCitation,
   compare,
   onCompare,
+  bokiState,
 }: {
+  bokiState: BokiState;
   compare?: CompareState;
   onCompare: () => void;
   r: CheckResult;
@@ -118,6 +121,8 @@ export function AlertCard({
           </p>
           <h1 className="mt-1.5 text-[22px] font-bold leading-snug tracking-tight text-balance">{r.headline}</h1>
         </div>
+        {/* 마스코트 자리(160px): 머리 높이를 덜 늘리도록 위아래 여백에 걸친다 */}
+        <BokiSlot state={bokiState} size={160} className="-my-4 hidden shrink-0 self-center md:block" />
       </header>
 
       <div className="overflow-x-auto">
