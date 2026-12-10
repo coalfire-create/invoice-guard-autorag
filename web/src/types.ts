@@ -56,7 +56,8 @@ export interface Trace {
   status?: "ok" | "error" | string;
 }
 
-export type VerifyEventName = "start" | "preliminary" | "revision" | "complete" | "error";
+export type VerifyEventName = "start" | "progress" | "preliminary" | "revision" | "complete" | "error" | (string & {});
+export type VerifyStage = "searching" | "preliminary" | "verifying" | "complete" | (string & {});
 
 export interface VerifyEvent {
   id: string;
@@ -64,6 +65,10 @@ export interface VerifyEvent {
   text?: string;
   citations?: Citation[];
   ms?: number;
+  /** 서버 추가 필드: 지금 단계, 에이전트가 연 문서 수, 도구 호출 수 */
+  phase?: VerifyStage;
+  docs?: number;
+  tools?: number;
 }
 
 export interface VerifyState {
@@ -74,6 +79,11 @@ export interface VerifyState {
   ms?: number;
   /** 화면: 검증 시작 시각(경과 초 표시용) */
   startedAt?: number;
+  stage?: VerifyStage;
+  docs?: number;
+  tools?: number;
+  /** 1차 답(preliminary) — 뒤 단계에서도 계속 보여 준다 */
+  prelim?: string;
 }
 
 export interface AskLine {

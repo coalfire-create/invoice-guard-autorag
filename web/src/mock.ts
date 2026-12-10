@@ -69,23 +69,26 @@ async function replayDoc(r: CheckResult, h: StreamHandlers, alive: () => boolean
   if (emitResult) h.onResult({ ...r, receivedAt: now() });
 
   // 에이전트 검증
-  h.onVerify({ id: doc, event: "start", text: "" });
-  await sleep(1400);
+  h.onVerify({ id: doc, event: "start", text: "", phase: "searching", docs: 0 });
+  await sleep(700);
+  if (!alive()) return;
+  h.onVerify({ id: doc, event: "progress", text: "과거 기록 검색 중", phase: "searching", docs: 2 });
+  await sleep(700);
   if (!alive()) return;
   const cites = r.facts.flatMap((f) => f.citations).slice(0, 3);
   h.onTrace(traceFor(doc, "autorag-agent", "qwen3.7-plus", "검증 preliminary", 18300, [3200, 410]));
-  h.onVerify({ id: doc, event: "preliminary", text: `${r.vendor?.name ?? "거래처"} 과거 문서 ${cites.length}건을 찾았습니다.`, citations: cites.slice(0, 1) });
+  h.onVerify({ id: doc, event: "preliminary", phase: "preliminary", docs: 3, text: `${r.vendor?.name ?? "거래처"} 과거 문서 ${cites.length}건을 찾았습니다.`, citations: cites.slice(0, 1) });
   await sleep(1600);
   if (!alive()) return;
   const reinforce = r.risk !== "green";
   if (reinforce) {
     h.onTrace(traceFor(doc, "autorag-agent", "qwen3.8-flash", "검증 revision", 21400, [2900, 380]));
-    h.onVerify({ id: doc, event: "revision", text: "공문·카톡·대장까지 넓혀 다시 찾았습니다.", citations: cites });
+    h.onVerify({ id: doc, event: "revision", phase: "verifying", docs: 5, text: "공문·카톡·대장까지 넓혀 다시 찾았습니다.", citations: cites });
     await sleep(1400);
     if (!alive()) return;
   }
   h.onTrace(traceFor(doc, "autorag-agent", "qwen3.7-plus", "검증 complete", 9100, [1800, 290]));
-  h.onVerify({ id: doc, event: "complete", text: agentConclusion(r), citations: cites, ms: jitter(48800) });
+  h.onVerify({ id: doc, event: "complete", phase: "complete", docs: reinforce ? 6 : 3, text: agentConclusion(r), citations: cites, ms: jitter(48800) });
 }
 
 /** 목업 스트림 시작. 처음엔 3건을 차례로 '받고', 그 뒤로는 trace만 천천히 반복 */

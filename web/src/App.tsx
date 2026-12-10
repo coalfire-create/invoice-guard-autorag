@@ -16,26 +16,37 @@ type Conn = "checking" | "live" | "mock";
 const MAX_TRACES = 300;
 
 function reduceVerify(prev: VerifyState | undefined, v: VerifyEvent): VerifyState {
-  const base: VerifyState = prev ?? { phase: "running", text: "", citations: [], revisions: 0, startedAt: Date.now() };
+  const fresh = (): VerifyState => ({ phase: "running", text: "", citations: [], revisions: 0, startedAt: Date.now(), stage: "searching" });
+  const base: VerifyState = prev ?? fresh();
+  // 모든 이벤트에서 단계·문서 수·도구 수는 늘 최신으로(없으면 그대로)
+  const counts = {
+    stage: v.phase ?? base.stage,
+    docs: typeof v.docs === "number" ? v.docs : base.docs,
+    tools: typeof v.tools === "number" ? v.tools : base.tools,
+  };
+  const done = base.phase !== "running";
   switch (v.event) {
     case "start":
-      return { phase: "running", text: "", citations: [], revisions: 0, startedAt: Date.now() };
+      return { ...fresh(), ...counts, stage: v.phase ?? "searching" };
     case "preliminary":
-      return { ...base, phase: "running", text: v.text ?? base.text, citations: v.citations ?? base.citations };
+      return { ...base, ...counts, phase: "running", stage: v.phase ?? "preliminary", prelim: v.text || base.prelim, text: v.text ?? base.text, citations: v.citations ?? base.citations };
     case "revision":
-      return { ...base, phase: "running", text: v.text ?? base.text, citations: v.citations ?? base.citations, revisions: base.revisions + 1 };
+      return { ...base, ...counts, phase: "running", text: v.text ?? base.text, citations: v.citations ?? base.citations, revisions: base.revisions + 1 };
     case "complete":
       return {
         ...base,
-        phase: base.revisions > 0 ? "reinforced" : "confirmed",
+        ...counts,
+        stage: "complete",
+        phase: base.revisions > 0 || base.stage === "verifying" ? "reinforced" : "confirmed",
         text: v.text ?? base.text,
         citations: v.citations ?? base.citations,
         ms: v.ms,
       };
     case "error":
-      return { ...base, phase: "error", text: v.text ?? "검증 중 오류가 났습니다." };
+      return { ...base, ...counts, phase: "error", text: v.text ?? "검증 중 오류가 났습니다." };
     default:
-      return base;
+      // progress·모르는 이벤트: 숫자와 단계만 갱신(본문·인용은 건드리지 않음). 이미 끝났으면 그대로
+      return done ? base : { ...base, ...counts };
   }
 }
 
