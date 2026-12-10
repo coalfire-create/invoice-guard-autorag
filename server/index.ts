@@ -48,7 +48,7 @@ app.post("/api/check", async (c) => {
     publish({ type: "result", ...r });
     // verify:true → 판정 직후 에이전트 검증을 백그라운드로(대기열, 등급은 안 바꿈)
     if (body?.verify === true) {
-      void runAgent(r.id, verifyQuestion(r.vendor?.name ?? null, r.headline), "검증",
+      void runAgent(r.id, verifyQuestion(r.vendor?.name ?? null, r.facts), "검증",
         (e) => publish({ type: "verify", id: r.id, ...e }));
     }
     return c.json(r);
