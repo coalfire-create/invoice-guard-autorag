@@ -7,8 +7,14 @@ import { emitTrace, safeError } from "./trace.js";
 import { BIZ_DATA_DIR } from "./retrieve.js";
 import type { Citation } from "./compare.js";
 
-export type VerifyEventName = "start" | "preliminary" | "revision" | "complete" | "error";
-export interface AgentEvent { event: VerifyEventName; text: string; citations: Citation[]; ms: number }
+export type VerifyEventName = "start" | "progress" | "preliminary" | "revision" | "complete" | "error";
+export type VerifyPhase = "searching" | "preliminary" | "verifying" | "complete";
+export interface AgentEvent {
+  event: VerifyEventName; text: string; citations: Citation[]; ms: number;
+  phase?: VerifyPhase;  // 지금 단계(추가 필드)
+  docs?: number;        // 지금까지 에이전트가 연(읽기·grep 대상) 서로 다른 문서 수(추가 필드)
+  tools?: number;       // 지금까지 검색·읽기 도구 호출 수(추가 필드)
+}
 
 let agentP: Promise<{ agent: AutoRAGAgent; modelId: string }> | null = null;
 function getAgent() {
@@ -89,42 +95,69 @@ export function runAgent(doc: string, question: string, purpose: string, onEvent
     const t0 = Date.now();
     const ms = () => Date.now() - t0;
     let modelId: string | null = null;
+    let phase: VerifyPhase = "searching";
+    const docSet = new Set<string>(); let tools = 0; let lastProgress = 0;
+    let unsub: (() => void) | null = null;
+    const emit = (e: AgentEvent) => onEvent({ ...e, phase, docs: docSet.size, tools });
     try {
       const { agent, modelId: mid } = await getAgent();
       modelId = mid;
-      onEvent({ event: "start", text: question, citations: [], ms: 0 });
+      // 도구 호출을 구독해 '연 문서 수'를 센다(경로처럼 보이는 인자만, 중복 제거)
+      unsub = agent.subscribe((ev: any) => {
+        if (ev?.type !== "tool_execution_start") return;
+        tools++;
+        let added = false;
+        for (const v of Object.values(ev.args ?? {})) {
+          if (typeof v === "string" && /(\/biz\/|\.(pdf|eml|xlsx|txt|md)$)/i.test(v) && !docSet.has(v)) { docSet.add(v); added = true; }
+        }
+        if (added && Date.now() - lastProgress > 2000) {
+          lastProgress = Date.now();
+          emit({ event: "progress", text: phase === "verifying" ? "공문·카톡·송장 원문 다시 확인 중" : "과거 기록 검색 중", citations: [], ms: ms() });
+        }
+      }) as unknown as () => void;
+      emit({ event: "start", text: question, citations: [], ms: 0 });
       emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} start` });
       let done = false;
-      // 시간 제한: complete가 AGENT_DEADLINE_MS(기본 90초) 안에 안 오면 중단하고, 1차 답 + 그때까지의 정정으로 마감(문구로 표시)
-      const deadline = Number(process.env.AGENT_DEADLINE_MS || 90_000);
+      // 시간 제한: complete가 AGENT_DEADLINE_MS(기본 120초) 안에 안 오면 중단하고, 1차 답 + 그때까지의 정정으로 마감(문구로 표시)
+      const deadline = Number(process.env.AGENT_DEADLINE_MS || 120_000);
       let prelim: { text: string; citations: Citation[] } | null = null;
       const revisions: string[] = [];
       let timedOut = false;
-      const timer = setTimeout(() => { timedOut = true; try { agent.abort(); } catch { /* 무시 */ } }, deadline);
+      // 마감 시각에 바로 complete를 보낸다(abort가 풀리는 데 수십 초 걸릴 수 있어 루프 종료를 기다리지 않음)
+      const finishByDeadline = () => {
+        if (done || !prelim) return;
+        done = true; phase = "complete";
+        const text = `${prelim.text}${revisions.length ? `\n\n${revisions.join("\n")}` : ""}\n\n(검증 단계 ${Math.round(deadline / 1000)}초 제한으로 마감 — 정정 ${revisions.length}건 반영)`;
+        emit({ event: "complete", text, citations: prelim.citations, ms: ms() });
+        emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} complete(시간 제한)` }, { ms: ms() });
+      };
+      const timer = setTimeout(() => { timedOut = true; finishByDeadline(); try { agent.abort(); } catch { /* 무시 */ } }, deadline);
       // 라이브러리는 Jev가 '1차 답으로 충분'이라 보면 검증 단계를 건너뛰고 preliminary 없이 complete만 낸다.
       // 공식 API agent.steer()로 "원문 대조" 지시를 한 번 넣으면 검증 단계가 항상 돌고 1차 답이 preliminary로 나온다(AGENT_FORCE_VERIFY=0이면 끔).
       const forceVerify = process.env.AGENT_FORCE_VERIFY !== "0";
       let steeredOnce = false;
       try {
         for await (const ev of agent.searchDocumentsStream(question + SHORT) as AsyncIterable<any>) {
-          if (timedOut) break;
+          if (timedOut || done) break;
           if (forceVerify && !steeredOnce && ev.type === "progress" && ev.text !== "Reviewing the query.") {
             steeredOnce = agent.steer("1차 답의 각 주장(날짜·계좌·확인 기록)을 공문·카톡·송장 원문으로 한 번 더 대조해 확인할 것.");
           }
           if (ev.type === "progress" && process.env.AGENT_DEBUG) console.log(`  [agent progress ${(ms() / 1000).toFixed(1)}s] ${String(ev.text).slice(0, 140).replace(/\n/g, " ")}`);
           if (ev.type === "preliminary") {
             prelim = { text: String(ev.response?.answer ?? ""), citations: citationsOf(ev.response) };
-            onEvent({ event: "preliminary", text: prelim.text, citations: prelim.citations, ms: ms() });
+            phase = "preliminary";
+            emit({ event: "preliminary", text: prelim.text, citations: prelim.citations, ms: ms() });
+            phase = "verifying";
             emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} preliminary` }, { ms: ms() });
           } else if (ev.type === "revision") {
             const r = ev.revision ?? {};
             const text = [r.op, r.reason, r.replacement].filter(Boolean).join(" · ");
             if (r.op !== "confirm") revisions.push(`정정: ${r.reason ?? ""}${r.replacement ? ` → ${r.replacement}` : ""}`);
-            onEvent({ event: "revision", text, citations: [], ms: ms() });
+            emit({ event: "revision", text, citations: [], ms: ms() });
             emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} revision` }, { ms: ms() });
           } else if (ev.type === "complete") {
-            done = true;
-            onEvent({ event: "complete", text: String(ev.response?.answer ?? ""), citations: citationsOf(ev.response), ms: ms() });
+            done = true; phase = "complete";
+            emit({ event: "complete", text: String(ev.response?.answer ?? ""), citations: citationsOf(ev.response), ms: ms() });
             emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} complete` }, { ms: ms() });
           }
         }
@@ -133,16 +166,13 @@ export function runAgent(doc: string, question: string, purpose: string, onEvent
       } finally {
         clearTimeout(timer);
       }
-      if (!done && timedOut && prelim) {
-        done = true;
-        const text = `${prelim.text}${revisions.length ? `\n\n${revisions.join("\n")}` : ""}\n\n(검증 단계 ${Math.round(deadline / 1000)}초 제한으로 마감 — 정정 ${revisions.length}건 반영)`;
-        onEvent({ event: "complete", text, citations: prelim.citations, ms: ms() });
-        emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} complete(시간 제한)` }, { ms: ms() });
-      }
+      if (timedOut) finishByDeadline();
+      unsub?.(); unsub = null;
       if (!done) throw new Error("에이전트가 최종 답을 내지 않았습니다");
     } catch (e) {
       const msg = safeError(e);
-      onEvent({ event: "error", text: msg, citations: [], ms: ms() });
+      unsub?.(); unsub = null;
+      emit({ event: "error", text: msg, citations: [], ms: ms() });
       emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} error` }, { ms: ms(), status: "error" });
     }
   });
