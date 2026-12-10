@@ -1,10 +1,13 @@
 // core/retrieve.ts — 사실마다 과거 기록 검색. AutoRAG createAutoRAGLite → retrieve (하이브리드: 키워드 BM25 + sparse + 로컬 Qwen3-Embedding-0.6B, 재정렬 안 씀 rerank:false). 인용마다 검색 방법(method) 표시.
 import "dotenv/config";
 import path from "node:path";
+import { realpathSync } from "node:fs";
 import { createAutoRAGLite, type AutoRAGLite } from "@autorag/librarian";
 import { traced } from "./trace.js";
 
-export const BIZ_DATA_DIR = path.resolve(process.env.BIZ_DATA_DIR || path.join(process.cwd(), "data/biz"));
+// 실제 경로로(macOS /tmp → /private/tmp 처럼 심볼릭 링크를 거치면 검색 결과 source와 앞부분이 달라 전부 걸러지던 문제)
+const bizRaw = path.resolve(process.env.BIZ_DATA_DIR || path.join(process.cwd(), "data/biz"));
+export const BIZ_DATA_DIR = (() => { try { return realpathSync(bizRaw); } catch { return bizRaw; } })();
 
 export type Method = "keyword" | "semantic" | "sparse" | "grep" | "hybrid";
 export interface Hit {
