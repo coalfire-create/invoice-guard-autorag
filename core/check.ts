@@ -6,7 +6,7 @@ import { decideRisk, type Risk } from "./risk.js";
 import { explain } from "./explain.js";
 
 export interface CheckResult {
-  id: string; file: string; mode: "ours" | "llm_only" | "naive_rag";
+  id: string; file: string; eml?: string; mode: "ours" | "llm_only" | "naive_rag";
   vendor: { id: string; name: string } | null; risk: Risk;
   facts: FactResult[]; headline: string; summary: string; timing_ms: number;
   timeline?: TimelineEntry[]; claims?: string[];
@@ -20,11 +20,11 @@ export async function checkOurs(emlPath: string): Promise<CheckResult> {
   const facts = verifyCitations(cmp.facts, cmp.hits);
   const dec = decideRisk(doc.facts, cmp.vendor, facts, cmp.flags);
   const t2 = Date.now();
-  const summary = await explain(doc.id, dec.risk, dec.headline, cmp.vendor, facts, dec.reasons);
+  const summary = await explain(doc.id, dec.risk, dec.headline, cmp.vendor, facts, dec.reasons, doc.facts.currency);
   const t3 = Date.now();
   console.log(`[check] ${doc.id} ${dec.risk} 추출 ${((t1 - t0) / 1000).toFixed(1)}s · 검색+대조 ${((t2 - t1) / 1000).toFixed(1)}s · 설명 ${((t3 - t2) / 1000).toFixed(1)}s · 합계 ${((t3 - t0) / 1000).toFixed(1)}s`);
   return {
-    id: doc.id, file: path.basename(emlPath), mode: "ours",
+    id: doc.id, file: path.basename(emlPath), eml: path.resolve(emlPath), mode: "ours",
     vendor: cmp.vendor ? { id: cmp.vendor.id, name: cmp.vendor.name } : null,
     risk: dec.risk, headline: dec.headline, facts, summary, timing_ms: Date.now() - t0,
     ...(cmp.timeline.length ? { timeline: cmp.timeline } : {}),

@@ -10,6 +10,7 @@ import { bus, emitTrace, publish, safeError } from "../core/trace.js";
 import { initRetrieval, BIZ_DATA_DIR, indexLocation } from "../core/retrieve.js";
 import { checkOurs, type CheckResult } from "../core/check.js";
 import { pdfText } from "../core/extract.js";
+import { textify } from "../core/compare.js";
 import { checkBaseline } from "../core/baselines.js";
 import { runAgent, verifyQuestion } from "../core/agent.js";
 import { stream } from "hono/streaming";
@@ -109,6 +110,8 @@ app.get("/api/source", async (c) => {
       else if (/\.(txt|md|csv)$/i.test(abs)) text = await readFile(abs, "utf8");
     } catch (e) { return c.json({ error: safeError(e) }, 500); }
   }
+  // 파싱 사본의 HTML 표(<table><tr><td>)는 행마다 한 줄, 칸은 " | " 로
+  if (/<t(able|r|d)\b/i.test(text)) text = text.replace(/<table[\s\S]*?<\/table>/gi, (t) => t.split(/<\/tr>/i).map(textify).filter(Boolean).join("\n")).replace(/<[^>]+>/g, " ");
   return c.json({ file, kind, text });
 });
 
