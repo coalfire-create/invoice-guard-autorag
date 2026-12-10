@@ -83,7 +83,19 @@ function useElapsed(since: number | undefined, running: boolean): number {
 function VerifyLine({ v }: { v?: VerifyState }) {
   const sec = useElapsed(v?.startedAt, v?.phase === "running");
   if (!v) return <p className="text-[13px] text-muted">AutoRAG 에이전트 검증 대기 중</p>;
+  const docs = v.docs ?? v.citations.length;
+  const meta = (s: number) => (
+    <span className="font-normal tabular-nums text-muted">
+      문서 {docs}개 · {s}초
+    </span>
+  );
   if (v.phase === "running") {
+    const title =
+      v.stage === "verifying"
+        ? "공문·카톡 원문으로 다시 대조하는 중"
+        : v.stage === "preliminary"
+          ? "1차 답을 먼저 찾았어요, 계속 확인하는 중"
+          : "AutoRAG Agent가 과거 문서를 찾는 중";
     return (
       <div className="text-[14px]">
         <p className="flex items-center gap-2 font-semibold text-ink-soft">
@@ -92,20 +104,20 @@ function VerifyLine({ v }: { v?: VerifyState }) {
             <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue" />
             <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue" />
           </span>
-          AutoRAG Agent가 과거 문서를 다시 찾는 중…
-          <span className="font-normal tabular-nums text-muted">{sec}초</span>
-          {v.revisions ? <span className="font-normal text-muted">보강 {v.revisions}회</span> : null}
+          {title}
+          {meta(sec)}
         </p>
-        {v.text ? (
+        {v.prelim ? (
           <p className="mt-1 line-clamp-2 pl-7 text-[13px] leading-5 text-ink-soft">
-            <span className="font-semibold text-muted">먼저 찾은 내용 </span>
-            {v.text}
+            <span className="font-semibold text-muted">1차 답 </span>
+            {v.prelim}
           </p>
         ) : null}
       </div>
     );
   }
   if (v.phase === "error") return <p className="text-[14px] font-semibold text-red">AutoRAG 검증에 실패했어요{v.text ? `: ${v.text}` : ""}</p>;
+  const total = v.ms ? Math.round(v.ms / 1000) : v.startedAt ? Math.round((Date.now() - v.startedAt) / 1000) : 0;
   return (
     <div className="text-[14px]">
       <p className="flex items-center gap-2 font-semibold text-ink">
@@ -113,8 +125,7 @@ function VerifyLine({ v }: { v?: VerifyState }) {
           ✓
         </span>
         AutoRAG Agent {v.phase === "reinforced" ? "보강됨" : "확인됨"}
-        <span className="font-normal text-muted">과거 문서 {v.citations.length}건</span>
-        {v.ms ? <span className="font-normal text-muted">{fmtMs(v.ms)}</span> : null}
+        {meta(total)}
       </p>
       {v.text ? <p className="mt-1 line-clamp-2 pl-7 text-[13px] leading-5 text-ink-soft">{v.text}</p> : null}
     </div>
@@ -189,7 +200,7 @@ export function AlertCard({
         <p className="whitespace-pre-line text-[15px] leading-[1.65] text-ink-soft">{scrub(r.summary)}</p>
         {r.claims?.length ? (
           <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-muted">
-            <span className="font-semibold text-ink-soft">메일의 요구</span> {r.claims.map((c) => scrub(c)).join(" / ")}
+            <span className="font-semibold text-ink-soft">{ch === "email" ? "메일의 요구" : ch === "kakao" || ch === "whatsapp" || ch === "messenger" ? "메시지의 요구" : "문서의 요구"}</span> {r.claims.map((c) => scrub(c)).join(" / ")}
           </p>
         ) : null}
       </div>
