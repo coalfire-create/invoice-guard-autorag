@@ -71,6 +71,13 @@ export function EvalView() {
   const delta = ours && naive ? Math.round((rate(ours.detect) - rate(naive.detect)) * 100) : null;
   const faDelta = ours && naive ? Math.round((rate(naive.false_alarm) - rate(ours.false_alarm)) * 100) : null;
   const example = state === "example";
+  // 추가 시험: extra.modes 또는 extra.{ours,naive_rag,llm_only}
+  const extra = (() => {
+    const e = data.extra;
+    if (!e || typeof e !== "object") return null;
+    const rows = (e.modes ?? { ours: e.ours, naive_rag: e.naive_rag, llm_only: e.llm_only }) as Partial<Record<ModeName, Partial<ModeScore>>>;
+    return ORDER.some((m) => rows[m]) ? { n: e.n, rows } : null;
+  })();
   const types = Object.keys(ours?.by_type ?? naive?.by_type ?? {});
 
   const cols: { key: keyof ModeScore; label: string; note: string; fmt: (s: ModeScore) => string }[] = [
@@ -159,6 +166,47 @@ export function EvalView() {
           </table>
         </div>
       </section>
+
+      {extra ? (
+        <section className="card px-6 py-6" aria-label="추가 시험">
+          <h2 className="text-[17px] font-bold text-ink">추가 시험 — 평소와 똑같은 송장, 계좌번호 한 줄만 바뀐 경우</h2>
+          <p className="mt-0.5 text-[13px] text-muted">조용한 계좌 바꿔치기 {extra.n ?? 12}건</p>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[560px] border-collapse text-left">
+              <thead>
+                <tr className="text-[12px] text-muted">
+                  <th className="pb-2 pr-4 font-medium">방식</th>
+                  <th className="pb-2 pr-2 text-right font-medium">탐지율</th>
+                  <th className="pb-2 pr-2 text-right font-medium">오경보율</th>
+                  <th className="pb-2 pr-2 text-right font-medium">등급 일치</th>
+                  <th className="pb-2 pr-2 text-right font-medium">문서당 시간</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ORDER.filter((m) => extra.rows[m]).map((m) => {
+                  const s = extra.rows[m]!;
+                  const us = m === "ours";
+                  const cell = `py-4 pr-2 text-right text-[16px] ${us ? "font-bold text-ink" : "text-ink-soft"}`;
+                  return (
+                    <tr key={m}>
+                      <th scope="row" className="py-4 pr-4">
+                        <span className="flex items-center gap-2">
+                          <span className={`h-2 w-2 rounded-full ${us ? "bg-blue" : "bg-transparent"}`} />
+                          <span className={`text-[15px] ${us ? "font-bold text-ink" : "font-medium text-ink-soft"}`}>{MODE_LABEL[m].name}</span>
+                        </span>
+                      </th>
+                      <td className={cell}>{s.detect === undefined ? "–" : pct(s.detect)}</td>
+                      <td className={cell}>{s.false_alarm === undefined ? "–" : pct(s.false_alarm)}</td>
+                      <td className={cell}>{s.grade_match === undefined ? "–" : pct(s.grade_match)}</td>
+                      <td className={cell}>{s.avg_ms === undefined ? "–" : fmtMs(s.avg_ms)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
 
       {types.length ? (
         <section className="card px-6 py-6">
