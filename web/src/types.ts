@@ -69,6 +69,8 @@ export interface VerifyState {
   citations: Citation[];
   revisions: number;
   ms?: number;
+  /** 화면: 검증 시작 시각(경과 초 표시용) */
+  startedAt?: number;
 }
 
 export interface AskLine {

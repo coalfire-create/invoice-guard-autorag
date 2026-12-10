@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { CheckResult, Citation, Fact, Risk, VerifyState } from "../types";
 import { RISK, STATUS, fieldLabel, fmtMs, fmtValue, scrub } from "../labels";
 import { AskPanel, type AskState } from "./AskPanel";
@@ -69,7 +69,18 @@ function FactRow({ f, active, onPick }: { f: Fact; active: boolean; onPick: () =
   );
 }
 
+function useElapsed(since: number | undefined, running: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [running]);
+  return since ? Math.max(0, Math.floor((now - since) / 1000)) : 0;
+}
+
 function VerifyLine({ v }: { v?: VerifyState }) {
+  const sec = useElapsed(v?.startedAt, v?.phase === "running");
   if (!v) return <p className="text-[13px] text-muted">AutoRAG 에이전트 검증 대기 중</p>;
   if (v.phase === "running") {
     return (
@@ -80,9 +91,16 @@ function VerifyLine({ v }: { v?: VerifyState }) {
             <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue" />
             <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue" />
           </span>
-          AutoRAG가 과거 문서를 다시 찾고 있어요{v.revisions ? ` (보강 ${v.revisions}회)` : ""}
+          AutoRAG Agent가 과거 문서를 다시 찾는 중…
+          <span className="font-normal tabular-nums text-muted">{sec}초</span>
+          {v.revisions ? <span className="font-normal text-muted">보강 {v.revisions}회</span> : null}
         </p>
-        {v.text ? <p className="mt-1 truncate pl-7 text-[13px] text-muted">{v.text}</p> : null}
+        {v.text ? (
+          <p className="mt-1 line-clamp-2 pl-7 text-[13px] leading-5 text-ink-soft">
+            <span className="font-semibold text-muted">먼저 찾은 내용 </span>
+            {v.text}
+          </p>
+        ) : null}
       </div>
     );
   }
@@ -93,7 +111,8 @@ function VerifyLine({ v }: { v?: VerifyState }) {
         <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue text-[11px] text-white" aria-hidden>
           ✓
         </span>
-        AutoRAG가 과거 문서 {v.citations.length}건으로 {v.phase === "reinforced" ? "보강해 확인했어요" : "확인했어요"}
+        AutoRAG Agent {v.phase === "reinforced" ? "보강됨" : "확인됨"}
+        <span className="font-normal text-muted">과거 문서 {v.citations.length}건</span>
         {v.ms ? <span className="font-normal text-muted">{fmtMs(v.ms)}</span> : null}
       </p>
       {v.text ? <p className="mt-1 line-clamp-2 pl-7 text-[13px] leading-5 text-ink-soft">{v.text}</p> : null}
