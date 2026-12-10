@@ -1,7 +1,0 @@
-refresh: ok
-  counts: scanned=170 written=102 deleted=0 skipped=0
-  minsync: ok=true synced=102
-  fsearch: ok=false reason=binary-missing message=fsearch-cli --version exit null: fsearch-cli: spawn fsearch-cli ENOENT
-  diagnostic: [warning] duplicate-scan-failed: Exact-duplicate scan failed for /data; duplicates under this root were indexed: Unable to run dupey: spawn dupey ENOENT
-  diagnostic: [warning] duplicate-scan-failed: Exact-duplicate scan failed for /docs; duplicates under this root were indexed: Unable to run dupey: spawn dupey ENOENT
-autorag lite refresh > prep/biz/refresh.log 2>&1  5.54s user 2.35s system 26% cpu 29.992 total
