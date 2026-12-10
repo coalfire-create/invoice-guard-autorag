@@ -78,6 +78,13 @@ export function EvalView() {
     const rows = (e.modes ?? { ours: e.ours, naive_rag: e.naive_rag, llm_only: e.llm_only, rules_ledger: e.rules_ledger }) as Partial<Record<ModeName, Partial<ModeScore>>>;
     return ORDER.some((m) => rows[m]) ? { n: e.n, rows } : null;
   })();
+  // 대규모 시험: extra와 같은 구조
+  const large = (() => {
+    const e = data.large;
+    if (!e || typeof e !== "object") return null;
+    const rows = (e.modes ?? { ours: e.ours, naive_rag: e.naive_rag, llm_only: e.llm_only, rules_ledger: e.rules_ledger }) as Partial<Record<ModeName, Partial<ModeScore>>>;
+    return ORDER.some((m) => rows[m]) ? { n: e.n, rows } : null;
+  })();
   // 이메일 밖 경로: extra와 같은 구조 + by_channel(방식별 또는 최상위)
   const channels = (() => {
     const c = data.channels;
@@ -146,9 +153,9 @@ export function EvalView() {
         </p>
       ) : null}
 
-      <section className="grid gap-4 md:grid-cols-3" aria-label="핵심 숫자">
+      <section className={`grid gap-4 md:grid-cols-3 ${large ? "2xl:grid-cols-[1fr_1fr_1fr_1.6fr]" : ""}`} aria-label="핵심 숫자">
         {big.map((b) => (
-          <div key={b.label} className="card px-6 py-6">
+          <div key={b.label} className="card px-6 py-5">
             <p className="text-[14px] font-semibold text-ink-soft">{b.label}</p>
             <p className={`mt-2 text-[44px] font-extrabold leading-none tracking-tight ${b.tone ?? "text-ink"}`}>
               {b.value}
@@ -157,15 +164,47 @@ export function EvalView() {
             <p className="mt-3 text-[13px] leading-5 text-muted">{b.sub}</p>
           </div>
         ))}
+        {large ? (
+          <div className="card px-5 py-5 md:col-span-3 2xl:col-span-1" aria-label="대규모 시험">
+            <p className="text-[14px] font-semibold text-ink-soft">대규모 시험 {large.n ?? 96}건</p>
+            <table className="mt-2 w-full border-collapse text-left text-[13px]">
+              <thead>
+                <tr className="text-[11px] text-muted">
+                  <th className="pb-1 font-medium">방식</th>
+                  <th className="pb-1 text-right font-medium">탐지</th>
+                  <th className="pb-1 text-right font-medium">오경보</th>
+                  <th className="pb-1 text-right font-medium">등급</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ORDER.filter((m) => large.rows[m]).map((m) => {
+                  const r = large.rows[m]!;
+                  const us = m === "ours";
+                  const c = `py-[3px] text-right tabular-nums ${us ? "font-bold text-ink" : "text-ink-soft"}`;
+                  return (
+                    <tr key={m}>
+                      <th scope="row" className={`truncate py-[3px] pr-2 ${us ? "font-bold text-blue" : "font-medium text-ink-soft"}`}>
+                        {MODE_LABEL[m].name.replace(" (대장 조회, RAG 없음)", "")}
+                      </th>
+                      <td className={c}>{r.detect === undefined ? "–" : pct(r.detect)}</td>
+                      <td className={c}>{r.false_alarm === undefined ? "–" : pct(r.false_alarm)}</td>
+                      <td className={c}>{r.grade_match === undefined ? "–" : pct(r.grade_match)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
       </section>
 
-      <section className="card px-6 py-6">
+      <section className="card px-6 py-5">
         <h2 className="text-[17px] font-bold text-ink">{modes.length === 4 ? "네" : "세"} 방식 비교</h2>
         <p className="mt-0.5 text-[13px] text-muted">
           시험 {data.n ?? 40}건(사기 20, 정상 20)
           {data.generated_at ? ` · 측정 ${new Date(data.generated_at).toLocaleString("ko-KR")}` : ""}
         </p>
-        <p className="mt-2 max-w-[62ch] text-[13px] leading-5 text-ink-soft">
+        <p className="mt-1.5 max-w-[62ch] text-[13px] leading-5 text-ink-soft">
           같은 Qwen 추출, 같은 규칙. 규칙만은 근거를 거래처 대장에서만 찾고, 송금지기는 메일·공문·카톡까지 AutoRAG로 찾습니다.
         </p>
         <div className="mt-4 overflow-x-auto">
@@ -186,7 +225,7 @@ export function EvalView() {
                 const us = m === "ours";
                 return (
                   <tr key={m}>
-                    <th scope="row" className="py-2.5 pr-4">
+                    <th scope="row" className="py-2 pr-4">
                       <span className="flex items-center gap-2">
                         <span className={`h-2 w-2 rounded-full ${us ? "bg-blue" : "bg-transparent"}`} />
                         <span>
@@ -196,7 +235,7 @@ export function EvalView() {
                       </span>
                     </th>
                     {cols.map((c) => (
-                      <td key={c.key} className={`py-2.5 pr-2 text-right text-[16px] ${us ? "font-bold text-ink" : "text-ink-soft"}`}>
+                      <td key={c.key} className={`py-2 pr-2 text-right text-[16px] ${us ? "font-bold text-ink" : "text-ink-soft"}`}>
                         {c.fmt(s)}
                       </td>
                     ))}
@@ -212,6 +251,7 @@ export function EvalView() {
         가상 이력 40건(사기 20은 다른 AI가 공개 사례로 출제). 절대 수치보다 같은 Qwen에서의 차이를 보세요.
       </p>
 
+      <div className={`grid gap-4 ${extra && channels ? "min-[1800px]:grid-cols-2" : ""}`}>
       {extra ? (
         <ModeTable
           label="추가 시험"
@@ -230,10 +270,11 @@ export function EvalView() {
           byChannel={channels.byChannel}
         />
       ) : null}
+      </div>
 
       {types.length ? (
-        <section className="card px-6 py-6">
-          <h2 className="text-[17px] font-bold text-ink">사기 유형별 탐지</h2>
+        <details className="card px-6 py-4">
+          <summary className="cursor-pointer text-[15px] font-bold text-ink">사기 유형별 탐지 보기</summary>
           <div className="mt-4 grid gap-x-10 gap-y-6 sm:grid-cols-2">
             {types.map((t) => (
               <div key={t}>
@@ -261,9 +302,9 @@ export function EvalView() {
             ))}
           </div>
           <p className="mt-6 text-[12px] leading-5 text-muted">
-            세 방식 모두 같은 Qwen 모델(qwen3.7-plus)과 같은 응답 형식을 써요. 송금지기는 등급을 규칙으로 정하고, 모델은 사실 추출과 설명만 맡아요.
+            모든 방식이 같은 Qwen 모델(qwen3.7-plus)을 써요. 송금지기는 등급을 규칙으로 정하고, 모델은 사실 추출과 설명만 맡아요.
           </p>
-        </section>
+        </details>
       ) : null}
     </div>
   );
@@ -294,7 +335,7 @@ function ModeTable({
 }) {
   const chKeys = byChannel ? [...new Set(ORDER.flatMap((m) => Object.keys(byChannel[m] ?? {})))] : [];
   return (
-    <section className="card px-6 py-6" aria-label={label}>
+    <section className="card px-6 py-5" aria-label={label}>
       <h2 className="text-[17px] font-bold text-ink">{title}</h2>
       <p className="mt-0.5 text-[13px] text-muted">{sub}</p>
       <div className="mt-4 overflow-x-auto">
@@ -317,10 +358,10 @@ function ModeTable({
             {ORDER.filter((m) => rows[m]).map((m) => {
               const s = rows[m]!;
               const us = m === "ours";
-              const cell = `py-2.5 pr-2 text-right text-[16px] ${us ? "font-bold text-ink" : "text-ink-soft"}`;
+              const cell = `py-2 pr-2 text-right text-[16px] ${us ? "font-bold text-ink" : "text-ink-soft"}`;
               return (
                 <tr key={m}>
-                  <th scope="row" className="py-2.5 pr-4">
+                  <th scope="row" className="py-2 pr-4">
                     <span className="flex items-center gap-2">
                       <span className={`h-2 w-2 rounded-full ${us ? "bg-blue" : "bg-transparent"}`} />
                       <span className={`text-[15px] ${us ? "font-bold text-ink" : "font-medium text-ink-soft"}`}>{MODE_LABEL[m].name}</span>

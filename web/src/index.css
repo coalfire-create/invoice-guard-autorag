@@ -103,6 +103,21 @@ mark.q {
   color: var(--color-ink);
 }
 
+/* 카드 내용 전환: 180ms 짧은 페이드+살짝 위로(한 가지만) */
+.card-in {
+  animation: card-in 180ms ease-out;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* 실행 기록 새 줄: 0.8초 옅은 파랑 */
 .trace-new {
   animation: trace-new 0.8s ease-out;
@@ -133,6 +148,7 @@ mark.q {
 
 @media (prefers-reduced-motion: reduce) {
   .trace-new,
+  .card-in,
   .pulse-dot {
     animation: none;
   }
