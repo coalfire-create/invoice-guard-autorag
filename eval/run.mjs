@@ -81,7 +81,7 @@ function listTestEmls(testsDir, labelsPath, limit) {
       .map((l) => JSON.parse(l));
     items = rows.map((r) => ({
       id: r.id,
-      absPath: path.resolve(testsDir, path.basename(r.eml)),
+      absPath: path.resolve(testsDir, path.basename(r.eml ?? r.file)),
     }));
   } else {
     const files = fs
@@ -104,7 +104,7 @@ async function checkOne(endpoint, emlAbsPath, mode, timeoutMs) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       // CONTRACT: evaluation runner must NOT send the `verify` field
-      body: JSON.stringify({ eml: emlAbsPath, mode }),
+      body: JSON.stringify(/\.eml$/i.test(emlAbsPath) ? { eml: emlAbsPath, mode } : { file: emlAbsPath, mode }),
       signal: AbortSignal.timeout(timeoutMs),
     });
     const elapsed_ms = Date.now() - start;
