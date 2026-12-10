@@ -1,6 +1,5 @@
 import type { CheckResult, Risk, VerifyState } from "../types";
-import { RISK, channelOf, fmtClock } from "../labels";
-import { ChannelChip } from "./ChannelChip";
+import { RISK, fmtClock, shortReason } from "../labels";
 
 export const RISK_DOT: Record<Risk, string> = {
   red: "bg-red",
@@ -53,18 +52,9 @@ export function Inbox({
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline gap-2">
                       <span className="truncate text-[15px] font-semibold text-ink">{r.vendor?.name ?? "거래처 미확인"}</span>
-                      <span className="ml-auto shrink-0 text-[12px] text-muted">{fmtClock(r.receivedAt)}</span>
+                      <span className="ml-auto shrink-0 text-[15px] text-muted">{fmtClock(r.receivedAt)}</span>
                     </span>
-                    <span className="mt-0.5 block truncate text-[13px] text-ink-soft">{r.headline}</span>
-                    <span className="mt-1 flex items-center gap-1.5 text-[12px] text-muted">
-                      <ChannelChip ch={channelOf(r)} />
-                      {r.file ?? r.id}
-                      {v ? (
-                        <span className="ml-2">
-                          {v.phase === "running" ? "AutoRAG 검증 중" : v.phase === "error" ? "검증 실패" : "AutoRAG 확인"}
-                        </span>
-                      ) : null}
-                    </span>
+                    <span className="mt-0.5 block truncate text-[15px] text-ink-soft">{shortReason(r)}</span>
                   </span>
                 </button>
               </li>

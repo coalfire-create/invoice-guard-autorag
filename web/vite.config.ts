@@ -7,6 +7,8 @@ const API_TARGET = process.env.API_TARGET ?? "http://localhost:8787";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // 상위 node_modules의 패키지(lucide-react 등)가 React를 따로 잡아 두 벌이 되면 흰 화면이 난다 → 한 벌로
+  resolve: { dedupe: ["react", "react-dom"] },
   server: {
     port: 5173,
     proxy: { "/api": { target: API_TARGET, changeOrigin: true } },
