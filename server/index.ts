@@ -11,6 +11,8 @@ import { initRetrieval, BIZ_DATA_DIR, indexLocation } from "../core/retrieve.js"
 import { checkOurs, type CheckResult } from "../core/check.js";
 import { pdfText } from "../core/extract.js";
 import { checkBaseline } from "../core/baselines.js";
+import { runAgent, verifyQuestion } from "../core/agent.js";
+import { stream } from "hono/streaming";
 
 const PORT = Number(process.env.PORT || 8787);
 const ROOT = process.cwd(); // 작업 트리 루트(npm run server 기준)
@@ -44,13 +46,33 @@ app.post("/api/check", async (c) => {
     const r = await checkOurs(emlPath);
     results.unshift(r);
     publish({ type: "result", ...r });
-    // verify:true → 에이전트 검증(core/agent.ts)은 다음 단계에서 연결
+    // verify:true → 판정 직후 에이전트 검증을 백그라운드로(대기열, 등급은 안 바꿈)
+    if (body?.verify === true) {
+      void runAgent(r.id, verifyQuestion(r.vendor?.name ?? null, r.headline), "검증",
+        (e) => publish({ type: "verify", id: r.id, ...e }));
+    }
     return c.json(r);
   } catch (e) {
     const msg = safeError(e);
     console.error(`[check] ${id} 실패: ${msg}`);
     return c.json({ error: msg, id }, 500);
   }
+});
+
+app.post("/api/ask", async (c) => {
+  let body: any;
+  try { body = await c.req.json(); } catch { return c.json({ error: "JSON 본문이 필요합니다" }, 400); }
+  const id = String(body?.id ?? ""); const question = String(body?.question ?? "").trim();
+  if (!question) return c.json({ error: "question이 필요합니다" }, 400);
+  const r = results.find((x) => x.id === id);
+  const q = r?.vendor ? `${r.vendor.name}: ${question}` : question;
+  c.header("content-type", "application/x-ndjson; charset=utf-8");
+  return stream(c, async (s) => {
+    await runAgent(id || "ask", q, "질문", (e) => {
+      if (e.event === "start") return;
+      void s.write(JSON.stringify({ event: e.event, text: e.text, citations: e.citations }) + "\n");
+    });
+  });
 });
 
 app.get("/api/results", (c) => c.json(results));
