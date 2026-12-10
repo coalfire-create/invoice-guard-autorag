@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TESTS_DIR="${TESTS_DIR:-$SCRIPT_DIR/biz/tests}"
-INBOX_DIR="${INBOX_DIR:-/Users/leejeonghan/autorag-hackathon/app/inbox}"
+INBOX_DIR="${INBOX_DIR:-$SCRIPT_DIR/../inbox}"
 SLEEP_SEC="${SLEEP_SEC:-8}"
 
 if [[ "${1:-}" == "--clean" ]]; then
