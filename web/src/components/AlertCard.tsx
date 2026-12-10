@@ -4,7 +4,7 @@ import { RISK, STATUS, fieldLabel, fmtMs, fmtValue, scrub } from "../labels";
 import { AskPanel, type AskState } from "./AskPanel";
 import { CompareStrip, type CompareState } from "./CompareStrip";
 import { Timeline } from "./Timeline";
-import { BokiSlot, type BokiState } from "./BokiSlot";
+import { JigiSlot, type JigiState } from "./JigiSlot";
 
 export const RISK_CIRCLE: Record<Risk, string> = {
   red: "bg-red",
@@ -41,7 +41,7 @@ function FactRow({ f, active, onPick }: { f: Fact; active: boolean; onPick: () =
         onClick={onPick}
         aria-current={active}
         title={f.note ? scrub(f.note) : undefined}
-        className={`flex w-full items-center gap-4 rounded-[14px] px-3 py-2 text-left transition-colors duration-150 ${
+        className={`flex w-full items-center gap-4 rounded-[14px] px-3 py-1.5 text-left transition-colors duration-150 ${
           active ? "bg-paper" : "hover:bg-soft"
         }`}
       >
@@ -57,9 +57,9 @@ function FactRow({ f, active, onPick }: { f: Fact; active: boolean; onPick: () =
             <span className="block truncate text-[13px] text-muted">{scrub(f.note)}</span>
           ) : null}
         </span>
-        <span className="flex shrink-0 flex-col items-end gap-1">
-          <StatusChip status={f.status} />
+        <span className="flex shrink-0 items-center gap-2">
           <span className="text-[12px] text-muted">이력 {f.seen_count ?? 0}건</span>
+          <StatusChip status={f.status} />
         </span>
         <span className="shrink-0 text-[20px] leading-none text-[#b0b8c1]" aria-hidden>
           ›
@@ -111,9 +111,9 @@ export function AlertCard({
   onPickCitation,
   compare,
   onCompare,
-  bokiState,
+  jigiState,
 }: {
-  bokiState: BokiState;
+  jigiState: JigiState;
   compare?: CompareState;
   onCompare: () => void;
   r: CheckResult;
@@ -143,8 +143,8 @@ export function AlertCard({
           <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-ink">{RISK[r.risk].say}</h1>
           <p className="mt-1.5 line-clamp-2 text-[15px] leading-6 text-ink-soft">{r.headline}</p>
         </div>
-        {/* 마스코트 자리(160px) */}
-        <BokiSlot state={bokiState} size={160} className="-my-6 hidden shrink-0 md:block" />
+        {/* 마스코트 지기(160px) */}
+        <JigiSlot state={jigiState} size={160} className="-my-6 hidden shrink-0 md:block" />
       </header>
 
       <section className="mt-4" aria-label="사실별 대조">
@@ -166,7 +166,7 @@ export function AlertCard({
 
       <Timeline items={r.timeline} onPickCitation={onPickCitation} />
 
-      <div className="mt-4">
+      <div className="mt-3">
         <VerifyLine v={verify} />
       </div>
 
