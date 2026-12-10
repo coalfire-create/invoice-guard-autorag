@@ -57,7 +57,7 @@
 
 ## 바로 가기
 
-- **데모 영상:** __
+- **데모 영상:** https://youtu.be/W7Vj60XY3YI (2분 57초)
   - 내레이션 음성: 전부 Qwen TTS(`qwen3-tts-flash`)로 생성, 사람 녹음 없음
   - 말끝 억양이 덜 올라가도록 문장마다 여러 번 생성해 음높이를 재고 골랐습니다(`video/pick_take.py`, 대본 `video/narration_lines.json`)
   - 오프닝 드라마 장면: Gemini로 생성 / 3D 장면(누적 피해·막는 사기·기술 차이·결과 막대·엔딩): three.js로 당일 제작 / 나머지: 실제 서비스 화면 녹화
@@ -237,7 +237,7 @@ Dazzi 자체는 측정하지 않았습니다(행사 중 데스크톱 앱을 쓰�
 | Qwen `qwen3.8-flash` | `core/agent.ts` (AutoRAG Agent) | 에이전트 답변 생성(`AGENT_MODEL`, 기본 flash), 판단 모델 Jev sllm·질문 분해(flash, `~/.autorag/config.json`) |
 | Qwen `qwen-vl-ocr-2025-11-20` (실패 시 `qwen3-vl-plus`) | `core/ingest.ts` | 사진으로 온 송장의 글자 읽기 |
 | `Qwen3-Embedding-0.6B` (로컬) | AutoRAG 색인 | 과거 문서 의미 검색 임베딩(키워드 BM25와 하이브리드) |
-| Qwen `qwen3-tts-flash` (주최 측 제공 API, 목소리 Peter) | `video/tts.py` (서비스 밖) | **데모 영상 내레이션 음성 전부**. 대본을 문장 단위로 Qwen TTS에 넣어 만들었습니다(사람 녹음 없음) |
+| Qwen `qwen3-tts-flash` (주최 측 제공 API, 목소리 Roy) | `video/tts.py` (서비스 밖) | **데모 영상 내레이션 음성 전부**. 대본을 문장 단위로 Qwen TTS에 넣어 만들었습니다(사람 녹음 없음) |
 | Gemini (행사 전, 서비스 밖) | `prep/biz/`, `eval/biz/` | 사기 시험 시나리오 20건 설계(공개 사례 출처 포함) |
 
 ## 6. AutoRAG 사용 위치
