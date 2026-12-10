@@ -6,7 +6,7 @@ import { AskPanel, type AskState } from "./AskPanel";
 import { CompareStrip, type CompareState } from "./CompareStrip";
 import { Timeline } from "./Timeline";
 import { JigiSlot, type JigiState } from "./JigiSlot";
-import { ClaimsList, DiffBlock, TodoList } from "./CardBlocks";
+import { ClaimsList, DiffBlock } from "./CardBlocks";
 
 export const RISK_CIRCLE: Record<Risk, string> = {
   red: "bg-red",
@@ -202,10 +202,19 @@ export function AlertCard({
       <div ref={bodyRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pb-4">
         <DiffBlock r={r} />
 
-        <div className="grid gap-5 rounded-[16px] bg-soft px-5 py-4 xl:grid-cols-2">
-          <TodoList r={r} />
-          <ClaimsList claims={r.claims} ch={ch} />
-        </div>
+        {/* Qwen 설명: 비교 블록 바로 아래(초록이면 머리 바로 아래), 본문 크기로 자르지 않고 */}
+        {r.summary ? (
+          <section aria-label="Qwen 설명" className="rounded-[16px] bg-soft px-5 py-4">
+            <span className="inline-block rounded-[6px] bg-violet-wash px-1.5 py-0.5 text-[11px] font-bold text-violet">Qwen 설명</span>
+            <p className="mt-2 whitespace-pre-line text-[15px] leading-[1.6] text-[#333D4B]">{scrub(r.summary)}</p>
+          </section>
+        ) : null}
+
+        {r.claims?.length ? (
+          <div className="rounded-[16px] bg-soft px-5 py-4">
+            <ClaimsList claims={r.claims} ch={ch} />
+          </div>
+        ) : null}
 
         <section aria-label="사실별 대조">
           <ul className="-mx-3">
@@ -218,13 +227,6 @@ export function AlertCard({
             <p className="mt-1 text-[13px] text-muted">메일이 아니라 발신 주소는 확인하지 않았어요</p>
           ) : null}
         </section>
-
-        {r.summary ? (
-          <p className="text-[13px] leading-5 text-muted">
-            <span className="mr-1.5 rounded-[5px] bg-violet-wash px-1.5 py-0.5 text-[11px] font-bold text-violet">Qwen 설명</span>
-            {scrub(r.summary).replace(/\s*\n\s*/g, " ")}
-          </p>
-        ) : null}
 
         <Timeline items={r.timeline} onPickCitation={onPickCitation} />
 
