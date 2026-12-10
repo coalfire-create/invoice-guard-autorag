@@ -64,7 +64,6 @@ async function replayDoc(r: CheckResult, h: StreamHandlers, alive: () => boolean
       await step(traceFor(doc, "autorag-lite", null, p, 310), 120);
     }
   }
-  await step(traceFor(doc, "qwen", "qwen3-rerank", "검색 재정렬", 420, [1650, 20]), 150);
   await step(traceFor(doc, "qwen", "qwen3.8-flash", "경고 설명", 860, [640, 96]), 200);
   if (!alive()) return;
   if (emitResult) h.onResult({ ...r, receivedAt: now() });

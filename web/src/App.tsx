@@ -16,10 +16,10 @@ type Conn = "checking" | "live" | "mock";
 const MAX_TRACES = 300;
 
 function reduceVerify(prev: VerifyState | undefined, v: VerifyEvent): VerifyState {
-  const base: VerifyState = prev ?? { phase: "running", text: "", citations: [], revisions: 0 };
+  const base: VerifyState = prev ?? { phase: "running", text: "", citations: [], revisions: 0, startedAt: Date.now() };
   switch (v.event) {
     case "start":
-      return { phase: "running", text: "", citations: [], revisions: 0 };
+      return { phase: "running", text: "", citations: [], revisions: 0, startedAt: Date.now() };
     case "preliminary":
       return { ...base, phase: "running", text: v.text ?? base.text, citations: v.citations ?? base.citations };
     case "revision":
@@ -59,7 +59,8 @@ export default function App() {
   const lastTraceAt = useRef<Record<string, number>>({});
   const [tick, setTick] = useState(0);
   const seq = useRef(0);
-  const pinned = useRef(selected !== null);
+  // 사용자가 최근(1.5초 안)에 직접 고른 경우만 새 문서로 자동 이동하지 않는다
+  const lastUserPick = useRef(0);
 
   const pushTrace = useCallback((t: Trace) => {
     seq.current += 1;
@@ -75,7 +76,7 @@ export default function App() {
   const onResult = useCallback((r: CheckResult) => {
     const row = { ...r, receivedAt: r.receivedAt ?? new Date().toISOString() };
     setResults((xs) => [row, ...xs.filter((x) => x.id !== r.id)]);
-    if (!pinned.current) {
+    if (Date.now() - lastUserPick.current > 1500) {
       setSelected(r.id);
       setActiveFact(null);
       setCitation(null);
@@ -97,7 +98,7 @@ export default function App() {
       if (list) {
         setConn("live");
         setResults(list);
-        if (!pinned.current && list[0]) setSelected(list[0].id);
+        if (list[0]) setSelected((cur) => cur ?? list[0].id);
         stop = openEvents(handlers);
       } else {
         setConn("mock");
@@ -122,7 +123,7 @@ export default function App() {
   const fact = current && activeFact !== null ? (current.facts[activeFact] ?? null) : null;
 
   const select = (id: string) => {
-    pinned.current = true;
+    lastUserPick.current = Date.now();
     setSelected(id);
     setActiveFact(null);
     setCitation(null);
@@ -205,7 +206,7 @@ export default function App() {
         </nav>
         <p className="ml-auto flex items-center gap-2 text-[13px] text-muted">
           <span className={`h-1.5 w-1.5 rounded-full ${conn === "live" ? "bg-green" : conn === "mock" ? "bg-amber-ink" : "bg-gray"}`} />
-          {conn === "live" ? "서버 연결됨 · inbox 폴더 감시 중" : conn === "mock" ? "목업 모드 · 서버가 꺼져 있어 예시 3건" : "서버 확인 중"}
+          {conn === "live" ? "inbox 폴더 감시 중" : conn === "mock" ? "목업 모드 · 서버가 꺼져 있어 예시 3건" : "서버 확인 중"}
         </p>
       </header>
 

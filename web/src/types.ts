@@ -69,6 +69,8 @@ export interface VerifyState {
   citations: Citation[];
   revisions: number;
   ms?: number;
+  /** 화면: 검증 시작 시각(경과 초 표시용) */
+  startedAt?: number;
 }
 
 export interface AskLine {
@@ -100,6 +102,16 @@ export interface EvalSummary {
   generated_at?: string;
   n?: number;
   modes: Partial<Record<ModeName, ModeScore>>;
+  /** 추가 시험(조용한 계좌 바꿔치기 등). { n, modes: {ours:{detect,false_alarm,grade_match,avg_ms}, …} } 또는 modes 없이 바로 방식별 */
+  extra?: ExtraSummary;
+}
+export interface ExtraSummary {
+  n?: number;
+  title?: string;
+  modes?: Partial<Record<ModeName, Partial<ModeScore>>>;
+  ours?: Partial<ModeScore>;
+  naive_rag?: Partial<ModeScore>;
+  llm_only?: Partial<ModeScore>;
 }
 
 export interface TimelineItem {

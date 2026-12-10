@@ -1,5 +1,5 @@
 // 마스코트 '지기' — Blender GLB(public/jigi.glb)를 three + @react-three/fiber로 띄우고 노드 이름으로 움직인다.
-// JIGI_Root(둥둥·기울기·점프·떨기·빙글), EXP_*(표정 전환), ARM_Glass(훑기·흔들기), FACE_Ring(빨강일 때 발광 깜빡임)
+// JIGI_Root(둥둥·기울기·점프·떨기·빙글), EXP_*(표정 전환), ARM_Glass(훑기·흔들기), FACE_Ring(평소 검정, 등급 색 발광·빨강 깜빡)
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -17,6 +17,16 @@ const EXP_OF: Record<JigiState, string> = {
   red: "EXP_Red",
 };
 const EXPS = ["EXP_Idle", "EXP_Inspect", "EXP_Green", "EXP_Yellow", "EXP_Red"];
+// 앱의 등급 색과 같은 값
+const RING_BLACK = new THREE.Color("#14171F");
+const RING_GLOW: Record<JigiState, THREE.Color | null> = {
+  idle: null,
+  gray: null,
+  inspecting: new THREE.Color("#3182F6"),
+  green: new THREE.Color("#00C073"),
+  yellow: new THREE.Color("#FFB331"),
+  red: new THREE.Color("#F04452"),
+};
 const GLB_URL = `${import.meta.env.BASE_URL}jigi.glb`;
 
 // 창 전체 마우스 위치(-1~1). 캔버스 밖에서도 고개를 돌리게
@@ -62,17 +72,16 @@ function Model({ state, spinAt }: { state: JigiState; spinAt: React.MutableRefOb
       ringMat = (ring.material as THREE.MeshStandardMaterial).clone();
       ring.material = ringMat;
     }
-    // 링의 블루→민트 그라데이션은 두 번째 정점 색(COLOR_1 → color_1)에 있다. 기본색이 거의 검정이라 그대로면 안 보인다
-    if (ringMat && ring) {
-      const grad = ring.geometry.getAttribute("color_1");
-      if (grad) {
-        ring.geometry = ring.geometry.clone();
-        ring.geometry.setAttribute("color", grad);
-        ringMat.vertexColors = true;
-        ringMat.color.set(1, 1, 1);
-      }
+    // 띠 = 위험 등급 신호. 평소엔 검정 고무(#14171F, 정점 색 무시), 판정이 나면 등급 색 발광으로 켠다
+    if (ringMat) {
+      ringMat.vertexColors = false;
+      ringMat.color.copy(RING_BLACK);
+      ringMat.roughness = 0.42;
+      ringMat.emissive.setRGB(0, 0, 0);
+      ringMat.emissiveIntensity = 0;
+      ringMat.toneMapped = false; // 발광색이 톤매핑으로 바래지 않게
+      ringMat.needsUpdate = true;
     }
-    const ringBase = ringMat ? { color: ringMat.color.clone() } : null;
     scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
@@ -92,7 +101,6 @@ function Model({ state, spinAt }: { state: JigiState; spinAt: React.MutableRefOb
       arm,
       exps,
       ringMat,
-      ringBase,
       base: {
         y: root.position.y,
         armRot: arm ? arm.rotation.clone() : new THREE.Euler(),
@@ -141,7 +149,7 @@ function Model({ state, spinAt }: { state: JigiState; spinAt: React.MutableRefOb
   const shadowRef = useRef<THREE.Mesh>(null);
 
   // 상태 전환 시각
-  const anim = useRef({ state, since: 0, expScale: 1, blinkUntil: 0, nextBlink: 2.5, spin: 0, rotY: 0, rotX: 0, tiltZ: 0, armY: 0, armZ: 0 });
+  const anim = useRef({ ringLevel: 0, ringColor: RING_GLOW.inspecting!, state, since: 0, expScale: 1, blinkUntil: 0, nextBlink: 2.5, spin: 0, rotY: 0, rotX: 0, tiltZ: 0, armY: 0, armZ: 0 });
   useEffect(() => {
     if (anim.current.state !== state) {
       anim.current.state = state;
@@ -214,11 +222,19 @@ function Model({ state, spinAt }: { state: JigiState; spinAt: React.MutableRefOb
       rig.arm.rotation.set(b.x, b.y + a.armY, b.z + a.armZ);
     }
 
-    // 링: 빨강일 때만 발광 깜빡임(색은 그대로)
-    if (rig.ringMat && rig.ringBase) {
-      // 정점 색을 그대로 두고 밝기만 올렸다 내린다
-      const k = st === "red" ? (Math.sin(t * 9) > 0 ? 2.6 : 0.9) : 1;
-      rig.ringMat.color.copy(rig.ringBase.color).multiplyScalar(k);
+    // 띠: 등급 색으로 켜기(빨강 깜빡, 검사 중 파랑 은은히), 평소·회색은 꺼진 검정
+    if (rig.ringMat) {
+      const c = RING_GLOW[st];
+      let level = 0;
+      if (c) {
+        if (st === "red") level = Math.sin(t * 9) > 0 ? 1 : 0.12;
+        else if (st === "inspecting") level = 0.45 + Math.sin(t * 3) * 0.2;
+        else level = 0.9;
+        a.ringColor = c;
+      }
+      a.ringLevel = st === "red" ? level : damp(a.ringLevel, level, 6, dt);
+      rig.ringMat.emissive.copy(a.ringColor);
+      rig.ringMat.emissiveIntensity = a.ringLevel;
     }
 
     // 그림자: 떠오르면 작고 옅게
