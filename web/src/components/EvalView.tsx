@@ -5,10 +5,12 @@ import { fmtMs } from "../labels";
 
 export const MODE_LABEL: Record<ModeName, { name: string; how: string }> = {
   ours: { name: "송금지기", how: "사실별 AutoRAG 대조 + 규칙 판정" },
-  naive_rag: { name: "일반 RAG", how: "Qwen + 검색 상위 5문단" },
+  naive_rag: { name: "Qwen+일반 RAG", how: "Qwen + 검색 상위 5문단" },
   llm_only: { name: "Qwen만", how: "문서만 보고 판정" },
+  rules_ledger: { name: "규칙만 (대장 조회, RAG 없음)", how: "같은 Qwen 추출·같은 규칙, 근거는 거래처 대장만" },
 };
-const ORDER: ModeName[] = ["ours", "naive_rag", "llm_only"];
+// 표 순서: 약한 쪽 → 송금지기(맨 아래). 데이터에 없는 방식은 행을 숨긴다
+const ORDER: ModeName[] = ["llm_only", "naive_rag", "rules_ledger", "ours"];
 
 const TYPE_LABEL: Record<string, string> = {
   account_change: "계좌 변경",
@@ -73,14 +75,14 @@ export function EvalView() {
   const extra = (() => {
     const e = data.extra;
     if (!e || typeof e !== "object") return null;
-    const rows = (e.modes ?? { ours: e.ours, naive_rag: e.naive_rag, llm_only: e.llm_only }) as Partial<Record<ModeName, Partial<ModeScore>>>;
+    const rows = (e.modes ?? { ours: e.ours, naive_rag: e.naive_rag, llm_only: e.llm_only, rules_ledger: e.rules_ledger }) as Partial<Record<ModeName, Partial<ModeScore>>>;
     return ORDER.some((m) => rows[m]) ? { n: e.n, rows } : null;
   })();
   // 이메일 밖 경로: extra와 같은 구조 + by_channel(방식별 또는 최상위)
   const channels = (() => {
     const c = data.channels;
     if (!c || typeof c !== "object") return null;
-    const rows = (c.modes ?? { ours: c.ours, naive_rag: c.naive_rag, llm_only: c.llm_only }) as Partial<Record<ModeName, Partial<ModeScore>>>;
+    const rows = (c.modes ?? { ours: c.ours, naive_rag: c.naive_rag, llm_only: c.llm_only, rules_ledger: c.rules_ledger }) as Partial<Record<ModeName, Partial<ModeScore>>>;
     if (!ORDER.some((m) => rows[m])) return null;
     const byChannel: Partial<Record<ModeName, Record<string, [number, number]>>> = {};
     for (const m of ORDER) {
@@ -158,10 +160,13 @@ export function EvalView() {
       </section>
 
       <section className="card px-6 py-6">
-        <h2 className="text-[17px] font-bold text-ink">세 방식 비교</h2>
+        <h2 className="text-[17px] font-bold text-ink">{modes.length === 4 ? "네" : "세"} 방식 비교</h2>
         <p className="mt-0.5 text-[13px] text-muted">
           시험 {data.n ?? 40}건(사기 20, 정상 20)
           {data.generated_at ? ` · 측정 ${new Date(data.generated_at).toLocaleString("ko-KR")}` : ""}
+        </p>
+        <p className="mt-2 max-w-[62ch] text-[13px] leading-5 text-ink-soft">
+          같은 Qwen 추출, 같은 규칙. 규칙만은 근거를 거래처 대장에서만 찾고, 송금지기는 메일·공문·카톡까지 AutoRAG로 찾습니다.
         </p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-left">
