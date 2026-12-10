@@ -10,6 +10,7 @@ import type { AskState } from "./components/AskPanel";
 import { SourceViewer } from "./components/SourceViewer";
 import { TraceLog, type TraceRow } from "./components/TraceLog";
 import { EvalView } from "./components/EvalView";
+import { BokiSlot, type BokiState } from "./components/BokiSlot";
 
 type Conn = "checking" | "live" | "mock";
 const MAX_TRACES = 300;
@@ -54,6 +55,9 @@ export default function App() {
     return () => window.removeEventListener("hashchange", on);
   }, []);
   const [compares, setCompares] = useState<Record<string, CompareState>>({});
+  // 마스코트 상태용: 문서별 마지막 trace 시각. 2초 뒤 다시 그리도록 tick
+  const lastTraceAt = useRef<Record<string, number>>({});
+  const [tick, setTick] = useState(0);
   const seq = useRef(0);
   const pinned = useRef(selected !== null);
 
@@ -61,6 +65,11 @@ export default function App() {
     seq.current += 1;
     const row = { ...t, ts: t.ts ?? new Date().toISOString(), seq: seq.current };
     setTraces((xs) => [row, ...xs].slice(0, MAX_TRACES));
+    if (t.doc) {
+      lastTraceAt.current[t.doc] = Date.now();
+      setTick((n) => n + 1);
+      setTimeout(() => setTick((n) => n + 1), 2100);
+    }
   }, []);
 
   const onResult = useCallback((r: CheckResult) => {
@@ -102,6 +111,14 @@ export default function App() {
   }, [onResult, pushTrace, onVerify]);
 
   const current = useMemo(() => results.find((r) => r.id === selected) ?? null, [results, selected]);
+  const bokiState: BokiState = useMemo(() => {
+    if (!current) return "idle";
+    const recent = Date.now() - (lastTraceAt.current[current.id] ?? 0) < 2000;
+    const busy = recent || verify[current.id]?.phase === "running" || asks[current.id]?.running;
+    return busy ? "inspecting" : current.risk;
+    // tick: 2초가 지나면 다시 계산
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, verify, asks, tick]);
   const fact = current && activeFact !== null ? (current.facts[activeFact] ?? null) : null;
 
   const select = (id: string) => {
@@ -223,7 +240,13 @@ export default function App() {
                 onPickCitation={pickCitation}
                 compare={compares[current.id]}
                 onCompare={compare}
+                bokiState={bokiState}
               />
+            </div>
+          ) : conn !== "checking" && results.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
+              <BokiSlot state="idle" size={280} />
+              <p className="text-lg font-semibold text-ink-soft">송장이 들어오면 복이가 먼저 확인해요</p>
             </div>
           ) : (
             <div className="mx-auto mt-16 max-w-md text-center text-sm leading-6 text-muted">

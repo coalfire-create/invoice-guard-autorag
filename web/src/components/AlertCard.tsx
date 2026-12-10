@@ -1,8 +1,9 @@
 import type { CheckResult, Citation, Fact, Risk, VerifyState } from "../types";
-import { RISK, STATUS, fieldLabel, fmtMs, fmtValue } from "../labels";
+import { RISK, STATUS, fieldLabel, fmtMs, fmtValue, scrub } from "../labels";
 import { AskPanel, type AskState } from "./AskPanel";
 import { CompareStrip, type CompareState } from "./CompareStrip";
 import { Timeline } from "./Timeline";
+import { BokiSlot, type BokiState } from "./BokiSlot";
 
 const STAMP_COLOR: Record<Risk, string> = {
   red: "text-red",
@@ -39,22 +40,25 @@ function FactRow({ f, active, onPick }: { f: Fact; active: boolean; onPick: () =
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onPick())}
       tabIndex={0}
       aria-selected={active}
+      title={f.note ? scrub(f.note) : undefined}
       className={`cursor-pointer border-t border-rule-soft align-top outline-none transition-colors focus-visible:bg-paper ${
         active ? "bg-paper" : "hover:bg-paper/60"
       }`}
     >
-      <th scope="row" className="py-3 pl-5 pr-3 text-left text-[13px] font-semibold text-ink-soft">
+      <th scope="row" className="whitespace-nowrap py-2 pl-5 pr-3 text-left text-[13px] font-semibold text-ink-soft">
         {fieldLabel(f.field)}
       </th>
-      <td className={`py-3 pr-3 text-[15px] ${bad ? "font-bold text-red" : "font-medium"}`}>{fmtValue(f.value)}</td>
-      <td className="py-3 pr-3 text-[15px] text-ink-soft">
+      <td className={`py-2 pr-3 text-[15px] ${bad ? "font-bold text-red" : "font-medium"}`}>{fmtValue(f.value)}</td>
+      <td className="py-2 pr-3 text-[15px] text-ink-soft">
         {fmtValue(f.expected)}
-        {f.seen_count ? <span className="ml-1.5 text-xs text-muted">이력 {f.seen_count}건</span> : null}
+        {f.seen_count ? <span className="ml-1.5 whitespace-nowrap text-xs text-muted">이력 {f.seen_count}건</span> : null}
       </td>
-      <td className="py-3 pr-3">
+      <td className="py-2 pr-3">
         <StatusChip status={f.status} />
+        {/* 일치가 아닌 행만 설명을 펼쳐 보이고, 일치 행은 마우스를 올리면 보인다 */}
+        {f.note && f.status !== "match" ? <span className="mt-1 block max-w-[15rem] text-xs leading-4 text-ink-soft">{scrub(f.note)}</span> : null}
       </td>
-      <td className="py-3 pr-5 text-right text-xs text-muted">{n ? `출처 ${n}` : "출처 없음"}</td>
+      <td className="whitespace-nowrap py-2 pr-5 text-right text-xs text-muted">{n ? `출처 ${n}` : "출처 없음"}</td>
     </tr>
   );
 }
@@ -90,7 +94,9 @@ export function AlertCard({
   onPickCitation,
   compare,
   onCompare,
+  bokiState,
 }: {
+  bokiState: BokiState;
   compare?: CompareState;
   onCompare: () => void;
   r: CheckResult;
@@ -118,6 +124,8 @@ export function AlertCard({
           </p>
           <h1 className="mt-1.5 text-[22px] font-bold leading-snug tracking-tight text-balance">{r.headline}</h1>
         </div>
+        {/* 마스코트 자리(160px): 머리 높이를 덜 늘리도록 위아래 여백에 걸친다 */}
+        <BokiSlot state={bokiState} size={160} className="-my-4 hidden shrink-0 self-center md:block" />
       </header>
 
       <div className="overflow-x-auto">
@@ -141,7 +149,17 @@ export function AlertCard({
       </div>
 
       <div className="border-t border-rule px-5 py-4">
-        <p className="max-w-[68ch] text-[15px] leading-7">{r.summary}</p>
+        <p className="max-w-[68ch] whitespace-pre-line text-[15px] leading-7">{scrub(r.summary)}</p>
+        {r.claims?.length ? (
+          <div className="mt-3 max-w-[68ch] text-[13px] leading-5">
+            <p className="font-semibold text-ink-soft">메일이 요구하는 것</p>
+            <ul className="mt-1 list-disc pl-5 text-ink-soft">
+              {r.claims.map((c, i) => (
+                <li key={i}>{scrub(c)}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
 
       <Timeline items={r.timeline} onPickCitation={onPickCitation} />
