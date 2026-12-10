@@ -218,6 +218,19 @@ function topCites(cs: Citation[], n = 3) {
   return out;
 }
 
+// ───────── 송장번호(이중 청구) ─────────
+/** 숫자 4자리 이하(날짜·일련번호가 없는 짧은 번호)는 우연히 겹칠 수 있어 검사하지 않는다. */
+export function invoiceCheckable(no: string | null | undefined): boolean {
+  if (!no) return false;
+  const alnum = no.replace(/[^A-Za-z0-9]/g, "");
+  return alnum.length >= 5 && digits(no).length > 4;
+}
+/** 공백·하이픈·슬래시·점 차이는 무시하고, 앞뒤가 다른 영숫자로 이어지지 않을 때만 같은 번호로 본다. */
+function invoiceRegex(no: string): RegExp {
+  const chars = no.replace(/[^A-Za-z0-9]/g, "").split("").map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return new RegExp(`(?<![A-Za-z0-9])${chars.join("[\\s\\-_/.]*")}(?![A-Za-z0-9])`, "i");
+}
+
 // ───────── 메인 ─────────
 /** only: 절제 실험(rules_ledger)이면 "ledger" — 규칙 동일, 근거=대장만. 그 밖의 대조 로직은 ours와 한 줄도 다르지 않다. */
 export async function compareFacts(f: Facts, doc: string, channel: string = "email", only?: string): Promise<CompareOutput> {
@@ -232,6 +245,9 @@ export async function compareFacts(f: Facts, doc: string, channel: string = "ema
     queries.push([`${vendor.name} 계좌번호 Account No 계좌 변경 공문 ${f.bank.bank ?? ""}`, "계좌 이력"]);
   }
   queries.push([`${f.sender.email ?? ""} ${f.contact_in_doc.name ?? ""} ${vendor.domain ?? ""} ${vendor.name} 담당자 메일 도메인 변경`, "발신자·담당자"]);
+  // 이중 청구 검사용: 송장번호를 그대로 검색어로(키워드가 정확 일치를 잡음). 너무 짧은 번호는 생략
+  const invNo = invoiceCheckable(f.invoice_no) ? f.invoice_no!.trim() : null;
+  if (invNo) queries.push([invNo, "송장번호(이중 청구)"]);
   const priced = items.filter((it) => it.unit_price != null);
   if (priced.length) queries.push([`${vendor.id} ${vendor.name} 단가표 단가 조정 ${priced.map((it) => it.item).join(" ")}`, "단가"]);
   const results = await Promise.all(queries.map(([q, p]) => search(q, { doc, purpose: p, topK: p === "단가" ? 15 : 10, only })));
@@ -401,6 +417,19 @@ export async function compareFacts(f: Facts, doc: string, channel: string = "ema
     else { st = "mismatch"; note = `대장 단가(${exp.price}) 대비 ${pct > 0 ? "+" : ""}${pct}%, 조정 공문 없음`; cs = [cite(exp.h, exp.ln, (x) => /품목|단가/.test(x))]; }
     facts.push({ field, value: it.unit_price, status: st, expected: exp.price, seen_count: uniqFiles(cs), citations: topCites(cs), note });
   });
+
+  // 6) invoice_no — 같은 거래처의 과거 송장 PDF·메일·카톡에 같은 번호가 있으면 이중 청구 의심(대장에는 받은 송장 목록이 없음)
+  if (invNo) {
+    const re = invoiceRegex(invNo);
+    const cs: Citation[] = [];
+    for (const h of vh) {
+      if (!/\/(invoices|mail|chat)\//.test(h.file)) continue;
+      for (const ln of vendorLines(h, vendor)) if (re.test(ln)) cs.push({ ...cite(h, ln, (x) => re.test(x)), method: "keyword" });
+    }
+    facts.push(cs.length
+      ? { field: "invoice_no", value: invNo, status: "mismatch", expected: null, seen_count: uniqFiles(cs), citations: topCites(cs), note: "이미 받은 송장번호(이중 청구 의심)" }
+      : { field: "invoice_no", value: invNo, status: "no_history", expected: null, seen_count: 0, citations: [], note: "처음 보는 송장번호" });
+  }
 
   timeline.sort((a, b) => (a.date < b.date ? -1 : 1));
   // 계좌번호·도메인·주소·담당자처럼 값이 인용에 글자 그대로 들어 있으면 정확 일치(키워드) 인용으로 표시
