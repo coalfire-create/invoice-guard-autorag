@@ -10,7 +10,7 @@ import type { AskState } from "./components/AskPanel";
 import { SourceViewer } from "./components/SourceViewer";
 import { TraceLog, type TraceRow } from "./components/TraceLog";
 import { EvalView } from "./components/EvalView";
-import { BokiSlot, type BokiState } from "./components/BokiSlot";
+import { JigiSlot, type JigiState } from "./components/JigiSlot";
 
 type Conn = "checking" | "live" | "mock";
 const MAX_TRACES = 300;
@@ -111,7 +111,7 @@ export default function App() {
   }, [onResult, pushTrace, onVerify]);
 
   const current = useMemo(() => results.find((r) => r.id === selected) ?? null, [results, selected]);
-  const bokiState: BokiState = useMemo(() => {
+  const jigiState: JigiState = useMemo(() => {
     if (!current) return "idle";
     const recent = Date.now() - (lastTraceAt.current[current.id] ?? 0) < 2000;
     const busy = recent || verify[current.id]?.phase === "running" || asks[current.id]?.running;
@@ -231,12 +231,12 @@ export default function App() {
               onPickCitation={pickCitation}
               compare={compares[current.id]}
               onCompare={compare}
-              bokiState={bokiState}
+              jigiState={jigiState}
             />
           ) : conn !== "checking" && results.length === 0 ? (
             <div className="card flex h-full flex-col items-center justify-center gap-5 text-center">
-              <BokiSlot state="idle" size={280} />
-              <p className="text-[20px] font-bold text-ink">송장이 들어오면 복이가 먼저 확인해요</p>
+              <JigiSlot state="idle" size={280} />
+              <p className="text-[20px] font-bold text-ink">송장이 들어오면 지기가 먼저 확인해요</p>
             </div>
           ) : (
             <div className="card flex h-full items-center justify-center text-[15px] text-muted">

@@ -4,7 +4,7 @@ import { RISK, STATUS, fieldLabel, fmtMs, fmtValue, scrub } from "../labels";
 import { AskPanel, type AskState } from "./AskPanel";
 import { CompareStrip, type CompareState } from "./CompareStrip";
 import { Timeline } from "./Timeline";
-import { BokiSlot, type BokiState } from "./BokiSlot";
+import { JigiSlot, type JigiState } from "./JigiSlot";
 
 export const RISK_CIRCLE: Record<Risk, string> = {
   red: "bg-red",
@@ -111,9 +111,9 @@ export function AlertCard({
   onPickCitation,
   compare,
   onCompare,
-  bokiState,
+  jigiState,
 }: {
-  bokiState: BokiState;
+  jigiState: JigiState;
   compare?: CompareState;
   onCompare: () => void;
   r: CheckResult;
@@ -143,8 +143,8 @@ export function AlertCard({
           <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-ink">{RISK[r.risk].say}</h1>
           <p className="mt-1.5 line-clamp-2 text-[15px] leading-6 text-ink-soft">{r.headline}</p>
         </div>
-        {/* 마스코트 자리(160px) */}
-        <BokiSlot state={bokiState} size={160} className="-my-6 hidden shrink-0 md:block" />
+        {/* 마스코트 지기(160px) */}
+        <JigiSlot state={jigiState} size={160} className="-my-6 hidden shrink-0 md:block" />
       </header>
 
       <section className="mt-4" aria-label="사실별 대조">
