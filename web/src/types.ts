@@ -101,7 +101,7 @@ export interface SourceDoc {
 }
 
 // GET /api/eval (eval/results/summary.json, CONTRACT 확정 사항 6)
-export type ModeName = "ours" | "naive_rag" | "llm_only";
+export type ModeName = "ours" | "naive_rag" | "llm_only" | "rules_ledger";
 export interface ModeScore {
   detect: number;
   false_alarm: number;
@@ -127,6 +127,7 @@ export interface ExtraSummary {
   ours?: Partial<ModeScore>;
   naive_rag?: Partial<ModeScore>;
   llm_only?: Partial<ModeScore>;
+  rules_ledger?: Partial<ModeScore>;
 }
 
 export interface TimelineItem {
