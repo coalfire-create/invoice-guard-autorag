@@ -161,7 +161,7 @@ export function EvalView() {
                 const us = m === "ours";
                 return (
                   <tr key={m}>
-                    <th scope="row" className="py-4 pr-4">
+                    <th scope="row" className="py-2.5 pr-4">
                       <span className="flex items-center gap-2">
                         <span className={`h-2 w-2 rounded-full ${us ? "bg-blue" : "bg-transparent"}`} />
                         <span>
@@ -171,7 +171,7 @@ export function EvalView() {
                       </span>
                     </th>
                     {cols.map((c) => (
-                      <td key={c.key} className={`py-4 pr-2 text-right text-[16px] ${us ? "font-bold text-ink" : "text-ink-soft"}`}>
+                      <td key={c.key} className={`py-2.5 pr-2 text-right text-[16px] ${us ? "font-bold text-ink" : "text-ink-soft"}`}>
                         {c.fmt(s)}
                       </td>
                     ))}
@@ -182,6 +182,10 @@ export function EvalView() {
           </table>
         </div>
       </section>
+
+      <p className="-mt-1 px-2 text-[13px] text-muted">
+        가상 이력 40건(사기 20은 다른 AI가 공개 사례로 출제). 절대 수치보다 같은 Qwen에서의 차이를 보세요.
+      </p>
 
       {extra ? (
         <section className="card px-6 py-6" aria-label="추가 시험">
@@ -202,10 +206,10 @@ export function EvalView() {
                 {ORDER.filter((m) => extra.rows[m]).map((m) => {
                   const s = extra.rows[m]!;
                   const us = m === "ours";
-                  const cell = `py-4 pr-2 text-right text-[16px] ${us ? "font-bold text-ink" : "text-ink-soft"}`;
+                  const cell = `py-2.5 pr-2 text-right text-[16px] ${us ? "font-bold text-ink" : "text-ink-soft"}`;
                   return (
                     <tr key={m}>
-                      <th scope="row" className="py-4 pr-4">
+                      <th scope="row" className="py-2.5 pr-4">
                         <span className="flex items-center gap-2">
                           <span className={`h-2 w-2 rounded-full ${us ? "bg-blue" : "bg-transparent"}`} />
                           <span className={`text-[15px] ${us ? "font-bold text-ink" : "font-medium text-ink-soft"}`}>{MODE_LABEL[m].name}</span>
@@ -258,9 +262,6 @@ export function EvalView() {
           </p>
         </section>
       ) : null}
-      <p className="px-2 text-[13px] text-muted">
-        가상 이력 40건(사기 20은 다른 AI가 공개 사례로 출제). 절대 수치보다 같은 Qwen에서의 차이를 보세요.
-      </p>
     </div>
   );
 }
