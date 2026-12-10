@@ -16,6 +16,8 @@ export interface Fact {
   expected?: string | number | null;
   seen_count?: number;
   citations: Citation[];
+  /** 서버가 붙이는 한 줄 설명(예: "이력에 있는 발신 도메인") */
+  note?: string;
 }
 
 export interface CheckResult {
@@ -28,6 +30,8 @@ export interface CheckResult {
   facts: Fact[];
   summary: string;
   timing_ms?: number;
+  /** 메일 본문의 주장(서버 사실 추출 결과) */
+  claims?: string[];
   /** (선택) 이력 타임라인 */
   timeline?: TimelineItem[];
   /** 화면에서만 쓰는 도착 시각 */
@@ -44,6 +48,8 @@ export interface Trace {
   purpose: string;
   ms?: number | null;
   tokens?: { in: number; out: number } | null;
+  /** AutoRAG 검색 결과 건수 */
+  count?: number | null;
   status?: "ok" | "error" | string;
 }
 

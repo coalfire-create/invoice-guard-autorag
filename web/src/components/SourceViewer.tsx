@@ -7,6 +7,20 @@ import { SourceIcon } from "./Icons";
 
 type Range = [number, number, "q" | "acct" | "dom"];
 
+/** 파싱된 PDF 표가 HTML(<table><tr><td>)로 올 때 읽기 좋은 줄글로. 칸 사이는 공백이라 인용(공백 정규화) 찾기에 지장 없음 */
+export function readableText(text: string): string {
+  if (!/<\/?(table|tr|td|th)\b/i.test(text)) return text;
+  return text
+    .replace(/<\/(td|th)>\s*<(td|th)[^>]*>/gi, "   ")
+    .replace(/<\/tr>\s*/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/\n{3,}/g, "\n\n");
+}
+
 /** 공백을 정규화해 quote 위치를 원문 인덱스로 찾는다 */
 function findQuote(text: string, quote: string): [number, number] | null {
   if (!quote) return null;
@@ -43,6 +57,8 @@ function ranges(text: string, quote: string): { list: Range[]; quoteAt: [number,
   if (quoteAt) list.push([quoteAt[0], quoteAt[1], "q"]);
   for (const m of text.matchAll(ACCT)) {
     const digits = m[0].replace(/\D/g, "");
+    // 전화번호(+84-…)는 계좌가 아님
+    if (m.index! > 0 && text[m.index! - 1] === "+") continue;
     if (digits.length >= 8 && !/^20\d{6}$/.test(digits)) list.push([m.index!, m.index! + m[0].length, "acct"]);
   }
   for (const m of text.matchAll(DOMAIN)) list.push([m.index!, m.index! + m[0].length, "dom"]);
@@ -198,7 +214,7 @@ export function SourceViewer({
                 </p>
                 {err ? <p className="mb-2 text-xs text-red">{err}. 인용 문단만 보여 줍니다.</p> : null}
                 {mock ? <p className="mb-2 text-xs text-muted">목업 모드라 인용 문단만 보여 줍니다.</p> : null}
-                <Highlighted text={doc.text} quote={citation.quote} scrollKey={citation.file + citation.quote} />
+                <Highlighted text={readableText(doc.text)} quote={citation.quote} scrollKey={citation.file + citation.quote} />
               </>
             ) : null}
           </div>

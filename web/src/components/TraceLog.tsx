@@ -50,6 +50,8 @@ export function TraceLog({ rows, mock }: { rows: TraceRow[]; mock: boolean }) {
                       <span>
                         토큰 {t.tokens.in.toLocaleString()} → {t.tokens.out.toLocaleString()}
                       </span>
+                    ) : t.count != null ? (
+                      <span>결과 {t.count}건</span>
                     ) : null}
                     {err ? <span className="ml-2 font-semibold text-[#ff8a80]">실패</span> : null}
                   </p>
