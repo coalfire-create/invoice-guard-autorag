@@ -8,9 +8,9 @@ export function Timeline({ items, onPickCitation }: { items?: TimelineItem[]; on
   const sorted = [...items].sort((a, b) => a.date.localeCompare(b.date));
   const last: Record<string, string> = {};
   return (
-    <details className="border-t border-rule px-5 py-3">
-      <summary className="cursor-pointer text-sm font-semibold text-ink-soft">이력 타임라인 {sorted.length}건</summary>
-      <ol className="mt-3 border-l-2 border-rule pl-4">
+    <details className="mt-3 rounded-[16px] px-1">
+      <summary className="cursor-pointer text-[14px] font-semibold text-ink-soft">이력 타임라인 {sorted.length}건</summary>
+      <ol className="mt-2 border-l-2 border-rule pl-4">
         {sorted.map((t, i) => {
           const v = String(fmtValue(t.value));
           const changed = last[t.field] !== undefined && last[t.field] !== v;
@@ -21,7 +21,7 @@ export function Timeline({ items, onPickCitation }: { items?: TimelineItem[]; on
               <span className={`absolute -left-[21px] top-3 h-2 w-2 rounded-full ${changed ? "bg-red" : "bg-rule"}`} />
               <button
                 onClick={() => onPickCitation({ file: t.file, quote: String(t.value) })}
-                className="grid w-full grid-cols-[6.5rem_6rem_1fr_auto] items-baseline gap-3 text-left text-[13px] hover:bg-paper/60"
+                className="grid w-full grid-cols-[6.5rem_6rem_1fr_auto] items-baseline gap-3 text-left text-[13px] rounded-[8px] transition-colors duration-150 hover:bg-soft"
               >
                 <time className="text-muted">{t.date}</time>
                 <span className="text-ink-soft">{fieldLabel(t.field)}</span>

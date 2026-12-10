@@ -1,4 +1,5 @@
-import type { CheckResult, ModeVerdict, Risk } from "../types";
+import type { CheckResult, ModeVerdict } from "../types";
+import { RiskIcon } from "./AlertCard";
 import { RISK, fmtMs } from "../labels";
 import { MODE_LABEL } from "./EvalView";
 
@@ -13,60 +14,43 @@ export interface CompareState {
   naive_rag: CompareSlot;
 }
 
-const TONE: Record<Risk, string> = {
-  red: "text-red border-red",
-  yellow: "text-amber border-amber",
-  green: "text-green border-green",
-  gray: "text-gray border-gray",
-};
-
 function Cell({ mode, slot, us }: { mode: "ours" | "naive_rag" | "llm_only"; slot: CompareSlot; us?: boolean }) {
   const v = slot.v;
   return (
-    <li className={`min-w-0 px-4 py-3 ${us ? "bg-sheet" : ""}`}>
-      <p className="text-xs text-muted">
-        <span className={`text-[13px] ${us ? "font-black text-ink" : "font-semibold text-ink-soft"}`}>{MODE_LABEL[mode].name}</span>
-        <span className="ml-1.5">{MODE_LABEL[mode].how}</span>
+    <li className={`min-w-0 rounded-[14px] p-3.5 ${us ? "bg-blue-wash" : "bg-soft"}`}>
+      <p className="text-[13px]">
+        <span className={`font-bold ${us ? "text-blue" : "text-ink"}`}>{MODE_LABEL[mode].name}</span>
+        <span className="ml-1.5 text-muted">{MODE_LABEL[mode].how}</span>
       </p>
       {slot.status === "loading" ? (
-        <p className="mt-2 text-sm text-muted">
-          <span className="pulse-dot mr-1.5 inline-block h-2 w-2 rounded-full bg-amber-ink" />
-          판정 중…
+        <p className="mt-2 flex items-center gap-1 text-[14px] text-muted">
+          <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue" />
+          <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue" />
+          <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue" />
+          <span className="ml-1">판정 중</span>
         </p>
       ) : slot.status === "error" ? (
-        <p className="mt-2 text-sm text-red">{slot.error}</p>
+        <p className="mt-2 text-[14px] text-red">{slot.error}</p>
       ) : v ? (
         <>
           <p className="mt-2 flex items-center gap-2">
-            <span className={`inline-block -rotate-2 border-2 px-2 py-0.5 text-[15px] font-black ${TONE[v.risk]}`}>{RISK[v.risk].stamp}</span>
-            {v.timing_ms ? <span className="text-xs text-muted">{fmtMs(v.timing_ms)}</span> : null}
+            <RiskIcon risk={v.risk} size={22} />
+            <span className="text-[15px] font-bold text-ink">{RISK[v.risk].stamp}</span>
+            {v.timing_ms ? <span className="ml-auto text-[12px] text-muted">{fmtMs(v.timing_ms)}</span> : null}
           </p>
-          <p className="mt-1.5 line-clamp-3 text-[13px] leading-5 text-ink-soft">{v.headline}</p>
+          <p className="mt-1.5 line-clamp-2 text-[13px] leading-5 text-ink-soft">{v.headline}</p>
         </>
       ) : null}
     </li>
   );
 }
 
-export function CompareStrip({ r, state, onCompare }: { r: CheckResult; state?: CompareState; onCompare: () => void }) {
-  if (!state) {
-    return (
-      <div className="flex items-center gap-3 border-t border-rule px-5 py-3">
-        <button onClick={onCompare} className="rounded-sm border border-ink px-3 py-1.5 text-sm font-semibold text-ink hover:bg-paper">
-          다른 방식과 비교
-        </button>
-        <span className="text-xs text-muted">같은 문서를 Qwen만, 일반 RAG로도 판정해 나란히 봅니다.</span>
-      </div>
-    );
-  }
+export function CompareStrip({ r, state }: { r: CheckResult; state?: CompareState }) {
+  if (!state) return null;
   return (
-    <section className="border-t border-rule" aria-label="다른 방식과 비교">
-      {state.example ? (
-        <p className="border-b border-dashed border-amber bg-amber-wash px-5 py-1.5 text-xs font-semibold text-amber">
-          예시: 서버가 꺼져 있어 기준선 판정은 가짜 값입니다.
-        </p>
-      ) : null}
-      <ul className="grid divide-x divide-rule-soft sm:grid-cols-3">
+    <section className="mt-4" aria-label="다른 방식과 비교">
+      {state.example ? <p className="mb-2 text-[12px] font-semibold text-amber">예시 · 서버가 꺼져 있어 기준선 판정은 가짜 값이에요</p> : null}
+      <ul className="grid gap-2 sm:grid-cols-3">
         <Cell mode="ours" us slot={{ status: "done", v: { risk: r.risk, headline: r.headline, timing_ms: r.timing_ms } }} />
         <Cell mode="naive_rag" slot={state.naive_rag} />
         <Cell mode="llm_only" slot={state.llm_only} />

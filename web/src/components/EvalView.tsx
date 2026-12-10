@@ -41,8 +41,8 @@ function typeHit([x, n]: [number, number]): { hit: number; n: number } {
 
 function Bar({ value, tone }: { value: number; tone: "ours" | "other" }) {
   return (
-    <span className="relative block h-2 w-full bg-rule-soft">
-      <span className={`absolute inset-y-0 left-0 ${tone === "ours" ? "bg-ink" : "bg-muted/60"}`} style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
+    <span className="relative block h-2 w-full overflow-hidden rounded-full bg-paper">
+      <span className={`absolute inset-y-0 left-0 rounded-full ${tone === "ours" ? "bg-blue" : "bg-[#c9d0d8]"}`} style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
     </span>
   );
 }
@@ -63,7 +63,7 @@ export function EvalView() {
     });
   }, []);
 
-  if (state === "loading" || !data) return <p className="p-8 text-sm text-muted">성능 결과를 불러오고 있습니다.</p>;
+  if (state === "loading" || !data) return <p className="card p-8 text-[15px] text-muted">성능 결과를 불러오고 있어요</p>;
 
   const modes = ORDER.filter((m) => data.modes[m]);
   const ours = data.modes.ours;
@@ -82,39 +82,52 @@ export function EvalView() {
     { key: "avg_ms", label: "문서당 시간", note: "평균", fmt: (s) => fmtMs(s.avg_ms) },
   ];
 
+  const big: { label: string; value: string; sub: string; tone?: string }[] = [
+    { label: "탐지율", value: ours ? pct(ours.detect) : "–", sub: `사기 20건 중 경고한 비율 · 일반 RAG ${naive ? pct(naive.detect) : "–"}` },
+    { label: "오경보율", value: ours ? pct(ours.false_alarm) : "–", sub: `정상 20건 중 잘못 경고 · 정당한 변경 8건 중 ${ours?.legit_change_fa ?? "–"}건` },
+    {
+      label: "같은 Qwen, 일반 RAG 대비",
+      value: delta === null ? "–" : `${delta > 0 ? "+" : ""}${delta}%p`,
+      sub: `탐지율 차이 · 오경보는 ${faDelta === null ? "–" : Math.abs(faDelta)}%p ${faDelta !== null && faDelta < 0 ? "많음" : "적음"}`,
+      tone: delta !== null && delta > 0 ? "text-blue" : "text-ink",
+    },
+  ];
+
   return (
-    <div className="mx-auto max-w-[1040px]">
+    <div className="space-y-4">
       {example ? (
-        <p role="status" className="mb-5 border-2 border-dashed border-amber bg-amber-wash px-4 py-3 text-sm font-semibold text-amber">
-          측정 중입니다. 아래 숫자는 화면 모양을 보이려는 예시이며 실제 결과가 아닙니다. eval/results/summary.json이 생기면 바뀝니다.
+        <p role="status" className="card px-6 py-4 text-[14px] font-semibold text-amber">
+          측정 중이에요. 아래 숫자는 화면 모양을 보이려는 예시이며 실제 결과가 아니에요.
         </p>
       ) : null}
 
-      <section className={`grid gap-6 border-b border-rule pb-6 md:grid-cols-[auto_1fr] md:items-end ${example ? "opacity-70" : ""}`}>
-        <p className={`text-[88px] font-black leading-[0.9] tracking-tight ${delta !== null && delta > 0 ? "text-green" : "text-ink"}`}>
-          {delta === null ? "–" : `${delta > 0 ? "+" : ""}${delta}%p`}
-        </p>
-        <div className="pb-2">
-          <p className="text-xl font-bold leading-snug">같은 Qwen 모델로, 일반 RAG보다 사기 문서를 {delta ?? "–"}%p 더 잡았습니다.</p>
-          <p className="mt-1 text-sm text-muted">
-            시험 {data.n ?? 40}건(사기 20, 정상 20). 오경보율은 일반 RAG보다 {faDelta === null ? "–" : Math.abs(faDelta)}%p {faDelta !== null && faDelta < 0 ? "높습니다" : "낮습니다"}.
-            {data.generated_at ? ` 측정 ${new Date(data.generated_at).toLocaleString("ko-KR")}.` : ""}
-            {example ? " (예시 숫자)" : ""}
-          </p>
-        </div>
+      <section className="grid gap-4 md:grid-cols-3" aria-label="핵심 숫자">
+        {big.map((b) => (
+          <div key={b.label} className="card px-6 py-6">
+            <p className="text-[14px] font-semibold text-ink-soft">{b.label}</p>
+            <p className={`mt-2 text-[44px] font-extrabold leading-none tracking-tight ${b.tone ?? "text-ink"}`}>
+              {b.value}
+              {example ? <span className="ml-2 align-middle text-[13px] font-semibold text-amber">예시</span> : null}
+            </p>
+            <p className="mt-3 text-[13px] leading-5 text-muted">{b.sub}</p>
+          </div>
+        ))}
       </section>
 
-      <section className="mt-6">
-        <h2 className="text-[15px] font-bold">세 방식 비교</h2>
-        <div className="mt-3 overflow-x-auto">
+      <section className="card px-6 py-6">
+        <h2 className="text-[17px] font-bold text-ink">세 방식 비교</h2>
+        <p className="mt-0.5 text-[13px] text-muted">
+          시험 {data.n ?? 40}건(사기 20, 정상 20)
+          {data.generated_at ? ` · 측정 ${new Date(data.generated_at).toLocaleString("ko-KR")}` : ""}
+        </p>
+        <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-rule align-bottom text-xs text-muted">
-                <th className="py-2 pr-4 font-medium">방식</th>
+              <tr className="text-[12px] text-muted">
+                <th className="pb-2 pr-4 font-medium">방식</th>
                 {cols.map((c) => (
-                  <th key={c.key} className="py-2 pr-4 text-right font-medium">
-                    <span className="block text-[13px] font-semibold text-ink-soft">{c.label}</span>
-                    {c.note}
+                  <th key={c.key} className="pb-2 pr-2 text-right font-medium" title={c.note}>
+                    {c.label}
                   </th>
                 ))}
               </tr>
@@ -124,13 +137,18 @@ export function EvalView() {
                 const s = data.modes[m]!;
                 const us = m === "ours";
                 return (
-                  <tr key={m} className={`border-b border-rule-soft ${us ? "bg-sheet" : ""}`}>
-                    <th scope="row" className="py-3 pr-4 pl-2">
-                      <span className={`block text-[15px] ${us ? "font-black" : "font-semibold"}`}>{MODE_LABEL[m].name}</span>
-                      <span className="text-xs font-normal text-muted">{MODE_LABEL[m].how}</span>
+                  <tr key={m}>
+                    <th scope="row" className="py-4 pr-4">
+                      <span className="flex items-center gap-2">
+                        <span className={`h-2 w-2 rounded-full ${us ? "bg-blue" : "bg-transparent"}`} />
+                        <span>
+                          <span className={`block text-[15px] ${us ? "font-bold text-ink" : "font-medium text-ink-soft"}`}>{MODE_LABEL[m].name}</span>
+                          <span className="text-[12px] font-normal text-muted">{MODE_LABEL[m].how}</span>
+                        </span>
+                      </span>
                     </th>
                     {cols.map((c) => (
-                      <td key={c.key} className={`py-3 pr-4 text-right text-[17px] ${us ? "font-bold" : "text-ink-soft"}`}>
+                      <td key={c.key} className={`py-4 pr-2 text-right text-[16px] ${us ? "font-bold text-ink" : "text-ink-soft"}`}>
                         {c.fmt(s)}
                       </td>
                     ))}
@@ -143,25 +161,25 @@ export function EvalView() {
       </section>
 
       {types.length ? (
-        <section className="mt-8">
-          <h2 className="text-[15px] font-bold">사기 유형별 탐지</h2>
-          <div className="mt-3 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        <section className="card px-6 py-6">
+          <h2 className="text-[17px] font-bold text-ink">사기 유형별 탐지</h2>
+          <div className="mt-4 grid gap-x-10 gap-y-6 sm:grid-cols-2">
             {types.map((t) => (
               <div key={t}>
-                <p className="mb-2 text-sm font-semibold">
+                <p className="mb-2 text-[14px] font-semibold text-ink">
                   {TYPE_LABEL[t] ?? t}
-                  <span className="ml-2 text-xs font-normal text-muted">{(ours ?? naive)!.by_type[t]?.[1]}건</span>
+                  <span className="ml-2 text-[12px] font-normal text-muted">{(ours ?? naive)!.by_type[t]?.[1]}건</span>
                 </p>
-                <ul className="space-y-1.5">
+                <ul className="space-y-2">
                   {modes.map((m) => {
                     const v = data.modes[m]!.by_type[t];
                     if (!v) return null;
                     const { hit, n } = typeHit(v);
                     return (
-                      <li key={m} className="grid grid-cols-[5.5rem_1fr_3rem] items-center gap-3 text-xs">
-                        <span className={m === "ours" ? "font-bold" : "text-muted"}>{MODE_LABEL[m].name}</span>
+                      <li key={m} className="grid grid-cols-[5.5rem_1fr_3rem] items-center gap-3 text-[13px]">
+                        <span className={m === "ours" ? "font-bold text-ink" : "text-muted"}>{MODE_LABEL[m].name}</span>
                         <Bar value={n ? hit / n : 0} tone={m === "ours" ? "ours" : "other"} />
-                        <span className="text-right">
+                        <span className="text-right text-ink-soft">
                           {hit}/{n}
                         </span>
                       </li>
@@ -171,12 +189,11 @@ export function EvalView() {
               </div>
             ))}
           </div>
+          <p className="mt-6 text-[12px] leading-5 text-muted">
+            세 방식 모두 같은 Qwen 모델(qwen3.7-plus)과 같은 응답 형식을 써요. 송금지기는 등급을 규칙으로 정하고, 모델은 사실 추출과 설명만 맡아요.
+          </p>
         </section>
       ) : null}
-
-      <p className="mt-8 text-xs leading-5 text-muted">
-        세 방식 모두 같은 Qwen 모델(qwen3.7-plus)과 같은 응답 형식을 씁니다. 송금지기는 등급을 규칙으로 정하고, 모델은 사실 추출과 설명만 맡습니다.
-      </p>
     </div>
   );
 }

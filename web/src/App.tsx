@@ -184,10 +184,9 @@ export default function App() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="weave flex items-center gap-4 px-5 py-3 text-sheet">
-        <p className="whitespace-nowrap text-lg font-black tracking-tight">송금지기</p>
-        <p className="hidden text-sm text-sheet/75 xl:block">송금 전에, 과거 메일·송장·공문과 먼저 대조합니다</p>
-        <nav className="ml-2 flex gap-1 text-sm" aria-label="화면">
+      <header className="flex items-center gap-8 border-b border-rule bg-sheet px-6 py-3.5">
+        <p className="whitespace-nowrap text-[19px] font-extrabold tracking-tight text-ink">송금지기</p>
+        <nav className="flex gap-5 text-[15px]" aria-label="화면">
           {(
             [
               ["alerts", "경고", "#"],
@@ -198,64 +197,55 @@ export default function App() {
               key={k}
               href={href}
               aria-current={view === k ? "page" : undefined}
-              className={`rounded-sm px-3 py-1 font-semibold ${view === k ? "bg-sheet text-ink" : "text-sheet/80 hover:text-sheet"}`}
+              className={`font-semibold transition-colors duration-150 ${view === k ? "text-ink" : "text-muted hover:text-ink-soft"}`}
             >
               {label}
             </a>
           ))}
         </nav>
-        <p className="ml-auto flex items-center gap-2 text-xs">
-          {conn === "live" ? (
-            <>
-              <span className="h-2 w-2 rounded-full bg-[#7fd1c0]" />
-              서버 연결됨, inbox 폴더 감시 중
-            </>
-          ) : conn === "mock" ? (
-            <>
-              <span className="h-2 w-2 rounded-full bg-amber-ink" />
-              목업 모드: 서버가 꺼져 있어 예시 3건으로 보여 줍니다
-            </>
-          ) : (
-            <>서버 확인 중…</>
-          )}
+        <p className="ml-auto flex items-center gap-2 text-[13px] text-muted">
+          <span className={`h-1.5 w-1.5 rounded-full ${conn === "live" ? "bg-green" : conn === "mock" ? "bg-amber-ink" : "bg-gray"}`} />
+          {conn === "live" ? "서버 연결됨 · inbox 폴더 감시 중" : conn === "mock" ? "목업 모드 · 서버가 꺼져 있어 예시 3건" : "서버 확인 중"}
         </p>
       </header>
 
-      <div className={`grid min-h-0 flex-1 grid-cols-1 ${view === "eval" ? "lg:grid-cols-[minmax(0,1fr)_440px]" : "lg:grid-cols-[300px_minmax(0,1fr)_440px]"}`}>
+      <div
+        className={`grid min-h-0 flex-1 grid-cols-1 gap-4 p-4 ${
+          view === "eval" ? "lg:grid-cols-[minmax(0,1fr)_420px]" : "lg:grid-cols-[296px_minmax(0,1fr)_420px]"
+        }`}
+      >
         {view === "eval" ? null : <Inbox items={results} selected={selected} onSelect={select} verify={verify} />}
 
-        <main className="min-h-0 overflow-y-auto px-6 py-6">
+        <main className="min-h-0 overflow-y-auto rounded-[20px]">
           {view === "eval" ? (
             <EvalView />
           ) : current ? (
-            <div className="mx-auto max-w-[860px]">
-              <AlertCard
-                key={current.id}
-                r={current}
-                activeFact={activeFact}
-                onPickFact={pickFact}
-                verify={verify[current.id]}
-                ask={asks[current.id]}
-                onAsk={ask}
-                onPickCitation={pickCitation}
-                compare={compares[current.id]}
-                onCompare={compare}
-                bokiState={bokiState}
-              />
-            </div>
+            <AlertCard
+              key={current.id}
+              r={current}
+              activeFact={activeFact}
+              onPickFact={pickFact}
+              verify={verify[current.id]}
+              ask={asks[current.id]}
+              onAsk={ask}
+              onPickCitation={pickCitation}
+              compare={compares[current.id]}
+              onCompare={compare}
+              bokiState={bokiState}
+            />
           ) : conn !== "checking" && results.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
+            <div className="card flex h-full flex-col items-center justify-center gap-5 text-center">
               <BokiSlot state="idle" size={280} />
-              <p className="text-lg font-semibold text-ink-soft">송장이 들어오면 복이가 먼저 확인해요</p>
+              <p className="text-[20px] font-bold text-ink">송장이 들어오면 복이가 먼저 확인해요</p>
             </div>
           ) : (
-            <div className="mx-auto mt-16 max-w-md text-center text-sm leading-6 text-muted">
-              {conn === "checking" ? "서버를 확인하고 있습니다." : "왼쪽에서 문서를 고르면 경고 카드가 열립니다."}
+            <div className="card flex h-full items-center justify-center text-[15px] text-muted">
+              {conn === "checking" ? "서버를 확인하고 있어요" : "왼쪽에서 문서를 고르면 경고 카드가 열려요"}
             </div>
           )}
         </main>
 
-        <div className={`grid min-h-0 border-l border-rule ${view === "eval" ? "grid-rows-[minmax(0,1fr)]" : "grid-rows-[minmax(0,1fr)_minmax(0,44vh)]"}`}>
+        <div className={`grid min-h-0 gap-4 ${view === "eval" ? "grid-rows-[minmax(0,1fr)]" : "grid-rows-[minmax(0,1fr)_minmax(0,47%)]"}`}>
           {view === "eval" ? null : <SourceViewer fact={viewerFact} citation={citation} onPickCitation={pickCitation} mock={conn === "mock"} />}
           <TraceLog rows={traces} mock={conn === "mock"} />
         </div>

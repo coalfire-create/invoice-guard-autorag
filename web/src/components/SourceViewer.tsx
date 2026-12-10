@@ -92,7 +92,7 @@ function Highlighted({ text, quote, scrollKey }: { text: string; quote: string; 
 
   let placed = false;
   return (
-    <pre className="whitespace-pre-wrap break-words font-sans text-[13.5px] leading-6 text-ink">
+    <pre className="whitespace-pre-wrap break-words font-sans text-[14px] leading-[1.75] text-ink-soft">
       {pieces.map((p, i) => {
         const inner = p.cls.has("acct") ? <span className="acct">{p.s}</span> : p.cls.has("dom") ? <span className="dom">{p.s}</span> : p.s;
         if (p.cls.has("q")) {
@@ -116,7 +116,7 @@ function Highlighted({ text, quote, scrollKey }: { text: string; quote: string; 
 
 export function MethodBadge({ m }: { m?: string }) {
   return (
-    <span className="inline-block rounded-sm bg-rule-soft px-1.5 py-px text-[11px] font-semibold text-ink-soft" title="이 인용을 찾은 검색 방법">
+    <span className="inline-block whitespace-nowrap rounded-[8px] bg-blue-wash px-2 py-0.5 text-[12px] font-semibold text-blue" title="이 인용을 찾은 검색 방법">
       {methodLabel(m)}
     </span>
   );
@@ -165,22 +165,20 @@ export function SourceViewer({
   const cites = fact?.citations ?? [];
 
   return (
-    <section aria-label="출처" className="flex min-h-0 flex-col border-b border-rule bg-sheet">
-      <div className="border-b border-rule px-4 pb-2 pt-3">
-        <h2 className="text-[15px] font-bold">
-          출처 {fact ? <span className="ml-1 text-sm font-medium text-muted">{fieldLabel(fact.field)}</span> : null}
+    <section aria-label="출처" className="card flex min-h-0 flex-col overflow-hidden">
+      <div className="px-5 pb-2 pt-5">
+        <h2 className="text-[17px] font-bold text-ink">
+          출처{fact ? <span className="ml-2 text-[14px] font-medium text-muted">{fieldLabel(fact.field)}</span> : null}
         </h2>
       </div>
 
       {!fact ? (
-        <p className="px-4 py-5 text-sm leading-6 text-muted">
-          카드의 항목 줄을 누르면, 그 값을 대조한 과거 메일·송장·공문 원문이 여기에 열립니다.
-        </p>
+        <p className="px-5 pb-5 text-[14px] leading-6 text-muted">카드의 항목을 누르면 그 값을 대조한 과거 메일·송장·공문 원문이 여기에 열려요.</p>
       ) : cites.length === 0 ? (
-        <p className="px-4 py-5 text-sm leading-6 text-muted">이 항목에는 붙은 인용이 없습니다. 이력 {fact.seen_count ?? 0}건과 대조했습니다.</p>
+        <p className="px-5 pb-5 text-[14px] leading-6 text-muted">이 항목에는 붙은 인용이 없어요. 이력 {fact.seen_count ?? 0}건과 대조했어요.</p>
       ) : (
         <>
-          <ul className="border-b border-rule-soft">
+          <ul className="px-2">
             {cites.map((c, i) => {
               const kind = sourceKindOf(c.file);
               const on = citation === c;
@@ -189,15 +187,18 @@ export function SourceViewer({
                   <button
                     onClick={() => onPickCitation(c)}
                     aria-current={on}
-                    className={`grid w-full grid-cols-[1.25rem_1fr_auto] items-start gap-2 px-4 py-2 text-left ${on ? "bg-paper" : "hover:bg-paper/60"}`}
+                    className={`grid w-full grid-cols-[2rem_1fr_auto] items-center gap-2.5 rounded-[12px] px-3 py-2 text-left transition-colors duration-150 ${
+                      on ? "bg-paper" : "hover:bg-soft"
+                    }`}
                   >
-                    <SourceIcon kind={kind} className="mt-0.5 h-4 w-4 text-ink-soft" title={SOURCE_KIND[kind]} />
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-paper text-ink-soft">
+                      <SourceIcon kind={kind} className="h-4 w-4" title={SOURCE_KIND[kind]} />
+                    </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-[13px] font-semibold">
-                        <span className="mr-1.5 font-normal text-muted">{SOURCE_KIND[kind]}</span>
-                        {baseName(c.file)}
+                      <span className="block truncate text-[14px] font-semibold text-ink">{baseName(c.file)}</span>
+                      <span className="block truncate text-[12px] text-muted">
+                        {SOURCE_KIND[kind]} · “{c.quote}”
                       </span>
-                      <span className="block truncate text-xs text-ink-soft">“{c.quote}”</span>
                     </span>
                     <MethodBadge m={c.method} />
                   </button>
@@ -205,15 +206,16 @@ export function SourceViewer({
               );
             })}
           </ul>
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+          <div className="mx-5 mt-2 border-t border-rule-soft" />
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
             {citation && doc ? (
               <>
-                <p className="mb-2 text-xs text-muted">
+                <p className="mb-2 truncate text-[12px] text-muted">
                   {doc.file}
-                  {loading ? " 불러오는 중…" : ""}
+                  {loading ? " 불러오는 중" : ""}
                 </p>
-                {err ? <p className="mb-2 text-xs text-red">{err}. 인용 문단만 보여 줍니다.</p> : null}
-                {mock ? <p className="mb-2 text-xs text-muted">목업 모드라 인용 문단만 보여 줍니다.</p> : null}
+                {err ? <p className="mb-2 text-[12px] text-red">{err}. 인용 문단만 보여 줘요.</p> : null}
+                {mock ? <p className="mb-2 text-[12px] text-muted">목업 모드라 인용 문단만 보여 줘요.</p> : null}
                 <Highlighted text={readableText(doc.text)} quote={citation.quote} scrollKey={citation.file + citation.quote} />
               </>
             ) : null}
