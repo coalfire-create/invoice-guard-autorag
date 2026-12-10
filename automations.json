@@ -9,12 +9,17 @@
         "create"
       ],
       "include": [
-        "*.eml"
+        "*.eml",
+        "*.pdf",
+        "*.png",
+        "*.jpg",
+        "*.jpeg",
+        "*.txt"
       ],
       "run": [
         "/bin/sh",
         "-c",
-        "for f in \"$@\"; do curl -s -X POST localhost:8787/api/check -H 'content-type: application/json' -d \"{\\\"eml\\\":\\\"$f\\\",\\\"mode\\\":\\\"ours\\\",\\\"verify\\\":true}\"; done",
+        "for f in \"$@\"; do curl -s -X POST localhost:8787/api/check -H 'content-type: application/json' -d \"{\\\"file\\\":\\\"$f\\\",\\\"mode\\\":\\\"ours\\\",\\\"verify\\\":true}\"; done",
         "sh"
       ],
       "appendFiles": true
