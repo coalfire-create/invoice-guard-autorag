@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "server": "tsx server/index.ts",
-    "mailwatch": "tsx server/mailwatch.ts"
+    "mailwatch": "tsx server/mailwatch.ts",
+    "kakaowatch": "tsx server/kakaowatch.ts"
   },
   "dependencies": {
     "@autorag/librarian": "2.17.0",

@@ -165,6 +165,11 @@ cp automations.json ~/.autorag/automations.json && autorag automate daemon
 - `.env`에 `MAIL_IMAP_USER`·`MAIL_IMAP_PASS`(Gmail은 2단계 인증 후 앱 비밀번호)를 넣고 `npm run mailwatch` — 시작 이후 새로 온 메일 원문을 `inbox/mail_<uid>.eml`로 저장하고, 위 폴더 감시가 바로 검사합니다.
 - IMAP IDLE로 새 메일을 받고 30초마다 한 번 더 확인합니다. 이미 저장한 메일은 `inbox/.mailwatch_state.json`에 적어 두 번 저장하지 않습니다. 비밀번호·주소는 로그에 찍지 않습니다.
 
+**실제 카톡 연결 (선택, macOS)**
+- [lazykatok](https://github.com/changeroa/lazykatok)을 설치하고, 터미널 앱에 `시스템 설정 → 개인정보 보호 및 보안 → 전체 디스크 접근 권한`을 준 뒤 카카오톡 앱을 켜 둡니다(`lazykatok doctor --macos-probe`로 확인).
+- `.env`에 `KAKAO_ROOM=<대화방 이름 하나>`('나와의 채팅'이나 테스트 방 권장)를 넣고 `npm run kakaowatch` — 30초마다 그 방의 시작 이후 새 메시지만 카톡 내보내기 형식으로 `inbox/kakao_<시각>.txt`에 저장하고, 폴더 감시가 바로 검사합니다.
+- 이미 저장한 메시지는 `inbox/.kakaowatch_state.json`에 적어 두 번 저장하지 않습니다. 로그에는 개수만 찍고 방 목록·대화 내용은 찍지 않습니다.
+
 **알아 둘 점**
 - 셸에 이미 `PORT`·`BIZ_DATA_DIR`·`QWEN_*`가 export돼 있으면 `.env`보다 그 값이 먼저 쓰입니다.
 - macOS의 `/tmp` 아래에 받았다면 `BIZ_DATA_DIR`에 `/private/tmp/...` 실제 경로를 쓰세요.
