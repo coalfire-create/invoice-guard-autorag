@@ -604,7 +604,9 @@ export function verifyCitation(citation, expectedVendor) {
   }
   const tNorm = normText(doc.text);
   const tPlain = normText(doc.text.replace(/<[^>]+>/g, " "));
-  if (!tNorm.includes(qNorm) && !tPlain.includes(qNorm)) {
+  // 표 한 행을 칸 사이 " | "로 이은 인용도 원문 그대로로 본다(칸 내용·순서는 그대로여야 함)
+  const tRows = normText(doc.text.replace(/<br\s*\/?>/gi, " ").replace(/<\/t[dh]>\s*<t[dh][^>]*>/gi, " | ").replace(/<\/tr>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/(?:\s*\|\s*){2,}/g, " | "));
+  if (!tNorm.includes(qNorm) && !tPlain.includes(qNorm) && !tRows.includes(qNorm)) {
     return { status: "invalid", reason: "quote_not_in_file", relPath: resolved.relPath };
   }
   if (!isVendorMatch(resolved.relPath, doc.text, citation.quote, expectedVendor)) {

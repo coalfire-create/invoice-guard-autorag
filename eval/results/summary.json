@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T04:49:40.497Z",
+  "generated_at": "2026-12-10T05:11:44.517Z",
   "n": 40,
   "modes": {
     "ours": {
@@ -8,7 +8,7 @@
       "legit_change_fa": 0,
       "grade_match": 1,
       "citation_acc": 1,
-      "avg_ms": 6571,
+      "avg_ms": 6379,
       "by_type": {
         "account_change": [
           7,
@@ -82,14 +82,14 @@
     }
   },
   "extra": {
-    "generated_at": "2026-12-10T05:02:40.957Z",
+    "generated_at": "2026-12-10T05:11:44.637Z",
     "n": 12,
     "modes": {
       "ours": {
         "detect": 1,
         "false_alarm": 0,
         "grade_match": 1,
-        "avg_ms": 6105
+        "avg_ms": 4851
       },
       "naive_rag": {
         "detect": 1,
