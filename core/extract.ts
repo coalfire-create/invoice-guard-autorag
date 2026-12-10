@@ -76,7 +76,7 @@ export async function extractFacts(emlPath: string): Promise<ParsedDoc> {
   const m = await readMail(emlPath);
   const user = `[메일 제목] ${m.subject}\n[발신] ${m.from.name ?? ""} <${m.from.email ?? ""}>\n[본문]\n${compact(m.body, 2000)}\n\n[첨부 송장 텍스트]\n${compact(m.attachmentText, 3000) || "(없음)"}`;
   const q = await chatJson<any>([{ role: "system", content: SYSTEM }, { role: "user", content: user }],
-    { model: process.env.EXTRACT_MODEL || QWEN_FAST_MODEL, doc: m.id, purpose: "사실 추출", maxTokens: 700 });
+    { model: process.env.EXTRACT_MODEL || QWEN_FAST_MODEL, doc: m.id, purpose: "사실 추출", maxTokens: 700, timeoutMs: 12_000, retries: 1 });
 
   const num = (v: unknown) => {
     if (v == null || v === "") return null;

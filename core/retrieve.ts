@@ -1,4 +1,4 @@
-// core/retrieve.ts — 사실마다 과거 기록 검색. AutoRAG createAutoRAGLite → retrieve (하이브리드: 키워드 BM25 + sparse + 로컬 Qwen3-Embedding-0.6B). 인용마다 검색 방법(method) 표시.
+// core/retrieve.ts — 사실마다 과거 기록 검색. AutoRAG createAutoRAGLite → retrieve (하이브리드: 키워드 BM25 + sparse + 로컬 Qwen3-Embedding-0.6B, 재정렬 안 씀 rerank:false). 인용마다 검색 방법(method) 표시.
 import "dotenv/config";
 import path from "node:path";
 import { createAutoRAGLite, type AutoRAGLite } from "@autorag/librarian";
