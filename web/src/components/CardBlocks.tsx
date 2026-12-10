@@ -67,7 +67,7 @@ export function DiffBlock({ r, onPickCitation }: { r: CheckResult; onPickCitatio
   const prices = r.facts.filter((f) => /^items\[\d+\]\.unit_price$/.test(f.field) && f.status === "mismatch");
   if (!acct && !prices.length) return null;
   return (
-    <section aria-label="숫자 비교" className="rounded-[16px] bg-soft px-5 py-4">
+    <section aria-label="숫자 비교" className="rounded-[16px] bg-soft p-5">
       {acct ? (
         <div>
           <div className="grid grid-cols-[5.5rem_1fr] items-baseline gap-x-3 gap-y-1.5">
@@ -132,11 +132,11 @@ export function ClaimsList({ claims, ch }: { claims?: string[]; ch: ChannelKey }
   if (!claims?.length) return null;
   const who = ch === "email" ? "메일이" : ch === "kakao" || ch === "whatsapp" || ch === "messenger" ? "메시지가" : "문서가";
   return (
-    <section aria-label="요구한 것" className="rounded-[16px] border border-rule bg-sheet px-5 py-4">
+    <section aria-label="요구한 것" className="rounded-[16px] bg-soft p-5">
       <h3 className="text-[14px] font-bold text-ink">
         {who} 요구한 것 <span className="text-blue">{claims.length}</span>가지
       </h3>
-      <ol className="mt-2 divide-y divide-rule-soft">
+      <ol className="mt-2 divide-y divide-rule">
         {claims.map((c, i) => {
           const hot = isHot(c);
           const Icon = kindIcon(c);
@@ -240,7 +240,6 @@ export function QwenBox({ r, model }: { r: CheckResult; model?: string | null })
   return (
     <section aria-label="Qwen 설명" className="rounded-[16px] bg-soft p-5">
       <div className="flex items-center gap-2">
-        <span className="rounded-[6px] bg-violet-wash px-1.5 py-0.5 text-[11px] font-bold text-violet">Qwen</span>
         <h3 className="text-[14px] font-bold text-ink">Qwen이 정리한 이유</h3>
         {model ? <span className="ml-auto text-[12px] text-muted">{model}</span> : null}
       </div>

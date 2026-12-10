@@ -207,7 +207,7 @@ export function AlertCard({
         />
       </header>
 
-      <div ref={bodyRef} key={r.id} className="card-in min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-6 pb-4">
+      <div ref={bodyRef} key={r.id} className="card-in min-h-0 flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-6 pb-4">
         <DiffBlock r={r} onPickCitation={onPickCitation} />
 
         {/* Qwen 설명: 비교 블록 바로 아래(초록이면 머리 바로 아래) */}
