@@ -130,3 +130,16 @@ export async function checkWithMode(r: CheckResult, mode: "llm_only" | "naive_ra
   const j = (await res.json()) as CheckResult;
   return { risk: j.risk, headline: j.headline, timing_ms: j.timing_ms };
 }
+
+/** GET /api/traces → 최근 실행 기록(있으면). 없거나(404) 형식이 다르면 null */
+export async function fetchTraces(): Promise<Trace[] | null> {
+  try {
+    const r = await fetch("/api/traces");
+    if (!r.ok || !(r.headers.get("content-type") ?? "").includes("json")) return null;
+    const j = await r.json();
+    const list = Array.isArray(j) ? j : Array.isArray(j?.traces) ? j.traces : null;
+    return list ? (list as Trace[]).filter((t) => t && typeof t.kind === "string") : null;
+  } catch {
+    return null;
+  }
+}
