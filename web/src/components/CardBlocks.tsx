@@ -1,5 +1,4 @@
-// 경고 카드 본문 블록: 숫자 비교(계좌·단가) / 요구한 것 목록 / 지금 할 일. 판정은 바꾸지 않는다(보여 주기만).
-import { useState } from "react";
+// 경고 카드 본문 블록: 숫자 비교(계좌·단가) / 요구한 것 목록. 판정은 바꾸지 않는다(보여 주기만).
 import type { CheckResult, Fact } from "../types";
 import { baseName, fieldLabel, fmtValue, scrub, type ChannelKey } from "../labels";
 
@@ -111,43 +110,6 @@ export function ClaimsList({ claims, ch }: { claims?: string[]; ch: ChannelKey }
           </li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-export function TodoList({ r }: { r: CheckResult }) {
-  const evidence = r.facts.reduce((n, f) => n + f.citations.length, 0);
-  const items =
-    r.risk === "red"
-      ? ["이 송장 송금 보류", "거래처 대장에 등록된 번호로 전화해 계좌 확인(메일·메시지에 적힌 번호 말고)", "맞다면 변경 공문을 받아 대장 갱신"]
-      : r.risk === "yellow"
-        ? ["단가 조정 공문 요청", "확인 전 부분 송금 보류"]
-        : r.risk === "green"
-          ? [`평소대로 송금해도 돼요 (근거 ${evidence}건)`]
-          : [];
-  const [done, setDone] = useState<boolean[]>([]);
-  if (!items.length) return null;
-  return (
-    <section aria-label="지금 할 일">
-      <h3 className="text-[14px] font-bold text-ink">지금 할 일</h3>
-      <ol className="mt-2 space-y-1.5">
-        {items.map((t, i) => (
-          <li key={i}>
-            <label className="flex cursor-pointer gap-2.5 text-[14px] leading-5 text-ink">
-              <input
-                type="checkbox"
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[#3182f6]"
-                checked={!!done[i]}
-                onChange={() => setDone((d) => Object.assign([...d], { [i]: !d[i] }))}
-              />
-              <span className={done[i] ? "text-muted line-through" : ""}>
-                {items.length > 1 ? <span className="mr-1 font-bold text-blue">{i + 1}</span> : null}
-                {t}
-              </span>
-            </label>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }
