@@ -94,11 +94,17 @@ export function EvalView() {
     const d = extra?.rows[m]?.detect;
     return d === undefined ? "–" : `${Math.round(rate(d) * extraFraud)}/${extraFraud}`;
   };
+  // 정상 문서 중 잘못 경고한 수: false_alarm × 정상 건수(n - 사기 건수) 반올림
+  const extraNormal = Math.max(1, (extra?.n ?? extraFraud * 2) - extraFraud);
+  const faOf = (m: ModeName) => {
+    const f = extra?.rows[m]?.false_alarm;
+    return f === undefined ? "–" : `${Math.round(rate(f) * extraNormal)}/${extraNormal}`;
+  };
   const third = extra
     ? {
         label: "계좌 한 줄만 바뀐 송장",
         value: hitsOf("ours"),
-        sub: `송금지기 ${hitsOf("ours")} · 일반 RAG ${hitsOf("naive_rag")} · Qwen만 ${hitsOf("llm_only")}`,
+        sub: `Qwen만 ${hitsOf("llm_only")} · 일반 RAG ${hitsOf("naive_rag")} (정상 오경보 ${faOf("naive_rag")}) · 송금지기 ${hitsOf("ours")} (오경보 ${faOf("ours")})`,
         tone: "text-blue",
       }
     : {
