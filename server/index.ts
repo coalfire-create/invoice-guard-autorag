@@ -1,0 +1,95 @@
+// server/index.ts — Hono 8787. /api/check(ours) · /api/events(SSE: result·trace·verify) · /api/results · /api/source · /api/eval. 외부 호출은 core/의 traced 래퍼(Qwen·AutoRAG Lite·autorag automate)로 기록.
+import "dotenv/config";
+import path from "node:path";
+import { readFile, access } from "node:fs/promises";
+import { Hono } from "hono";
+import { streamSSE } from "hono/streaming";
+import { serve } from "@hono/node-server";
+import { simpleParser } from "mailparser";
+import { bus, emitTrace, publish, safeError } from "../core/trace.js";
+import { initRetrieval, BIZ_DATA_DIR, indexLocation } from "../core/retrieve.js";
+import { checkOurs, type CheckResult } from "../core/check.js";
+import { pdfText } from "../core/extract.js";
+
+const PORT = Number(process.env.PORT || 8787);
+const ROOT = process.cwd(); // 작업 트리 루트(npm run server 기준)
+const app = new Hono();
+
+// 서버 시작 때 색인 refresh + 데우기 1회. 검사 요청은 이게 끝날 때까지 기다린다.
+const ready = initRetrieval().catch((e) => { console.error("[AutoRAG Lite] 초기화 실패:", safeError(e)); });
+
+const results: CheckResult[] = []; // ours 결과(최신 먼저), 메모리에만
+
+app.post("/api/check", async (c) => {
+  let body: any;
+  try { body = await c.req.json(); } catch { return c.json({ error: "JSON 본문이 필요합니다" }, 400); }
+  const mode = body?.mode ?? "ours";
+  const emlArg = String(body?.eml ?? "");
+  if (!emlArg || !/\.eml$/i.test(emlArg)) return c.json({ error: "eml 경로(.eml)가 필요합니다" }, 400);
+  const emlPath = path.isAbsolute(emlArg) ? emlArg : path.resolve(ROOT, emlArg);
+  try { await access(emlPath); } catch { return c.json({ error: `파일이 없습니다: ${path.basename(emlPath)}` }, 404); }
+  if (mode !== "ours") return c.json({ error: `mode=${mode}는 아직 없습니다(core/baselines.ts 예정)` }, 501);
+
+  const id = path.basename(emlPath).replace(/\.[^.]+$/, "");
+  const fromInbox = body?.verify === true || body?.source === "automate";
+  if (fromInbox) emitTrace("autorag-automate", { doc: id, model: null, purpose: `inbox ${path.basename(emlPath)}` });
+
+  await ready;
+  try {
+    const r = await checkOurs(emlPath);
+    results.unshift(r);
+    publish({ type: "result", ...r });
+    // verify:true → 에이전트 검증(core/agent.ts)은 다음 단계에서 연결
+    return c.json(r);
+  } catch (e) {
+    const msg = safeError(e);
+    console.error(`[check] ${id} 실패: ${msg}`);
+    return c.json({ error: msg, id }, 500);
+  }
+});
+
+app.get("/api/results", (c) => c.json(results));
+
+app.get("/api/events", (c) =>
+  streamSSE(c, async (stream) => {
+    const onEvent = (ev: unknown) => { stream.writeSSE({ data: JSON.stringify(ev) }).catch(() => {}); };
+    bus.on("event", onEvent);
+    const ping = setInterval(() => { stream.writeSSE({ event: "ping", data: "{\"type\":\"ping\"}" }).catch(() => {}); }, 15000);
+    await new Promise<void>((resolve) => stream.onAbort(() => resolve()));
+    clearInterval(ping);
+    bus.off("event", onEvent);
+  }),
+);
+
+const KIND: Record<string, string> = { mail: "mail", invoices: "invoice", notices: "notice", chat: "chat", ledger: "ledger" };
+app.get("/api/source", async (c) => {
+  const file = c.req.query("file") ?? "";
+  if (!file.startsWith("data/biz/") || file.includes("..") || file.includes("\0")) return c.json({ error: "data/biz/ 아래 파일만 열 수 있습니다" }, 400);
+  const rel = file.slice("data/biz/".length);
+  const abs = path.resolve(BIZ_DATA_DIR, rel);
+  if (!abs.startsWith(BIZ_DATA_DIR + path.sep)) return c.json({ error: "data/biz/ 아래 파일만 열 수 있습니다" }, 400);
+  try { await access(abs); } catch { return c.json({ error: "파일이 없습니다" }, 404); }
+  const kind = KIND[rel.split("/")[0]] ?? "mail";
+  let text = "";
+  // AutoRAG가 만든 파싱 사본(markdown mirror)이 있으면 그걸 쓴다(검색 인용과 같은 본문)
+  try { text = await readFile(path.join(indexLocation(), "minsync/files", path.basename(BIZ_DATA_DIR), rel + ".md"), "utf8"); } catch { /* 없음 */ }
+  if (!text) {
+    try {
+      if (/\.eml$/i.test(abs)) {
+        const m = await simpleParser(await readFile(abs));
+        text = `# ${m.subject ?? ""}\n\nFrom: ${m.from?.text ?? ""}\nTo: ${(Array.isArray(m.to) ? m.to.map((x) => x.text).join(", ") : m.to?.text) ?? ""}\nDate: ${m.date?.toISOString() ?? ""}\n\n${m.text ?? ""}`;
+      } else if (/\.pdf$/i.test(abs)) text = await pdfText(await readFile(abs));
+      else if (/\.(txt|md|csv)$/i.test(abs)) text = await readFile(abs, "utf8");
+    } catch (e) { return c.json({ error: safeError(e) }, 500); }
+  }
+  return c.json({ file, kind, text });
+});
+
+app.get("/api/eval", async (c) => {
+  try { return c.json(JSON.parse(await readFile(path.join(ROOT, "eval/results/summary.json"), "utf8"))); }
+  catch { return c.json({ error: "summary.json 없음" }, 404); }
+});
+
+app.get("/api/health", (c) => c.json({ ok: true }));
+
+serve({ fetch: app.fetch, port: PORT }, () => console.log(`송금지기 서버 http://localhost:${PORT}  (검색 경로 data/biz, 색인 ${indexLocation()})`));
