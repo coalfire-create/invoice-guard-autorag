@@ -1,0 +1,52 @@
+{
+ "id": "T22",
+ "mode": "ours",
+ "vendor": {
+  "id": "V1",
+  "name": "Qingdao Haiyang Seafood Co., Ltd."
+ },
+ "risk": "yellow",
+ "headline": "단가가 과거보다 23~27% 높고, 인상 공문이 없습니다.",
+ "facts": [
+  {
+   "field": "bank.account",
+   "value": "2231 0458 7712 0093",
+   "status": "match",
+   "expected": "2231 0458 7712 0093",
+   "seen_count": 5,
+   "citations": [
+    {
+     "file": "data/biz/invoices/V1-202605-03.pdf",
+     "quote": "Account No.: 2231 0458 7712 0093"
+    }
+   ]
+  },
+  {
+   "field": "items[0].unit_price",
+   "value": 49.0,
+   "status": "mismatch",
+   "expected": 38.5,
+   "seen_count": 4,
+   "citations": [
+    {
+     "file": "data/biz/ledger/거래처대장_2026-09.xlsx",
+     "quote": "품목: Frozen squid (IQF) 10kg/ctn | 단위: ctn | 단가: 38.5"
+    },
+    {
+     "file": "data/biz/invoices/V1-202605-03.pdf",
+     "quote": "Frozen squid (IQF) 10kg/ctn"
+    }
+   ]
+  },
+  {
+   "field": "items[1].unit_price",
+   "value": 91.0,
+   "status": "mismatch",
+   "expected": 74.0,
+   "seen_count": 4,
+   "citations": []
+  }
+ ],
+ "summary": "계좌와 발신자는 평소와 같지만 오징어·새우 단가가 계약 단가보다 크게 올랐습니다. 인상 안내가 없었으니 담당자에게 확인하세요.",
+ "timing_ms": 4020
+}
