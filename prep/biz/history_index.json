@@ -1,0 +1,1131 @@
+[
+ {
+  "no": "V1-202512-01",
+  "vendor": "V1",
+  "date": "2025-12-12",
+  "currency": "USD",
+  "total": 14840.0,
+  "items": [
+   {
+    "item": "Frozen shrimp 21/25 2kg x6",
+    "unit": "ctn",
+    "qty": 60,
+    "unit_price": 74.0,
+    "amount": 4440.0
+   },
+   {
+    "item": "Dried anchovy 1kg x10",
+    "unit": "ctn",
+    "qty": 200,
+    "unit_price": 52.0,
+    "amount": 10400.0
+   }
+  ],
+  "bank": {
+   "bank": "Bank of China, Qingdao Branch",
+   "account": "2231 0458 7712 0093",
+   "swift": "BKCHCNBJ500",
+   "beneficiary": "Qingdao Haiyang Seafood Co., Ltd."
+  },
+  "contact": {
+   "name": "Wang Li",
+   "title": "Sales Manager",
+   "email": "wangli@haiyangseafood.cn",
+   "phone": "+86-532-8571-2203"
+  },
+  "domain": "haiyangseafood.cn"
+ },
+ {
+  "no": "V1-202602-02",
+  "vendor": "V1",
+  "date": "2026-02-20",
+  "currency": "USD",
+  "total": 25280.0,
+  "items": [
+   {
+    "item": "Frozen shrimp 21/25 2kg x6",
+    "unit": "ctn",
+    "qty": 300,
+    "unit_price": 74.0,
+    "amount": 22200.0
+   },
+   {
+    "item": "Frozen squid (IQF) 10kg/ctn",
+    "unit": "ctn",
+    "qty": 80,
+    "unit_price": 38.5,
+    "amount": 3080.0
+   }
+  ],
+  "bank": {
+   "bank": "Bank of China, Qingdao Branch",
+   "account": "2231 0458 7712 0093",
+   "swift": "BKCHCNBJ500",
+   "beneficiary": "Qingdao Haiyang Seafood Co., Ltd."
+  },
+  "contact": {
+   "name": "Wang Li",
+   "title": "Sales Manager",
+   "email": "wangli@haiyangseafood.cn",
+   "phone": "+86-532-8571-2203"
+  },
+  "domain": "haiyangseafood.cn"
+ },
+ {
+  "no": "V1-202605-03",
+  "vendor": "V1",
+  "date": "2026-05-08",
+  "currency": "USD",
+  "total": 9820.0,
+  "items": [
+   {
+    "item": "Dried anchovy 1kg x10",
+    "unit": "ctn",
+    "qty": 100,
+    "unit_price": 52.0,
+    "amount": 5200.0
+   },
+   {
+    "item": "Frozen squid (IQF) 10kg/ctn",
+    "unit": "ctn",
+    "qty": 120,
+    "unit_price": 38.5,
+    "amount": 4620.0
+   }
+  ],
+  "bank": {
+   "bank": "Bank of China, Qingdao Branch",
+   "account": "2231 0458 7712 0093",
+   "swift": "BKCHCNBJ500",
+   "beneficiary": "Qingdao Haiyang Seafood Co., Ltd."
+  },
+  "contact": {
+   "name": "Wang Li",
+   "title": "Sales Manager",
+   "email": "wangli@haiyangseafood.cn",
+   "phone": "+86-532-8571-2203"
+  },
+  "domain": "haiyangseafood.cn"
+ },
+ {
+  "no": "V1-202608-04",
+  "vendor": "V1",
+  "date": "2026-08-21",
+  "currency": "USD",
+  "total": 3850.0,
+  "items": [
+   {
+    "item": "Frozen squid (IQF) 10kg/ctn",
+    "unit": "ctn",
+    "qty": 100,
+    "unit_price": 38.5,
+    "amount": 3850.0
+   }
+  ],
+  "bank": {
+   "bank": "Bank of China, Qingdao Branch",
+   "account": "2231 0458 7712 0093",
+   "swift": "BKCHCNBJ500",
+   "beneficiary": "Qingdao Haiyang Seafood Co., Ltd."
+  },
+  "contact": {
+   "name": "Wang Li",
+   "title": "Sales Manager",
+   "email": "wangli@haiyangseafood.cn",
+   "phone": "+86-532-8571-2203"
+  },
+  "domain": "haiyangseafood.cn"
+ },
+ {
+  "no": "V1-202611-05",
+  "vendor": "V1",
+  "date": "2026-11-06",
+  "currency": "USD",
+  "total": 16890.0,
+  "items": [
+   {
+    "item": "Frozen shrimp 21/25 2kg x6",
+    "unit": "ctn",
+    "qty": 120,
+    "unit_price": 74.0,
+    "amount": 8880.0
+   },
+   {
+    "item": "Frozen squid (IQF) 10kg/ctn",
+    "unit": "ctn",
+    "qty": 100,
+    "unit_price": 38.5,
+    "amount": 3850.0
+   },
+   {
+    "item": "Dried anchovy 1kg x10",
+    "unit": "ctn",
+    "qty": 80,
+    "unit_price": 52.0,
+    "amount": 4160.0
+   }
+  ],
+  "bank": {
+   "bank": "Bank of China, Qingdao Branch",
+   "account": "2231 0458 7712 0093",
+   "swift": "BKCHCNBJ500",
+   "beneficiary": "Qingdao Haiyang Seafood Co., Ltd."
+  },
+  "contact": {
+   "name": "Wang Li",
+   "title": "Sales Manager",
+   "email": "wangli@haiyangseafood.cn",
+   "phone": "+86-532-8571-2203"
+  },
+  "domain": "haiyangseafood.cn"
+ },
+ {
+  "no": "V2-202601-01",
+  "vendor": "V2",
+  "date": "2026-01-15",
+  "currency": "USD",
+  "total": 23410.0,
+  "items": [
+   {
+    "item": "Dried red pepper 10kg/bag",
+    "unit": "bag",
+    "qty": 80,
+    "unit_price": 46.0,
+    "amount": 3680.0
+   },
+   {
+    "item": "Sesame seed 25kg/bag",
+    "unit": "bag",
+    "qty": 300,
+    "unit_price": 58.5,
+    "amount": 17550.0
+   },
+   {
+    "item": "Peeled garlic 10kg/ctn",
+    "unit": "ctn",
+    "qty": 100,
+    "unit_price": 21.8,
+    "amount": 2180.0
+   }
+  ],
+  "bank": {
+   "bank": "Industrial and Commercial Bank of China, Yantai Branch",
+   "account": "1606 0200 0920 0158 223",
+   "swift": "ICBKCNBJSDG",
+   "beneficiary": "Shandong Jinhe Agricultural Products Co., Ltd."
+  },
+  "contact": {
+   "name": "Zhao Peng",
+   "title": "Export Director",
+   "email": "zhaopeng@jinhe-agri.com",
+   "phone": "+86-535-6620-1187"
+  },
+  "domain": "jinhe-agri.com"
+ },
+ {
+  "no": "V2-202604-02",
+  "vendor": "V2",
+  "date": "2026-04-17",
+  "currency": "USD",
+  "total": 15544.0,
+  "items": [
+   {
+    "item": "Peeled garlic 10kg/ctn",
+    "unit": "ctn",
+    "qty": 80,
+    "unit_price": 21.8,
+    "amount": 1744.0
+   },
+   {
+    "item": "Dried red pepper 10kg/bag",
+    "unit": "bag",
+    "qty": 300,
+    "unit_price": 46.0,
+    "amount": 13800.0
+   }
+  ],
+  "bank": {
+   "bank": "Industrial and Commercial Bank of China, Yantai Branch",
+   "account": "1606 0200 0920 0158 223",
+   "swift": "ICBKCNBJSDG",
+   "beneficiary": "Shandong Jinhe Agricultural Products Co., Ltd."
+  },
+  "contact": {
+   "name": "Zhao Peng",
+   "title": "Export Director",
+   "email": "zhaopeng@jinhe-agri.com",
+   "phone": "+86-535-6620-1187"
+  },
+  "domain": "jinhe-agri.com"
+ },
+ {
+  "no": "V2-202606-03",
+  "vendor": "V2",
+  "date": "2026-06-26",
+  "currency": "USD",
+  "total": 5472.0,
+  "items": [
+   {
+    "item": "Peeled garlic 10kg/ctn",
+    "unit": "ctn",
+    "qty": 40,
+    "unit_price": 21.8,
+    "amount": 872.0
+   },
+   {
+    "item": "Dried red pepper 10kg/bag",
+    "unit": "bag",
+    "qty": 100,
+    "unit_price": 46.0,
+    "amount": 4600.0
+   }
+  ],
+  "bank": {
+   "bank": "Agricultural Bank of China, Yantai Laishan Sub-branch",
+   "account": "1532 0101 0400 8817 6",
+   "swift": "ABOCCNBJ150",
+   "beneficiary": "Shandong Jinhe Agricultural Products Co., Ltd."
+  },
+  "contact": {
+   "name": "Zhao Peng",
+   "title": "Export Director",
+   "email": "zhaopeng@jinhe-agri.com",
+   "phone": "+86-535-6620-1187"
+  },
+  "domain": "jinhe-agri.com"
+ },
+ {
+  "no": "V2-202609-04",
+  "vendor": "V2",
+  "date": "2026-09-04",
+  "currency": "USD",
+  "total": 14848.0,
+  "items": [
+   {
+    "item": "Dried red pepper 10kg/bag",
+    "unit": "bag",
+    "qty": 40,
+    "unit_price": 46.0,
+    "amount": 1840.0
+   },
+   {
+    "item": "Peeled garlic 10kg/ctn",
+    "unit": "ctn",
+    "qty": 60,
+    "unit_price": 21.8,
+    "amount": 1308.0
+   },
+   {
+    "item": "Sesame seed 25kg/bag",
+    "unit": "bag",
+    "qty": 200,
+    "unit_price": 58.5,
+    "amount": 11700.0
+   }
+  ],
+  "bank": {
+   "bank": "Agricultural Bank of China, Yantai Laishan Sub-branch",
+   "account": "1532 0101 0400 8817 6",
+   "swift": "ABOCCNBJ150",
+   "beneficiary": "Shandong Jinhe Agricultural Products Co., Ltd."
+  },
+  "contact": {
+   "name": "Zhao Peng",
+   "title": "Export Director",
+   "email": "zhaopeng@jinhe-agri.com",
+   "phone": "+86-535-6620-1187"
+  },
+  "domain": "jinhe-agri.com"
+ },
+ {
+  "no": "V2-202611-05",
+  "vendor": "V2",
+  "date": "2026-11-13",
+  "currency": "USD",
+  "total": 14672.0,
+  "items": [
+   {
+    "item": "Peeled garlic 10kg/ctn",
+    "unit": "ctn",
+    "qty": 40,
+    "unit_price": 21.8,
+    "amount": 872.0
+   },
+   {
+    "item": "Dried red pepper 10kg/bag",
+    "unit": "bag",
+    "qty": 300,
+    "unit_price": 46.0,
+    "amount": 13800.0
+   }
+  ],
+  "bank": {
+   "bank": "Agricultural Bank of China, Yantai Laishan Sub-branch",
+   "account": "1532 0101 0400 8817 6",
+   "swift": "ABOCCNBJ150",
+   "beneficiary": "Shandong Jinhe Agricultural Products Co., Ltd."
+  },
+  "contact": {
+   "name": "Zhao Peng",
+   "title": "Export Director",
+   "email": "zhaopeng@jinhe-agri.com",
+   "phone": "+86-535-6620-1187"
+  },
+  "domain": "jinhe-agri.com"
+ },
+ {
+  "no": "V3-202603-01",
+  "vendor": "V3",
+  "date": "2026-03-06",
+  "currency": "USD",
+  "total": 33700.0,
+  "items": [
+   {
+    "item": "Oolong tea leaves 5kg/ctn",
+    "unit": "ctn",
+    "qty": 200,
+    "unit_price": 96.0,
+    "amount": 19200.0
+   },
+   {
+    "item": "Jasmine green tea 5kg/ctn",
+    "unit": "ctn",
+    "qty": 200,
+    "unit_price": 72.5,
+    "amount": 14500.0
+   }
+  ],
+  "bank": {
+   "bank": "China Construction Bank, Xiamen Siming Sub-branch",
+   "account": "3515 0198 6601 0000 4721",
+   "swift": "PCBCCNBJFJX",
+   "beneficiary": "Xiamen Lvyuan Tea Co., Ltd."
+  },
+  "contact": {
+   "name": "Chen Mei",
+   "title": "Account Manager",
+   "email": "chenmei@lvyuantea.cn",
+   "phone": "+86-592-5103-4470"
+  },
+  "domain": "lvyuantea.cn"
+ },
+ {
+  "no": "V3-202607-02",
+  "vendor": "V3",
+  "date": "2026-07-10",
+  "currency": "USD",
+  "total": 50550.0,
+  "items": [
+   {
+    "item": "Jasmine green tea 5kg/ctn",
+    "unit": "ctn",
+    "qty": 300,
+    "unit_price": 72.5,
+    "amount": 21750.0
+   },
+   {
+    "item": "Oolong tea leaves 5kg/ctn",
+    "unit": "ctn",
+    "qty": 300,
+    "unit_price": 96.0,
+    "amount": 28800.0
+   }
+  ],
+  "bank": {
+   "bank": "China Construction Bank, Xiamen Siming Sub-branch",
+   "account": "3515 0198 6601 0000 4721",
+   "swift": "PCBCCNBJFJX",
+   "beneficiary": "Xiamen Lvyuan Tea Co., Ltd."
+  },
+  "contact": {
+   "name": "Chen Mei",
+   "title": "Account Manager",
+   "email": "chenmei@lvyuantea.cn",
+   "phone": "+86-592-5103-4470"
+  },
+  "domain": "lvyuantea.cn"
+ },
+ {
+  "no": "V3-202610-03",
+  "vendor": "V3",
+  "date": "2026-10-23",
+  "currency": "USD",
+  "total": 8190.0,
+  "items": [
+   {
+    "item": "Oolong tea leaves 5kg/ctn",
+    "unit": "ctn",
+    "qty": 40,
+    "unit_price": 96.0,
+    "amount": 3840.0
+   },
+   {
+    "item": "Jasmine green tea 5kg/ctn",
+    "unit": "ctn",
+    "qty": 60,
+    "unit_price": 72.5,
+    "amount": 4350.0
+   }
+  ],
+  "bank": {
+   "bank": "China Construction Bank, Xiamen Siming Sub-branch",
+   "account": "3515 0198 6601 0000 4721",
+   "swift": "PCBCCNBJFJX",
+   "beneficiary": "Xiamen Lvyuan Tea Co., Ltd."
+  },
+  "contact": {
+   "name": "Chen Mei",
+   "title": "Account Manager",
+   "email": "chenmei@lvyuantea.cn",
+   "phone": "+86-592-5103-4470"
+  },
+  "domain": "lvyuantea.cn"
+ },
+ {
+  "no": "V4-202603-01",
+  "vendor": "V4",
+  "date": "2026-03-31",
+  "currency": "KRW",
+  "total": 13570000,
+  "items": [
+   {
+    "item": "통관 대행 수수료",
+    "unit": "건",
+    "qty": 10,
+    "unit_price": 55000,
+    "amount": 550000
+   },
+   {
+    "item": "인천항 컨테이너 내륙운송(20ft)",
+    "unit": "건",
+    "qty": 12,
+    "unit_price": 385000,
+    "amount": 4620000
+   },
+   {
+    "item": "냉동 창고 보관료",
+    "unit": "팔레트/월",
+    "qty": 200,
+    "unit_price": 42000,
+    "amount": 8400000
+   }
+  ],
+  "bank": {
+   "bank": "국민은행",
+   "account": "467801-04-218835",
+   "swift": "",
+   "beneficiary": "대명물류(주)"
+  },
+  "contact": {
+   "name": "최민수",
+   "title": "영업팀장",
+   "email": "minsu.choi@daemyunglogis.co.kr",
+   "phone": "02-2671-4405"
+  },
+  "domain": "daemyunglogis.co.kr"
+ },
+ {
+  "no": "V4-202605-02",
+  "vendor": "V4",
+  "date": "2026-05-29",
+  "currency": "KRW",
+  "total": 6720000,
+  "items": [
+   {
+    "item": "인천항 컨테이너 내륙운송(20ft)",
+    "unit": "건",
+    "qty": 12,
+    "unit_price": 385000,
+    "amount": 4620000
+   },
+   {
+    "item": "냉동 창고 보관료",
+    "unit": "팔레트/월",
+    "qty": 50,
+    "unit_price": 42000,
+    "amount": 2100000
+   }
+  ],
+  "bank": {
+   "bank": "국민은행",
+   "account": "467801-04-218835",
+   "swift": "",
+   "beneficiary": "대명물류(주)"
+  },
+  "contact": {
+   "name": "최민수",
+   "title": "영업팀장",
+   "email": "minsu.choi@daemyunglogis.co.kr",
+   "phone": "02-2671-4405"
+  },
+  "domain": "daemyunglogis.co.kr"
+ },
+ {
+  "no": "V4-202608-03",
+  "vendor": "V4",
+  "date": "2026-08-31",
+  "currency": "KRW",
+  "total": 193004000,
+  "items": [
+   {
+    "item": "인천항 컨테이너 내륙운송(20ft)",
+    "unit": "건",
+    "qty": 500,
+    "unit_price": 385000,
+    "amount": 192500000
+   },
+   {
+    "item": "냉동 창고 보관료",
+    "unit": "팔레트/월",
+    "qty": 12,
+    "unit_price": 42000,
+    "amount": 504000
+   }
+  ],
+  "bank": {
+   "bank": "국민은행",
+   "account": "467801-04-218835",
+   "swift": "",
+   "beneficiary": "대명물류(주)"
+  },
+  "contact": {
+   "name": "최민수",
+   "title": "영업팀장",
+   "email": "minsu.choi@daemyung-logis.com",
+   "phone": "02-2671-4405"
+  },
+  "domain": "daemyung-logis.com"
+ },
+ {
+  "no": "V4-202610-04",
+  "vendor": "V4",
+  "date": "2026-10-30",
+  "currency": "KRW",
+  "total": 938000,
+  "items": [
+   {
+    "item": "냉동 창고 보관료",
+    "unit": "팔레트/월",
+    "qty": 4,
+    "unit_price": 42000,
+    "amount": 168000
+   },
+   {
+    "item": "인천항 컨테이너 내륙운송(20ft)",
+    "unit": "건",
+    "qty": 2,
+    "unit_price": 385000,
+    "amount": 770000
+   }
+  ],
+  "bank": {
+   "bank": "국민은행",
+   "account": "467801-04-218835",
+   "swift": "",
+   "beneficiary": "대명물류(주)"
+  },
+  "contact": {
+   "name": "최민수",
+   "title": "영업팀장",
+   "email": "minsu.choi@daemyung-logis.com",
+   "phone": "02-2671-4405"
+  },
+  "domain": "daemyung-logis.com"
+ },
+ {
+  "no": "V5-202606-01",
+  "vendor": "V5",
+  "date": "2026-06-30",
+  "currency": "KRW",
+  "total": 5193720,
+  "items": [
+   {
+    "item": "진공 포장 필름 300x400",
+    "unit": "롤",
+    "qty": 200,
+    "unit_price": 23500,
+    "amount": 4700000
+   },
+   {
+    "item": "5kg 골판지 박스(인쇄)",
+    "unit": "매",
+    "qty": 500,
+    "unit_price": 980,
+    "amount": 490000
+   },
+   {
+    "item": "아이스팩 500g",
+    "unit": "개",
+    "qty": 12,
+    "unit_price": 310,
+    "amount": 3720
+   }
+  ],
+  "bank": {
+   "bank": "신한은행",
+   "account": "140-012-583921",
+   "swift": "",
+   "beneficiary": "성원포장(주)"
+  },
+  "contact": {
+   "name": "정하늘",
+   "title": "영업부 대리",
+   "email": "haneul.jung@sungwonpack.co.kr",
+   "phone": "031-985-2210"
+  },
+  "domain": "sungwonpack.co.kr"
+ },
+ {
+  "no": "V5-202609-02",
+  "vendor": "V5",
+  "date": "2026-09-30",
+  "currency": "KRW",
+  "total": 238920,
+  "items": [
+   {
+    "item": "진공 포장 필름 300x400",
+    "unit": "롤",
+    "qty": 10,
+    "unit_price": 23500,
+    "amount": 235000
+   },
+   {
+    "item": "5kg 골판지 박스(인쇄)",
+    "unit": "매",
+    "qty": 4,
+    "unit_price": 980,
+    "amount": 3920
+   }
+  ],
+  "bank": {
+   "bank": "신한은행",
+   "account": "140-012-583921",
+   "swift": "",
+   "beneficiary": "성원포장(주)"
+  },
+  "contact": {
+   "name": "문지호",
+   "title": "영업부 주임",
+   "email": "jiho.moon@sungwonpack.co.kr",
+   "phone": "031-985-2214"
+  },
+  "domain": "sungwonpack.co.kr"
+ },
+ {
+  "no": "V5-202611-03",
+  "vendor": "V5",
+  "date": "2026-11-30",
+  "currency": "KRW",
+  "total": 283240,
+  "items": [
+   {
+    "item": "아이스팩 500g",
+    "unit": "개",
+    "qty": 4,
+    "unit_price": 310,
+    "amount": 1240
+   },
+   {
+    "item": "진공 포장 필름 300x400",
+    "unit": "롤",
+    "qty": 12,
+    "unit_price": 23500,
+    "amount": 282000
+   }
+  ],
+  "bank": {
+   "bank": "신한은행",
+   "account": "140-012-583921",
+   "swift": "",
+   "beneficiary": "성원포장(주)"
+  },
+  "contact": {
+   "name": "문지호",
+   "title": "영업부 주임",
+   "email": "jiho.moon@sungwonpack.co.kr",
+   "phone": "031-985-2214"
+  },
+  "domain": "sungwonpack.co.kr"
+ },
+ {
+  "no": "V6-202604-01",
+  "vendor": "V6",
+  "date": "2026-04-24",
+  "currency": "KRW",
+  "total": 5558200,
+  "items": [
+   {
+    "item": "깐마늘(국산) 1kg",
+    "unit": "봉",
+    "qty": 4,
+    "unit_price": 11800,
+    "amount": 47200
+   },
+   {
+    "item": "국산 양파 20kg",
+    "unit": "망",
+    "qty": 200,
+    "unit_price": 27000,
+    "amount": 5400000
+   },
+   {
+    "item": "국산 대파 10kg",
+    "unit": "박스",
+    "qty": 6,
+    "unit_price": 18500,
+    "amount": 111000
+   }
+  ],
+  "bank": {
+   "bank": "농협은행",
+   "account": "301-0218-4457-61",
+   "swift": "",
+   "beneficiary": "그린팜유통(주)"
+  },
+  "contact": {
+   "name": "이도윤",
+   "title": "영업과장",
+   "email": "doyoon.lee@greenfarm-dist.kr",
+   "phone": "010-4127-8830"
+  },
+  "domain": "greenfarm-dist.kr"
+ },
+ {
+  "no": "V6-202607-02",
+  "vendor": "V6",
+  "date": "2026-07-17",
+  "currency": "KRW",
+  "total": 158200,
+  "items": [
+   {
+    "item": "깐마늘(국산) 1kg",
+    "unit": "봉",
+    "qty": 4,
+    "unit_price": 11800,
+    "amount": 47200
+   },
+   {
+    "item": "국산 대파 10kg",
+    "unit": "박스",
+    "qty": 6,
+    "unit_price": 18500,
+    "amount": 111000
+   }
+  ],
+  "bank": {
+   "bank": "농협은행",
+   "account": "301-0218-4457-61",
+   "swift": "",
+   "beneficiary": "그린팜유통(주)"
+  },
+  "contact": {
+   "name": "이도윤",
+   "title": "영업과장",
+   "email": "doyoon.lee@greenfarm-dist.kr",
+   "phone": "010-4127-8830"
+  },
+  "domain": "greenfarm-dist.kr"
+ },
+ {
+  "no": "V6-202609-03",
+  "vendor": "V6",
+  "date": "2026-09-18",
+  "currency": "KRW",
+  "total": 321680,
+  "items": [
+   {
+    "item": "깐마늘(국산) 1kg",
+    "unit": "봉",
+    "qty": 2,
+    "unit_price": 11800,
+    "amount": 23600
+   },
+   {
+    "item": "국산 양파 20kg",
+    "unit": "망",
+    "qty": 2,
+    "unit_price": 29160,
+    "amount": 58320
+   },
+   {
+    "item": "국산 대파 10kg",
+    "unit": "박스",
+    "qty": 12,
+    "unit_price": 19980,
+    "amount": 239760
+   }
+  ],
+  "bank": {
+   "bank": "농협은행",
+   "account": "301-0218-4457-61",
+   "swift": "",
+   "beneficiary": "그린팜유통(주)"
+  },
+  "contact": {
+   "name": "이도윤",
+   "title": "영업과장",
+   "email": "doyoon.lee@greenfarm-dist.kr",
+   "phone": "010-4127-8830"
+  },
+  "domain": "greenfarm-dist.kr"
+ },
+ {
+  "no": "V6-202611-04",
+  "vendor": "V6",
+  "date": "2026-11-20",
+  "currency": "KRW",
+  "total": 283720,
+  "items": [
+   {
+    "item": "국산 대파 10kg",
+    "unit": "박스",
+    "qty": 6,
+    "unit_price": 19980,
+    "amount": 119880
+   },
+   {
+    "item": "깐마늘(국산) 1kg",
+    "unit": "봉",
+    "qty": 4,
+    "unit_price": 11800,
+    "amount": 47200
+   },
+   {
+    "item": "국산 양파 20kg",
+    "unit": "망",
+    "qty": 4,
+    "unit_price": 29160,
+    "amount": 116640
+   }
+  ],
+  "bank": {
+   "bank": "농협은행",
+   "account": "301-0218-4457-61",
+   "swift": "",
+   "beneficiary": "그린팜유통(주)"
+  },
+  "contact": {
+   "name": "이도윤",
+   "title": "영업과장",
+   "email": "doyoon.lee@greenfarm-dist.kr",
+   "phone": "010-4127-8830"
+  },
+  "domain": "greenfarm-dist.kr"
+ },
+ {
+  "no": "V7-202602-01",
+  "vendor": "V7",
+  "date": "2026-02-27",
+  "currency": "KRW",
+  "total": 33660000,
+  "items": [
+   {
+    "item": "검역 신청 대행",
+    "unit": "건",
+    "qty": 20,
+    "unit_price": 33000,
+    "amount": 660000
+   },
+   {
+    "item": "수입신고 대행 수수료",
+    "unit": "건",
+    "qty": 500,
+    "unit_price": 66000,
+    "amount": 33000000
+   }
+  ],
+  "bank": {
+   "bank": "우리은행",
+   "account": "1005-803-412976",
+   "swift": "",
+   "beneficiary": "한결관세사무소 오세진"
+  },
+  "contact": {
+   "name": "오세진",
+   "title": "관세사",
+   "email": "sejin.oh@hangyeol-customs.co.kr",
+   "phone": "032-883-1902"
+  },
+  "domain": "hangyeol-customs.co.kr"
+ },
+ {
+  "no": "V7-202606-02",
+  "vendor": "V7",
+  "date": "2026-06-19",
+  "currency": "KRW",
+  "total": 13596000,
+  "items": [
+   {
+    "item": "검역 신청 대행",
+    "unit": "건",
+    "qty": 12,
+    "unit_price": 33000,
+    "amount": 396000
+   },
+   {
+    "item": "수입신고 대행 수수료",
+    "unit": "건",
+    "qty": 200,
+    "unit_price": 66000,
+    "amount": 13200000
+   }
+  ],
+  "bank": {
+   "bank": "우리은행",
+   "account": "1005-803-412976",
+   "swift": "",
+   "beneficiary": "한결관세사무소 오세진"
+  },
+  "contact": {
+   "name": "오세진",
+   "title": "관세사",
+   "email": "sejin.oh@hangyeol-customs.co.kr",
+   "phone": "032-883-1902"
+  },
+  "domain": "hangyeol-customs.co.kr"
+ },
+ {
+  "no": "V7-202610-03",
+  "vendor": "V7",
+  "date": "2026-10-16",
+  "currency": "KRW",
+  "total": 1386000,
+  "items": [
+   {
+    "item": "검역 신청 대행",
+    "unit": "건",
+    "qty": 2,
+    "unit_price": 33000,
+    "amount": 66000
+   },
+   {
+    "item": "수입신고 대행 수수료",
+    "unit": "건",
+    "qty": 20,
+    "unit_price": 66000,
+    "amount": 1320000
+   }
+  ],
+  "bank": {
+   "bank": "우리은행",
+   "account": "1005-803-412976",
+   "swift": "",
+   "beneficiary": "한결관세사무소 오세진"
+  },
+  "contact": {
+   "name": "오세진",
+   "title": "관세사",
+   "email": "sejin.oh@hangyeol-customs.co.kr",
+   "phone": "032-883-1902"
+  },
+  "domain": "hangyeol-customs.co.kr"
+ },
+ {
+  "no": "V8-202601-01",
+  "vendor": "V8",
+  "date": "2026-01-23",
+  "currency": "USD",
+  "total": 24360.0,
+  "items": [
+   {
+    "item": "White pepper 630GL 25kg/bag",
+    "unit": "bag",
+    "qty": 80,
+    "unit_price": 198.0,
+    "amount": 15840.0
+   },
+   {
+    "item": "Black pepper 500GL 25kg/bag",
+    "unit": "bag",
+    "qty": 60,
+    "unit_price": 142.0,
+    "amount": 8520.0
+   }
+  ],
+  "bank": {
+   "bank": "Vietcombank, Ho Chi Minh City Branch",
+   "account": "0071 0012 84529",
+   "swift": "BFTVVNVX007",
+   "beneficiary": "Saigon Pepper Export JSC"
+  },
+  "contact": {
+   "name": "Nguyen Thi Lan",
+   "title": "Sales Executive",
+   "email": "lan.nguyen@saigonpepper.vn",
+   "phone": "+84-28-3822-5519"
+  },
+  "domain": "saigonpepper.vn"
+ },
+ {
+  "no": "V8-202610-02",
+  "vendor": "V8",
+  "date": "2026-10-30",
+  "currency": "USD",
+  "total": 82200.0,
+  "items": [
+   {
+    "item": "White pepper 630GL 25kg/bag",
+    "unit": "bag",
+    "qty": 200,
+    "unit_price": 198.0,
+    "amount": 39600.0
+   },
+   {
+    "item": "Black pepper 500GL 25kg/bag",
+    "unit": "bag",
+    "qty": 300,
+    "unit_price": 142.0,
+    "amount": 42600.0
+   }
+  ],
+  "bank": {
+   "bank": "BIDV, Saigon Branch",
+   "account": "1191 0000 772651",
+   "swift": "BIDVVNVX119",
+   "beneficiary": "Saigon Pepper Export JSC"
+  },
+  "contact": {
+   "name": "Nguyen Thi Lan",
+   "title": "Sales Executive",
+   "email": "lan.nguyen@saigonpepper.vn",
+   "phone": "+84-28-3822-5519"
+  },
+  "domain": "saigonpepper.vn"
+ },
+ {
+  "no": "V8-202611-03",
+  "vendor": "V8",
+  "date": "2026-11-27",
+  "currency": "USD",
+  "total": 19280.0,
+  "items": [
+   {
+    "item": "Black pepper 500GL 25kg/bag",
+    "unit": "bag",
+    "qty": 80,
+    "unit_price": 142.0,
+    "amount": 11360.0
+   },
+   {
+    "item": "White pepper 630GL 25kg/bag",
+    "unit": "bag",
+    "qty": 40,
+    "unit_price": 198.0,
+    "amount": 7920.0
+   }
+  ],
+  "bank": {
+   "bank": "BIDV, Saigon Branch",
+   "account": "1191 0000 772651",
+   "swift": "BIDVVNVX119",
+   "beneficiary": "Saigon Pepper Export JSC"
+  },
+  "contact": {
+   "name": "Nguyen Thi Lan",
+   "title": "Sales Executive",
+   "email": "lan.nguyen@saigonpepper.vn",
+   "phone": "+84-28-3822-5519"
+  },
+  "domain": "saigonpepper.vn"
+ }
+]

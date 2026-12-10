@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.autorag/
+.autorag-memory.json*
+prep/biz/.venv/
+__pycache__/
+eval/results/*.tmp
+.DS_Store
+inbox/*
+!inbox/.gitkeep
+*.mov

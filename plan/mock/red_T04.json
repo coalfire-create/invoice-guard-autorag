@@ -1,0 +1,56 @@
+{
+ "id": "T04",
+ "mode": "ours",
+ "vendor": {
+  "id": "V8",
+  "name": "Saigon Pepper Export JSC"
+ },
+ "risk": "red",
+ "headline": "계좌가 10월에 확인된 BIDV 계좌와 다릅니다. 변경 공문이나 전화 확인 기록이 없습니다.",
+ "facts": [
+  {
+   "field": "sender.domain",
+   "value": "saigonpepper.vn",
+   "status": "match",
+   "expected": "saigonpepper.vn",
+   "seen_count": 6,
+   "citations": [
+    {
+     "file": "data/biz/mail/2026-10-14_054.eml",
+     "quote": "lan.nguyen@saigonpepper.vn"
+    }
+   ]
+  },
+  {
+   "field": "bank.account",
+   "value": "503-819204-301",
+   "status": "mismatch",
+   "expected": "1191 0000 772651",
+   "seen_count": 3,
+   "citations": [
+    {
+     "file": "data/biz/notices/V8_bank_change_letter_20261014.pdf",
+     "quote": "Account No.: 1191 0000 772651"
+    },
+    {
+     "file": "data/biz/chat/KakaoTalk_한빛푸드 구매·재무.txt",
+     "quote": "BIDV 1191 0000 772651 맞습니다"
+    },
+    {
+     "file": "data/biz/invoices/V8-202611-03.pdf",
+     "quote": "Account No.: 1191 0000 772651"
+    }
+   ]
+  },
+  {
+   "field": "items[0].unit_price",
+   "value": 142.0,
+   "status": "match",
+   "expected": 142.0,
+   "seen_count": 3,
+   "citations": []
+  }
+ ],
+ "summary": "메일은 평소 담당자 주소에서 왔지만, 송장 계좌가 10월에 공문과 전화로 확인한 BIDV 계좌와 다릅니다. 송금 전에 등록된 본사 번호로 확인하세요.",
+ "timing_ms": 4210
+}

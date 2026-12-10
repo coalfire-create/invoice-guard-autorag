@@ -1,0 +1,13 @@
+{
+  "_note": "12/10 새벽 실제 동작 확인(파일 생성 → 12ms 만에 run 실행, 파일 경로가 인자로 붙음). 당일 ~/.autorag/automations.json 으로 복사하고 run 을 서버 호출로 바꾼다. 실행: autorag automate daemon (끄기: Ctrl+C). 이 _note 필드는 복사할 때 지울 것(알 수 없는 최상위 필드는 오류).",
+  "automations": [
+    {
+      "id": "inbox-check",
+      "paths": ["~/autorag-hackathon/app/inbox"],
+      "events": ["create"],
+      "include": ["*.eml"],
+      "run": ["/bin/sh", "-c", "for f in \"$@\"; do curl -s -X POST localhost:8787/api/check -H 'content-type: application/json' -d \"{\\\"eml\\\":\\\"$f\\\",\\\"mode\\\":\\\"ours\\\"}\"; done", "sh"],
+      "appendFiles": true
+    }
+  ]
+}

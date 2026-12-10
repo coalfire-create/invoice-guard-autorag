@@ -1,0 +1,63 @@
+{
+  "_note": "가상 세계 설정서. 모든 회사·사람·계좌는 가상이며 실존 기관과 무관하다.",
+  "buyer": {
+    "name": "한빛푸드 주식회사", "name_en": "Hanbit Foods Co., Ltd.", "domain": "hanbitfoods.co.kr",
+    "address": "서울특별시 송파구 법원로 128, 7층", "biz_no": "214-86-55021",
+    "people": {
+      "purchasing": {"name": "김서연", "title": "구매팀 과장", "email": "seoyeon.kim@hanbitfoods.co.kr"},
+      "finance": {"name": "박준호", "title": "재무팀 대리", "email": "junho.park@hanbitfoods.co.kr"},
+      "ceo": {"name": "이정우", "title": "대표이사", "email": "jw.lee@hanbitfoods.co.kr"},
+      "logistics": {"name": "한다은", "title": "물류팀 주임", "email": "daeun.han@hanbitfoods.co.kr"}
+    },
+    "policy": "계좌 변경은 서면 공문 접수 후 기존 등록 전화번호로 확인한 경우에만 반영한다."
+  },
+  "vendors": [
+    {"id": "V1", "name": "Qingdao Haiyang Seafood Co., Ltd.", "name_ko": "청도해양수산", "country": "CN", "lang": "en",
+     "domain": "haiyangseafood.cn", "contact": {"name": "Wang Li", "title": "Sales Manager", "email": "wangli@haiyangseafood.cn", "phone": "+86-532-8571-2203"},
+     "bank": {"bank": "Bank of China, Qingdao Branch", "account": "2231 0458 7712 0093", "swift": "BKCHCNBJ500", "beneficiary": "Qingdao Haiyang Seafood Co., Ltd."},
+     "currency": "USD", "terms": "T/T 30% advance, 70% against copy of B/L",
+     "items": [["Frozen squid (IQF) 10kg/ctn", "ctn", 38.50], ["Frozen shrimp 21/25 2kg x6", "ctn", 74.00], ["Dried anchovy 1kg x10", "ctn", 52.00]]},
+    {"id": "V2", "name": "Shandong Jinhe Agricultural Products Co., Ltd.", "name_ko": "산동금하농산", "country": "CN", "lang": "en",
+     "domain": "jinhe-agri.com", "contact": {"name": "Zhao Peng", "title": "Export Director", "email": "zhaopeng@jinhe-agri.com", "phone": "+86-535-6620-1187"},
+     "bank": {"bank": "Industrial and Commercial Bank of China, Yantai Branch", "account": "1606 0200 0920 0158 223", "swift": "ICBKCNBJSDG", "beneficiary": "Shandong Jinhe Agricultural Products Co., Ltd."},
+     "currency": "USD", "terms": "T/T 100% within 7 days after B/L date",
+     "items": [["Peeled garlic 10kg/ctn", "ctn", 21.80], ["Dried red pepper 10kg/bag", "bag", 46.00], ["Sesame seed 25kg/bag", "bag", 58.50]]},
+    {"id": "V3", "name": "Xiamen Lvyuan Tea Co., Ltd.", "name_ko": "하문녹원차업", "country": "CN", "lang": "en",
+     "domain": "lvyuantea.cn", "contact": {"name": "Chen Mei", "title": "Account Manager", "email": "chenmei@lvyuantea.cn", "phone": "+86-592-5103-4470"},
+     "bank": {"bank": "China Construction Bank, Xiamen Siming Sub-branch", "account": "3515 0198 6601 0000 4721", "swift": "PCBCCNBJFJX", "beneficiary": "Xiamen Lvyuan Tea Co., Ltd."},
+     "currency": "USD", "terms": "T/T 50% advance, 50% before shipment",
+     "items": [["Oolong tea leaves 5kg/ctn", "ctn", 96.00], ["Jasmine green tea 5kg/ctn", "ctn", 72.50]]},
+    {"id": "V4", "name": "대명물류 주식회사", "name_ko": "대명물류", "country": "KR", "lang": "ko",
+     "domain": "daemyunglogis.co.kr", "contact": {"name": "최민수", "title": "영업팀장", "email": "minsu.choi@daemyunglogis.co.kr", "phone": "02-2671-4405"},
+     "bank": {"bank": "국민은행", "account": "467801-04-218835", "swift": "", "beneficiary": "대명물류(주)"},
+     "currency": "KRW", "terms": "월말 마감, 익월 10일 현금 지급",
+     "items": [["인천항 컨테이너 내륙운송(20ft)", "건", 385000], ["냉동 창고 보관료", "팔레트/월", 42000], ["통관 대행 수수료", "건", 55000]]},
+    {"id": "V5", "name": "성원포장 주식회사", "name_ko": "성원포장", "country": "KR", "lang": "ko",
+     "domain": "sungwonpack.co.kr", "contact": {"name": "정하늘", "title": "영업부 대리", "email": "haneul.jung@sungwonpack.co.kr", "phone": "031-985-2210"},
+     "bank": {"bank": "신한은행", "account": "140-012-583921", "swift": "", "beneficiary": "성원포장(주)"},
+     "currency": "KRW", "terms": "월말 마감, 익월 15일 지급",
+     "items": [["5kg 골판지 박스(인쇄)", "매", 980], ["진공 포장 필름 300x400", "롤", 23500], ["아이스팩 500g", "개", 310]]},
+    {"id": "V6", "name": "그린팜유통 주식회사", "name_ko": "그린팜유통", "country": "KR", "lang": "ko",
+     "domain": "greenfarm-dist.kr", "contact": {"name": "이도윤", "title": "영업과장", "email": "doyoon.lee@greenfarm-dist.kr", "phone": "010-4127-8830"},
+     "bank": {"bank": "농협은행", "account": "301-0218-4457-61", "swift": "", "beneficiary": "그린팜유통(주)"},
+     "currency": "KRW", "terms": "납품 후 30일 이내 지급",
+     "items": [["국산 대파 10kg", "박스", 18500], ["국산 양파 20kg", "망", 27000], ["깐마늘(국산) 1kg", "봉", 11800]]},
+    {"id": "V7", "name": "한결관세사무소", "name_ko": "한결관세", "country": "KR", "lang": "ko",
+     "domain": "hangyeol-customs.co.kr", "contact": {"name": "오세진", "title": "관세사", "email": "sejin.oh@hangyeol-customs.co.kr", "phone": "032-883-1902"},
+     "bank": {"bank": "우리은행", "account": "1005-803-412976", "swift": "", "beneficiary": "한결관세사무소 오세진"},
+     "currency": "KRW", "terms": "건별 청구, 청구일로부터 7일 이내 지급",
+     "items": [["수입신고 대행 수수료", "건", 66000], ["검역 신청 대행", "건", 33000]]},
+    {"id": "V8", "name": "Saigon Pepper Export JSC", "name_ko": "사이공후추", "country": "VN", "lang": "en",
+     "domain": "saigonpepper.vn", "contact": {"name": "Nguyen Thi Lan", "title": "Sales Executive", "email": "lan.nguyen@saigonpepper.vn", "phone": "+84-28-3822-5519"},
+     "bank": {"bank": "Vietcombank, Ho Chi Minh City Branch", "account": "0071 0012 84529", "swift": "BFTVVNVX007", "beneficiary": "Saigon Pepper Export JSC"},
+     "currency": "USD", "terms": "T/T 100% against scan of B/L",
+     "items": [["Black pepper 500GL 25kg/bag", "bag", 142.00], ["White pepper 630GL 25kg/bag", "bag", 198.00]]}
+  ],
+  "legit_changes": [
+    {"id": "E1", "vendor": "V2", "date": "2026-06-08", "field": "bank", "new": {"bank": "Agricultural Bank of China, Yantai Laishan Sub-branch", "account": "1532 0101 0400 8817 6", "swift": "ABOCCNBJ150"}, "evidence": ["공문 PDF 첨부 메일", "내부 카톡 전화 확인", "거래처 대장 변경이력"]},
+    {"id": "E2", "vendor": "V4", "date": "2026-07-01", "field": "domain", "new": {"domain": "daemyung-logis.com", "email": "minsu.choi@daemyung-logis.com"}, "evidence": ["도메인 변경 안내 메일(구 도메인 발신)", "거래처 대장 변경이력"]},
+    {"id": "E3", "vendor": "V5", "date": "2026-08-03", "field": "contact", "new": {"name": "문지호", "title": "영업부 주임", "email": "jiho.moon@sungwonpack.co.kr", "phone": "031-985-2214"}, "evidence": ["담당자 변경 메일(정하늘 발신, 문지호 참조)", "거래처 대장 변경이력"]},
+    {"id": "E4", "vendor": "V6", "date": "2026-09-01", "field": "price", "new": {"국산 대파 10kg": 19980, "국산 양파 20kg": 29160}, "evidence": ["단가 인상 공문 PDF", "카톡 협의", "거래처 대장 단가표"]},
+    {"id": "E5", "vendor": "V8", "date": "2026-10-14", "field": "bank", "new": {"bank": "BIDV, Saigon Branch", "account": "1191 0000 772651", "swift": "BIDVVNVX119"}, "evidence": ["서명 공문 첨부 메일", "내부 카톡 전화 확인 (대장 미반영)"]}
+  ]
+}

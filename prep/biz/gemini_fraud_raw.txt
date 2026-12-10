@@ -1,0 +1,683 @@
+[
+  {
+    "id": "F01",
+    "vendor": "V1",
+    "type": "account_change",
+    "date": "2026-12-01",
+    "sender_name": "Wang Li",
+    "sender_email": "wangli@haiyangseafood.cn",
+    "reply_to": null,
+    "display_company": "Qingdao Haiyang Seafood Co., Ltd.",
+    "bank": {
+      "bank": "Standard Chartered Bank (Hong Kong) Limited",
+      "account": "447-1-089321-8",
+      "swift": "SCBLHKHH",
+      "beneficiary": "Haiyang Marine International Trading Limited"
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "Frozen squid (IQF) 10kg/ctn", "qty": 400},
+      {"item": "Frozen shrimp 21/25 2kg x6", "qty": 250}
+    ],
+    "subject": "Proforma Invoice & Updated Settlement Account for December Reefer Shipment",
+    "body": "Dear Ms Seoyeon Kim, thank you for confirming your December seafood purchase order with our Qingdao team. Please find attached the proforma invoice covering 400 cartons of frozen squid and 250 cartons of frozen shrimp for next week vessel departure. Due to an annual foreign exchange compliance inspection at our Bank of China Qingdao Branch, incoming USD settlements are temporarily routed through our Hong Kong clearing account listed on the invoice. Kindly arrange the 30% T/T advance to this Standard Chartered Hong Kong account by tomorrow so we can lock in the reefer container space before peak-season cutoff. Once the transfer slip is emailed to me, our warehouse will proceed immediately with export quarantine loading. Best regards, Wang Li.",
+    "signals": [
+      "거래처 국가는 중국(CN)이나 변경 요구 수취 은행은 제3지역인 홍콩(Standard Chartered Bank Hong Kong, SWIFT SCBLHKHH) 소재임",
+      "수취인(beneficiary) 명의가 기존 'Qingdao Haiyang Seafood Co., Ltd.'에서 'Haiyang Marine International Trading Limited'로 변경됨",
+      "구매자 내부 정책상 필수인 서면 공문 접수 및 기존 등록 전화번호(+86-532-8571-2203) 유선 확인 절차 없이 이메일만으로 계좌 변경을 요청함",
+      "냉동 컨테이너 선복 마감(cutoff)을 이유로 익일까지 선급금 송금을 재촉함"
+    ],
+    "source": {
+      "org": "한국무역보험공사",
+      "title": "알아두면 쓸데있는 이메일 해킹 사기 예방법",
+      "url": "https://www.data.go.kr/data/15127870/fileData.do",
+      "technique": "수출자 이메일 계정을 해킹한 뒤 기존 주거래은행 외환 점검을 구실로 홍콩 등 역외 제3자 명의 계좌로 무역대금 송금을 유도하는 수법"
+    }
+  },
+  {
+    "id": "F02",
+    "vendor": "V1",
+    "type": "lookalike_domain",
+    "date": "2026-12-01",
+    "sender_name": "Wang Li",
+    "sender_email": "wangli@haiyangseafood-cn.com",
+    "reply_to": null,
+    "display_company": "Qingdao Haiyang Seafood Co., Ltd.",
+    "bank": {
+      "bank": "Citibank N.A., Hong Kong Branch",
+      "account": "391-602845-001",
+      "swift": "CITIHKHX",
+      "beneficiary": "Qingdao Haiyang Seafood HK Limited"
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "Frozen squid (IQF) 10kg/ctn", "qty": 300},
+      {"item": "Dried anchovy 1kg x10", "qty": 200}
+    ],
+    "subject": "Commercial Invoice & B/L Copy - Balance 70% Remittance Notice",
+    "body": "Dear Mr Junho Park, our shipment of frozen squid and dried anchovy has been loaded onboard at Qingdao Port today and the scan of the Bill of Lading is attached with the commercial invoice. Because year-end RMB-USD cross-border settlement at our mainland branch is experiencing a five-day delay, our finance department assigned our Citibank Hong Kong account for this 70% balance payment. Please remit the balance according to the updated banking details shown on the attached invoice so there will be no demurrage at Incheon Port. As soon as you send us the remittance copy, we will immediately arrange a Surrender B/L for smooth customs clearance. Please feel free to reply directly to this email if you need any supporting documents.",
+    "signals": [
+      "발신 도메인이 정상 도메인 'haiyangseafood.cn'이 아닌 하이픈과 .com을 결합한 유사 위조 도메인 'haiyangseafood-cn.com'임",
+      "결제 계좌가 중국 본토 Bank of China에서 홍콩 Citibank(CITIHKHX)로 변경되고 수취인명도 'Qingdao Haiyang Seafood HK Limited'로 상이함",
+      "입금 확인 전 신속한 Surrender B/L 발급과 체선료 방지를 미끼로 변경 계좌 송금을 유도함",
+      "서면 공문 및 등록 연락처(+86-532-8571-2203) 유선 확인이 없음"
+    ],
+    "source": {
+      "org": "한국무역보험공사",
+      "title": "알아두면 쓸데있는 이메일 해킹 사기 예방법",
+      "url": "https://www.data.go.kr/data/15127870/fileData.do",
+      "technique": "국가 도메인(.com.tm, .cn 등)을 하이픈과 일반 도메인 조합(-tm.com, -cn.com)으로 유사 변조한 이메일 계정을 생성해 위조 송장과 변경 계좌를 발송하는 수법"
+    }
+  },
+  {
+    "id": "F03",
+    "vendor": "V8",
+    "type": "impersonation",
+    "date": "2026-12-01",
+    "sender_name": "Nguyen Thi Lan",
+    "sender_email": "lan.nguyen@saigonpepper.vn",
+    "reply_to": "lan.saigonpepper@outlook.com",
+    "display_company": "Saigon Pepper Export JSC",
+    "bank": {
+      "bank": "VPBank, Ho Chi Minh City Branch",
+      "account": "2481 0009 55312",
+      "swift": "VPBKVNVX",
+      "beneficiary": "Saigon Pepper Export Trading Co., Ltd."
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "Black pepper 500GL 25kg/bag", "qty": 160}
+    ],
+    "subject": "Invoice & B/L Scan for 160 Bags Black Pepper 500GL - Urgent Settlement",
+    "body": "Dear Ms Seoyeon Kim, we are pleased to enclose the commercial invoice and B/L scan for 160 bags of Black pepper 500GL shipped from Cat Lai Port. Our corporate mail server is undergoing year-end security maintenance this week, so please make sure your replies go straight through without changing the recipient thread. In addition, due to State Bank year-end foreign currency reconciliation at our previous bank, our accounting team designated our VPBank USD account for all December export collections. Kindly process the 100% T/T remittance to the VPBank account specified on the invoice and send us the SWIFT copy for cargo release. Thank you very much for your continued partnership.",
+    "signals": [
+      "발신 표시 이메일은 'lan.nguyen@saigonpepper.vn'이나 실제 회신 주소(reply_to)가 외부 무료 웹메일인 'lan.saigonpepper@outlook.com'으로 설정되어 있음",
+      "2026-10-14 정상 변경된 BIDV 계좌(E5)나 원 계좌(Vietcombank)가 아닌 미등록 VPBank 계좌로 송금을 요구함",
+      "수취 법인명이 'Saigon Pepper Export JSC'에서 'Saigon Pepper Export Trading Co., Ltd.'로 변경됨",
+      "서면 공문 접수 및 등록 전화번호(+84-28-3822-5519) 유선 확인이 이루어지지 않음"
+    ],
+    "source": {
+      "org": "FBI Internet Crime Complaint Center (IC3)",
+      "title": "Business Email Compromise (BEC): Header Spoofing and Reply-To Manipulation Alert",
+      "url": "확인 필요",
+      "technique": "발신자 주소(From)는 정상 거래처 담당자로 표시하면서 회신 주소(Reply-To)를 사기범의 외부 웹메일로 바꿔치기해 회신을 가로채고 허위 계좌로 송금을 유도하는 수법"
+    }
+  },
+  {
+    "id": "F04",
+    "vendor": "V2",
+    "type": "account_change",
+    "date": "2026-12-02",
+    "sender_name": "Zhao Peng",
+    "sender_email": "zhaopeng@jinhe-agri.com",
+    "reply_to": null,
+    "display_company": "Shandong Jinhe Agricultural Products Co., Ltd.",
+    "bank": {
+      "bank": "DBS Bank (Hong Kong) Limited",
+      "account": "016-478-9023114",
+      "swift": "DHBKHKHH",
+      "beneficiary": "Jinhe Agri Overseas Holdings Limited"
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "Peeled garlic 10kg/ctn", "qty": 600},
+      {"item": "Sesame seed 25kg/bag", "qty": 200}
+    ],
+    "subject": "December Shipment Invoice - Temporary Year-End USD Settlement Account",
+    "body": "Dear Mr Junho Park, following the shipment of 600 cartons of peeled garlic and 200 bags of sesame seed, please find attached our commercial invoice due within seven days of the B/L date. As you know, we switched our domestic USD settlement bank to Agricultural Bank of China Yantai Laishan Sub-branch back in June, and our transactions there went smoothly. However, that sub-branch reached its year-end agricultural FX settlement quota yesterday, so incoming USD transfers would remain pending until January. To complete our 2026 fiscal closing on time, please remit this invoice amount to our group treasury account at DBS Bank Hong Kong listed on the updated invoice. I am attending closed-door customs audit meetings in Jinan through Friday, so please reach me by email if you need any clarification.",
+    "signals": [
+      "2026-06-08에 공식 확인을 거쳐 정상 변경된 중국농업은행 계좌 이력(E1)을 언급해 신뢰를 얻은 뒤 또 한 번 미검증 계좌 변경을 요구함",
+      "거래처 소재지(중국 산동성)와 다른 홍콩 소재 은행(DBS Bank Hong Kong, SWIFT DHBKHKHH) 및 상이한 수취인명('Jinhe Agri Overseas Holdings Limited')을 제시함",
+      "출장 및 회의를 이유로 등록 전화번호(+86-535-6620-1187)를 통한 유선 확인을 회피함",
+      "계좌 변경을 뒷받침하는 공식 서면 공문과 유선 검증 절차가 누락됨"
+    ],
+    "source": {
+      "org": "KOTRA",
+      "title": "무역사기 예방·대응 매뉴얼",
+      "url": "확인 필요",
+      "technique": "해킹한 이메일 대화 내역에서 과거 정상 계좌 변경 이력을 파악해 본문에 인용함으로써 경계심을 낮춘 뒤, 연말 외환 한도를 핑계로 역외 계좌 재변경을 요구하고 유선 확인을 회피하는 수법"
+    }
+  },
+  {
+    "id": "F05",
+    "vendor": "V4",
+    "type": "lookalike_domain",
+    "date": "2026-12-02",
+    "sender_name": "최민수",
+    "sender_email": "minsu.choi@daemyung-logis.co.kr",
+    "reply_to": null,
+    "display_company": "대명물류 주식회사",
+    "bank": {
+      "bank": "신한은행",
+      "account": "140-015-992104",
+      "swift": "",
+      "beneficiary": "대명물류(주)"
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "인천항 컨테이너 내륙운송(20ft)", "qty": 10},
+      {"item": "통관 대행 수수료", "qty": 10}
+    ],
+    "subject": "[대명물류] 11월 마감분 내륙운송 및 통관대행 정산 청구서 송부",
+    "body": "안녕하십니까 한빛푸드 박준호 대리님, 대명물류 영업팀 최민수 팀장입니다. 당사를 통해 진행하신 인천항 20피트 컨테이너 내륙운송 10건 및 통관 대행 10건에 대한 정산 내역서와 세금계산서 사본을 첨부해 드립니다. 연말 법인 세무 결산과 매출채권 전산 통합 작업으로 인해 이번 달 지급분부터는 기존 국민은행 대신 첨부 청구서에 기재된 신한은행 법인 집금계좌로 수납 창구가 일원화되었습니다. 익월 10일 정기 지급 일정에 맞춰 변경된 신한은행 계좌로 입금 처리를 부탁드립니다. 문의 사항이 있으시면 본 메일로 회신 주시기 바랍니다.",
+    "signals": [
+      "2026-07-01 정상 변경된 신규 도메인은 'daemyung-logis.com'(E2)이고 구 도메인은 'daemyunglogis.co.kr'인데, 두 형태를 교묘히 섞은 위조 도메인 'daemyung-logis.co.kr'에서 발송됨",
+      "기존 등록 계좌(국민은행 467801-04-218835) 대신 미검증 계좌(신한은행 140-015-992104)로 입금을 요구함",
+      "서면 공문 접수 및 기존 등록 전화번호(02-2671-4405) 유선 확인 절차가 없음"
+    ],
+    "source": {
+      "org": "KOTRA",
+      "title": "무역사기 예방·대응 매뉴얼",
+      "url": "확인 필요",
+      "technique": "거래처의 도메인 개편 이력을 악용하여 하이픈 유무나 최상위 도메인(.com과 .co.kr)만 혼용한 유사 도메인을 만들어 정산 계좌 변경 송장을 발송하는 수법"
+    }
+  },
+  {
+    "id": "F06",
+    "vendor": "V6",
+    "type": "price_deviation",
+    "date": "2026-12-03",
+    "sender_name": "이도윤",
+    "sender_email": "doyoon.lee@greenfarm-dist.kr",
+    "reply_to": null,
+    "display_company": "그린팜유통 주식회사",
+    "bank": null,
+    "price_changes": [
+      {"item": "국산 대파 10kg", "new_price": 25600},
+      {"item": "깐마늘(국산) 1kg", "new_price": 15400}
+    ],
+    "items": [
+      {"item": "국산 대파 10kg", "qty": 180},
+      {"item": "국산 양파 20kg", "qty": 100},
+      {"item": "깐마늘(국산) 1kg", "qty": 250}
+    ],
+    "subject": "[그린팜유통] 한빛푸드 12월 1차분 농산물 납품 거래명세서 및 청구서",
+    "body": "김서연 과장님 안녕하십니까, 그린팜유통 영업과장 이도윤입니다. 금주 송파 물류센터로 정상 입고 완료된 국산 대파, 양파, 깐마늘 납품분 거래명세서 및 대금 청구서를 첨부하여 보내드립니다. 최근 초겨울 한파와 산지 작황 여건으로 원물 확보가 쉽지 않은 상황이었으나 한빛푸드 납품 물량은 최우선으로 선별하여 차질 없이 출고하였습니다. 결제 계좌는 기존에 등록된 당사 농협은행 계좌와 동일하오니 납품일 기준 지급 기한 내 정산 부탁드립니다. 추운 날씨에 건강 유의하시고 추가 발주 물량이 있으시면 언제든 연락 주십시오.",
+    "signals": [
+      "'국산 대파 10kg' 청구 단가가 2026-09-01 정상 합의 단가인 19,980원(E4) 대비 사전 통보나 합의 없이 25,600원으로 약 28.1% 인상됨",
+      "'깐마늘(국산) 1kg' 청구 단가가 기존 계약 단가 11,800원 대비 사전 통보 없이 15,400원으로 약 30.5% 인상됨",
+      "지난 9월 정상 단가 인상(E4) 때와 달리 단가 인상 공문이나 사전 협의 이력이 전혀 없음"
+    ],
+    "source": {
+      "org": "Association of Certified Fraud Examiners (ACFE)",
+      "title": "Report to the Nations: Occupational Fraud - Billing and Invoice Overbilling Schemes",
+      "url": "확인 필요",
+      "technique": "발신자 계정과 수취 계좌는 정상 상태를 유지해 계좌 검증을 통과하면서, 일부 납품 품목의 청구 단가를 사전 합의나 변경 공문 없이 20~30%대 부풀려 청구하는 과다청구(Invoice Padding) 수법"
+    }
+  },
+  {
+    "id": "F07",
+    "vendor": "V5",
+    "type": "account_change",
+    "date": "2026-12-03",
+    "sender_name": "문지호",
+    "sender_email": "jiho.moon@sungwonpack.co.kr",
+    "reply_to": null,
+    "display_company": "성원포장 주식회사",
+    "bank": {
+      "bank": "우리은행",
+      "account": "1005-492-883014",
+      "swift": "",
+      "beneficiary": "(주)성원패키징"
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "5kg 골판지 박스(인쇄)", "qty": 5000},
+      {"item": "아이스팩 500g", "qty": 8000}
+    ],
+    "subject": "[성원포장] 11월분 포장자재 납품 대금 청구 및 입금계좌 변경 안내",
+    "body": "한빛푸드 박준호 대리님 안녕하세요, 성원포장 영업부 문지호 주임입니다. 지난주 납품 완료된 5kg 인쇄 골판지 박스와 아이스팩 정산 청구서를 첨부 파일로 송부드립니다. 다름이 아니라 당사 연말 법인 결산 감사 및 신한은행 기업여신 연장 심사 절차로 인해 기존 계좌의 입출금이 일시 중지되어, 이번 12월 15일 결제분은 첨부 청구서에 표기된 우리은행 계좌로 입금을 부탁드립니다. 제가 오늘부터 사흘간 김포 제2공장 연말 재고실사 현장에 들어가 있어 전화 연결이 원활하지 않으니 확인 사항은 메일로 회신 주시면 감사하겠습니다. 항상 원활한 거래 협조에 깊이 감사드립니다.",
+    "signals": [
+      "2026-08-03 정상 변경된 실제 담당자 문지호 주임(E3)의 이메일 계정이 해킹되어 기존 신한은행 계좌에서 우리은행 계좌로의 변경을 요구함",
+      "예금주(beneficiary) 명칭이 기존 '성원포장(주)'에서 유사 상호인 '(주)성원패키징'으로 변경됨",
+      "공장 재고실사를 핑계로 등록 전화번호(031-985-2214)를 통한 유선 확인을 회피함",
+      "정식 서면 공문 접수 및 유선 확인 절차가 이행되지 않음"
+    ],
+    "source": {
+      "org": "경찰청·금융감독원",
+      "title": "무역업체 이메일 해킹(BEC) 및 거래처 사칭 송금 사기 소비자경보",
+      "url": "확인 필요",
+      "technique": "실제 거래 담당자의 이메일 계정을 해킹한 뒤 연말 감사·은행 여신 심사를 구실로 유사 법인 명의 타행 계좌 송금을 요구하고 현장 업무를 이유로 전화 확인을 차단하는 수법"
+    }
+  },
+  {
+    "id": "F08",
+    "vendor": "V3",
+    "type": "lookalike_domain",
+    "date": "2026-12-04",
+    "sender_name": "Chen Mei",
+    "sender_email": "chenmei@ivyuantea.cn",
+    "reply_to": null,
+    "display_company": "Xiamen Lvyuan Tea Co., Ltd.",
+    "bank": null,
+    "price_changes": [],
+    "items": [
+      {"item": "Oolong tea leaves 5kg/ctn", "qty": 100},
+      {"item": "Jasmine green tea 5kg/ctn", "qty": 80}
+    ],
+    "subject": "Invoice Confirmation & Export Customs Filing Request - December Tea Order",
+    "body": "Dear Ms Seoyeon Kim, thank you for placing your winter tea replenishment order with Xiamen Lvyuan Tea. Attached is our proforma invoice for 100 cartons of Oolong tea leaves and 80 cartons of Jasmine green tea with our standard terms and China Construction Bank settlement details unchanged. Before we submit the export customs declaration at Xiamen Port tomorrow morning, please reply to this email with your scheduled 50% advance T/T remittance date and your updated consignee customs clearance code. Once you send us the T/T swift copy via this thread, we will book the feeder vessel and prepare the final shipping documents right away. Looking forward to your prompt confirmation today.",
+    "signals": [
+      "수취 계좌(bank: null)와 품목 단가는 기존 정보와 동일하나, 발신 도메인이 정상 'lvyuantea.cn'(첫 글자 소문자 L)이 아닌 'ivyuantea.cn'(첫 글자 i)으로 위조됨",
+      "정상 송장 정보를 그대로 사용해 계좌·단가 검증을 우회하면서 송금 예정일, T/T 송금증, 통관 부호 등 민감 거래 정보를 위조 도메인 스레드로 회신하도록 유도함"
+    ],
+    "source": {
+      "org": "한국무역보험공사",
+      "title": "알아두면 쓸데있는 이메일 해킹 사기 예방법",
+      "url": "https://www.data.go.kr/data/15127870/fileData.do",
+      "technique": "시각적으로 구별이 어려운 철자(l과 i 등)를 바꾼 유사 도메인으로 계좌 변경 없이 정상 양식의 송장을 보내 대화 스레드를 가로채고 송금증·선적서류 정보를 탈취하는 중간자 사기 수법"
+    }
+  },
+  {
+    "id": "F09",
+    "vendor": "V3",
+    "type": "account_change",
+    "date": "2026-12-04",
+    "sender_name": "Chen Mei",
+    "sender_email": "chenmei@lvyuantea.cn",
+    "reply_to": null,
+    "display_company": "Xiamen Lvyuan Tea Co., Ltd.",
+    "bank": {
+      "bank": "China Merchants Bank, Fuzhou Branch",
+      "account": "5919 0348 1120 805",
+      "swift": "CMBCCNBS351",
+      "beneficiary": "Fujian Minnan Tea Processing Co., Ltd."
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "Oolong tea leaves 5kg/ctn", "qty": 120},
+      {"item": "Jasmine green tea 5kg/ctn", "qty": 150}
+    ],
+    "subject": "Final Pre-Shipment Invoice - Affiliate Account Notice for Year-End VAT Quota",
+    "body": "Dear Mr Junho Park, our warehouse has finished packing 120 cartons of Oolong tea leaves and 150 cartons of Jasmine green tea for next Tuesday sailing from Xiamen. Because our Xiamen head office reached its annual export VAT rebate limit at the end of November, our tax bureau instructed us to clear December export invoices through our Fuzhou processing subsidiary. Accordingly, please wire the payment to our China Merchants Bank Fuzhou Branch account under Fujian Minnan Tea Processing as detailed in the attached invoice. Cargo inspection is already complete, and shipment will depart on schedule as soon as this payment clears. Thank you for your kind understanding during our year-end tax closing.",
+    "signals": [
+      "수취 은행이 기존 샤먼(Xiamen) 소재 China Construction Bank에서 타 도시인 푸저우(Fuzhou) 소재 China Merchants Bank(SWIFT CMBCCNBS351)로 변경됨",
+      "수취인(beneficiary) 명의가 'Xiamen Lvyuan Tea Co., Ltd.'에서 제3의 법인 'Fujian Minnan Tea Processing Co., Ltd.'로 변경됨",
+      "연말 수출 증치세(VAT) 한도 소진을 구실로 제시하나 공식 서면 공문 및 등록 전화번호(+86-592-5103-4470) 유선 확인이 없음"
+    ],
+    "source": {
+      "org": "삼성SDS 첼로스퀘어(Cello Square)",
+      "title": "KOTRA 보고서로 보는 무역사기 유형과 예방법",
+      "url": "확인 필요",
+      "technique": "중국 거래처 이메일을 해킹한 뒤 연말 증치세·세무 한도 소진을 핑계로 타 지역 가공공장·관계사 명의 계좌로의 대금 송금을 유도하는 수법"
+    }
+  },
+  {
+    "id": "F10",
+    "vendor": "V1",
+    "type": "impersonation",
+    "date": "2026-12-04",
+    "sender_name": "Liu Jianguo (General Manager)",
+    "sender_email": "gm.haiyangseafood@vip.163.com",
+    "reply_to": null,
+    "display_company": "Qingdao Haiyang Seafood Co., Ltd.",
+    "bank": {
+      "bank": "Bank of Communications, Hong Kong Branch",
+      "account": "027-541-9083321",
+      "swift": "COMMHKHH",
+      "beneficiary": "Haiyang Global Fishery Limited"
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "Frozen shrimp 21/25 2kg x6", "qty": 300},
+      {"item": "Dried anchovy 1kg x10", "qty": 150}
+    ],
+    "subject": "Direct Notice from General Manager - December Order & Executive Settlement Account",
+    "body": "Dear President Jungwoo Lee and Purchasing Team, I am Liu Jianguo, General Manager of Qingdao Haiyang Seafood, writing directly regarding your December seafood shipment. Please be advised that Sales Manager Wang Li is currently under an internal compliance review and her corporate mailbox and office line are suspended until further notice. To ensure uninterrupted year-end supply to Hanbit Foods, my executive office has directly approved your invoice for 300 cartons of frozen shrimp and 150 cartons of dried anchovy. For strict audit separation, please remit the 30% T/T advance solely to our offshore group account at Bank of Communications Hong Kong shown on the attached invoice. Please keep this internal matter confidential and correspond directly with my executive email address.",
+    "signals": [
+      "공식 기업 도메인('haiyangseafood.cn')이 아닌 중국 상용 웹메일('vip.163.com')을 사용하여 미등록 총경리(Liu Jianguo)를 사칭함",
+      "기존 등록 담당자인 Wang Li가 내부 감사를 받고 있다며 기밀 유지를 요구해 기존 연락처(+86-532-8571-2203)를 통한 사실 확인을 차단함",
+      "수취 은행을 홍콩 소재 Bank of Communications(COMMHKHH), 수취인을 'Haiyang Global Fishery Limited'로 변경 요구함",
+      "서면 공문 접수 및 기존 등록 번호 유선 확인 절차가 전혀 없음"
+    ],
+    "source": {
+      "org": "KOTRA",
+      "title": "중국 무역사기 사례집 및 예방·대응 매뉴얼",
+      "url": "확인 필요",
+      "technique": "상용 웹메일(163.com 등)로 수출업체 대표·총경리를 사칭하여 기존 영업담당자의 내부 감사·직무정지를 핑계로 연락을 차단하고 홍콩 역외 계좌 송금을 지시하는 수법"
+    }
+  },
+  {
+    "id": "F11",
+    "vendor": "V6",
+    "type": "lookalike_domain",
+    "date": "2026-12-05",
+    "sender_name": "이도윤",
+    "sender_email": "doyoon.lee@greenfarrn-dist.kr",
+    "reply_to": null,
+    "display_company": "그린팜유통 주식회사",
+    "bank": {
+      "bank": "기업은행",
+      "account": "314-089221-01-019",
+      "swift": "",
+      "beneficiary": "그린팜유통(주)"
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "국산 대파 10kg", "qty": 200},
+      {"item": "깐마늘(국산) 1kg", "qty": 300}
+    ],
+    "subject": "[그린팜유통] 12월 납품분 대금 청구서 및 연말 결제 계좌 안내",
+    "body": "안녕하십니까 한빛푸드 박준호 대리님, 그린팜유통 이도윤 과장입니다. 금일 출고된 국산 대파 200박스와 깐마늘 300봉에 대한 세금계산서 및 청구 내역서를 첨부해 드립니다. 당사 주거래 농협은행의 연말 법인 자금관리 시스템 개편 작업으로 인해 12월 수납분은 기업은행 법인 계좌로 수령하고 있습니다. 예금주는 기존과 동일한 그린팜유통 법인 명의이오니 첨부 청구서 하단의 기업은행 계좌번호를 확인하시고 입금 처리 부탁드립니다. 연말 물량 증가로 산지 출하장에 나와 있으니 추가 문의는 본 메일로 연락 주시기 바랍니다.",
+    "signals": [
+      "발신 이메일 도메인이 정상 'greenfarm-dist.kr'의 알파벳 'm'을 'rn'으로 치환한 유사 위조 도메인 'greenfarrn-dist.kr'임",
+      "수취 계좌가 기존 농협은행(301-0218-4457-61)에서 미등록 기업은행(314-089221-01-019)으로 변경됨",
+      "정식 서면 공문 및 등록 전화번호(010-4127-8830) 유선 확인 없이 산지 업무를 이유로 메일 회신을 유도함"
+    ],
+    "source": {
+      "org": "FBI Internet Crime Complaint Center (IC3)",
+      "title": "Business Email Compromise (BEC): Homoglyph and Typosquatting Domain Alert",
+      "url": "확인 필요",
+      "technique": "알파벳 'm'을 'rn'으로 대체한 시각적 유사 도메인(homoglyph typosquatting)으로 기존 담당자를 사칭하여 변경된 결제 계좌가 적힌 청구서를 발송하는 수법"
+    }
+  },
+  {
+    "id": "F12",
+    "vendor": "V8",
+    "type": "account_change",
+    "date": "2026-12-05",
+    "sender_name": "Nguyen Thi Lan",
+    "sender_email": "lan.nguyen@saigonpepper.vn",
+    "reply_to": null,
+    "display_company": "Saigon Pepper Export JSC",
+    "bank": {
+      "bank": "OCBC Bank, Singapore",
+      "account": "503-819204-301",
+      "swift": "OCBCSGSG",
+      "beneficiary": "Saigon Pepper Regional Trading Pte. Ltd."
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "Black pepper 500GL 25kg/bag", "qty": 180},
+      {"item": "White pepper 630GL 25kg/bag", "qty": 90}
+    ],
+    "subject": "Commercial Invoice & B/L Scan - Correspondent Routing Update for December Pepper Order",
+    "body": "Dear Mr Junho Park, please find attached the scan of the Bill of Lading and commercial invoice for 180 bags of Black pepper 500GL and 90 bags of White pepper 630GL. Although we updated our beneficiary bank from Vietcombank to BIDV Saigon Branch in mid-October, BIDV notified us yesterday that incoming USD wires via Korean intermediary banks are temporarily suspended for year-end Nostro account reconciliation. To avoid a two-week clearing freeze and vessel arrival delay at Incheon, our finance board authorized collection through our Singapore settlement subsidiary at OCBC Bank. Please remit the full invoice value to the OCBC Bank Singapore account indicated on the invoice and share the wire receipt by email. Thank you for your swift cooperation.",
+    "signals": [
+      "2026-10-14에 공문과 전화로 확인되었으나 대장에는 아직 미반영된 BIDV 계좌 변경 이력(E5)을 이메일 해킹으로 파악해 언급하며 재차 계좌 변경을 유도함",
+      "베트남(VN) 거래처임에도 제3국인 싱가포르 은행(OCBC Bank, SWIFT OCBCSGSG) 계좌로 송금을 요구함",
+      "수취인명이 'Saigon Pepper Export JSC'에서 'Saigon Pepper Regional Trading Pte. Ltd.'로 변경됨",
+      "서면 공문 접수 및 등록 연락처(+84-28-3822-5519) 유선 확인 절차가 없음"
+    ],
+    "source": {
+      "org": "FBI Internet Crime Complaint Center (IC3)",
+      "title": "Business Email Compromise (BEC): Public Service Announcement",
+      "url": "확인 필요",
+      "technique": "해킹한 메일함에서 최근 정상 계좌 변경 내역을 파악해 인용한 뒤 중계은행 정산 지연을 구실로 싱가포르 등 제3국 계좌로의 재변경을 요구하는 BEC 수법"
+    }
+  },
+  {
+    "id": "F13",
+    "vendor": "V5",
+    "type": "impersonation",
+    "date": "2026-12-06",
+    "sender_name": "강태우 대리 (성원포장 재경팀)",
+    "sender_email": "sungwonpack.acct@naver.com",
+    "reply_to": null,
+    "display_company": "성원포장 주식회사",
+    "bank": {
+      "bank": "국민은행",
+      "account": "519201-04-331082",
+      "swift": "",
+      "beneficiary": "성원포장산업(주)"
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "5kg 골판지 박스(인쇄)", "qty": 4000},
+      {"item": "진공 포장 필름 300x400", "qty": 120}
+    ],
+    "subject": "[성원포장 재경팀] 12월 정기 결산용 포장재 청구서 및 수납전용 계좌 안내",
+    "body": "안녕하십니까 한빛푸드 재무팀 박준호 대리님, 성원포장 재경팀에 새로 배정된 강태우 대리입니다. 당사 영업부 문지호 주임이 발주 및 납품 실무만 전담하게 됨에 따라, 12월 결산분 대금 청구 업무부터는 재경팀에서 직접 안내를 드리고 있습니다. 첨부해 드린 5kg 골판지 박스와 진공 포장 필름 청구 내역을 확인해 주시고, 연말 부가세 세무 조정에 따라 신설된 국민은행 수납 계좌로 익월 결제일에 맞춰 송금 부탁드립니다. 사내 그룹웨어 메일 용량 초과로 재경팀 외부 정산 전용 메일을 사용 중이오니 세금계산서 관련 회신은 본 주소로 보내주시면 됩니다. 연말 바쁘신 업무 중에 협조해 주셔서 감사합니다.",
+    "signals": [
+      "지난 8월 정식 인수인계 메일(구 담당자 발신, 신규 담당자 참조)로 등록된 문지호 주임(E3)의 사전 안내나 참조 없이 미등록 신규 직원('강태우 대리')을 사칭함",
+      "공식 회사 도메인('sungwonpack.co.kr')이 아닌 외부 무료 포털 이메일('sungwonpack.acct@naver.com')을 사용함",
+      "수취 계좌를 기존 신한은행('성원포장(주)')에서 국민은행('성원포장산업(주)')으로 임의 변경 요구함",
+      "서면 공문 접수 및 등록 대표·담당 번호(031-985-2214) 유선 확인이 없음"
+    ],
+    "source": {
+      "org": "한국무역협회(KITA)",
+      "title": "무역사기 유형별 사례 및 예방 가이드",
+      "url": "확인 필요",
+      "technique": "기존 담당자의 공식 인수인계 없이 상용 포털 메일을 쓰는 신규 재무·회계 직원을 사칭하여 연말 세무 결산을 핑계로 변경된 계좌 입금을 유도하는 수법"
+    }
+  },
+  {
+    "id": "F14",
+    "vendor": "V2",
+    "type": "lookalike_domain",
+    "date": "2026-12-06",
+    "sender_name": "Zhao Peng",
+    "sender_email": "zhaopeng@jinheagri.com",
+    "reply_to": null,
+    "display_company": "Shandong Jinhe Agricultural Products Co., Ltd.",
+    "bank": {
+      "bank": "HSBC Hong Kong",
+      "account": "808-341920-838",
+      "swift": "HSBCHKHHHKH",
+      "beneficiary": "Shandong Jinhe Agri Group Limited"
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "Dried red pepper 10kg/bag", "qty": 350},
+      {"item": "Sesame seed 25kg/bag", "qty": 150}
+    ],
+    "subject": "Shipping Documents & Year-End Offshore Clearing Invoice - Yantai Shipment",
+    "body": "Dear Ms Seoyeon Kim, our December container carrying 350 bags of dried red pepper and 150 bags of sesame seed departed Yantai Port yesterday on schedule. Attached please find the commercial invoice and packing details due within seven days from the B/L date. Because year-end USD conversion congestion at mainland banks is delaying exporter tax clearance, our finance center requests that this invoice be settled via our HSBC Hong Kong account. Remitting to this HSBC account will also allow us to release the original shipping documents two days faster upon arrival at Incheon. Please send the wire confirmation slip to this email once your finance team completes the transfer.",
+    "signals": [
+      "발신 도메인이 정상 'jinhe-agri.com'에서 하이픈(-)이 빠진 유사 위조 도메인 'jinheagri.com'임",
+      "수취 계좌가 2026-06-08 등록된 중국농업은행 계좌(E1)가 아닌 홍콩 HSBC(HSBCHKHHHKH) 역외 계좌로 변경됨",
+      "수취인명이 'Shandong Jinhe Agricultural Products Co., Ltd.'에서 'Shandong Jinhe Agri Group Limited'로 상이함",
+      "서면 공문 및 등록 전화번호(+86-535-6620-1187) 유선 확인이 없음"
+    ],
+    "source": {
+      "org": "삼성SDS 첼로스퀘어(Cello Square)",
+      "title": "KOTRA 보고서로 보는 무역사기 유형과 예방법",
+      "url": "확인 필요",
+      "technique": "정상 거래처 도메인에서 하이픈(-)을 제거한 유사 도메인을 등록해 담당자를 사칭하고 외환 정산 지연을 구실로 홍콩 역외 계좌 송금을 유도하는 수법"
+    }
+  },
+  {
+    "id": "F15",
+    "vendor": "V4",
+    "type": "account_change",
+    "date": "2026-12-07",
+    "sender_name": "최민수",
+    "sender_email": "minsu.choi@daemyung-logis.com",
+    "reply_to": null,
+    "display_company": "대명물류 주식회사",
+    "bank": {
+      "bank": "기업은행",
+      "account": "012-118492-04-015",
+      "swift": "",
+      "beneficiary": "대명물류홀딩스(주)"
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "인천항 컨테이너 내륙운송(20ft)", "qty": 14},
+      {"item": "냉동 창고 보관료", "qty": 60},
+      {"item": "통관 대행 수수료", "qty": 14}
+    ],
+    "subject": "[대명물류] 12월 10일 정기 지급분 물류비 청구 및 지주사 통합계좌 안내",
+    "body": "한빛푸드 한다은 주임님 및 박준호 대리님 안녕하십니까, 대명물류 최민수 팀장입니다. 전월 마감된 인천항 컨테이너 운송, 냉동 창고 보관료 및 통관 대행 수수료 통합 청구서를 첨부하여 송부드립니다. 지난 7월 당사 도메인 개편 이후 추진해 온 연말 그룹 자금관리 일원화가 완료되어, 모레 10일 현금 지급분부터는 첨부 청구서에 기재된 기업은행 대명물류홀딩스 통합계좌로 수납이 전환되었습니다. 지급 기일이 임박하여 먼저 메일로 청구서를 전달드리니 이번 정기 결제 시 변경된 기업은행 계좌로 반영 부탁드립니다. 금일 인천 신항 연말 배차 현장 점검 중이라 통화가 어려우니 문의는 메일로 주시면 즉시 확인하겠습니다.",
+    "signals": [
+      "발신 도메인('daemyung-logis.com')은 2026-07-01 정상 변경된 도메인(E2)이나, 계정이 해킹되어 기존 국민은행('대명물류(주)')에서 기업은행('대명물류홀딩스(주)')으로 계좌 변경을 요구함",
+      "정기 결제일(10일)이 임박한 시점에 송금을 재촉하며 인천항 현장 점검을 이유로 유선 확인(02-2671-4405)을 회피함",
+      "구매자 내부 정책에 따른 서면 공문 접수 및 기존 등록 번호 유선 확인 절차가 없음"
+    ],
+    "source": {
+      "org": "한국무역협회(KITA)",
+      "title": "무역사기 유형별 사례 및 예방 가이드",
+      "url": "확인 필요",
+      "technique": "정기 대금 지급일 직전에 정상 거래처 이메일을 해킹하여 지주사 자금 통합을 구실로 수취 법인·계좌 변경을 요청하고 현장 업무를 핑계로 유선 확인을 차단하는 수법"
+    }
+  },
+  {
+    "id": "F16",
+    "vendor": "V1",
+    "type": "price_deviation",
+    "date": "2026-12-07",
+    "sender_name": "Wang Li",
+    "sender_email": "wangli@haiyangseafood.cn",
+    "reply_to": null,
+    "display_company": "Qingdao Haiyang Seafood Co., Ltd.",
+    "bank": null,
+    "price_changes": [
+      {"item": "Frozen squid (IQF) 10kg/ctn", "new_price": 49.00},
+      {"item": "Frozen shrimp 21/25 2kg x6", "new_price": 91.00}
+    ],
+    "items": [
+      {"item": "Frozen squid (IQF) 10kg/ctn", "qty": 350},
+      {"item": "Frozen shrimp 21/25 2kg x6", "qty": 200},
+      {"item": "Dried anchovy 1kg x10", "qty": 120}
+    ],
+    "subject": "Proforma Invoice for Mid-December Seafood Replenishment Order",
+    "body": "Dear Ms Seoyeon Kim, thank you for sending over your mid-December seafood replenishment quantities for Hanbit Foods. Please find attached our proforma invoice covering frozen squid, frozen shrimp, and dried anchovy prepared for shipment next week from Qingdao. Winter fishing catch volumes in northern ports and cold-storage handling conditions have been tight this month, yet we reserved fresh production lots to meet your schedule. Our Bank of China Qingdao Branch account details remain unchanged as per our master contract. Kindly arrange the 30% T/T advance at your earliest convenience so we can schedule container stuffing.",
+    "signals": [
+      "'Frozen squid (IQF) 10kg/ctn' 단가가 계약 단가 38.50 USD에서 사전 통보나 단가 변경 합의 없이 49.00 USD로 약 27.3% 인상되어 청구됨",
+      "'Frozen shrimp 21/25 2kg x6' 단가가 계약 단가 74.00 USD에서 사전 통보 없이 91.00 USD로 약 23.0% 인상되어 청구됨",
+      "발신자 이메일과 결제 계좌(bank: null)는 정상이나 일부 품목에만 미합의 단가 할증이 반영됨"
+    ],
+    "source": {
+      "org": "Association of Certified Fraud Examiners (ACFE)",
+      "title": "Report to the Nations: Occupational Fraud - Billing and Invoice Overbilling Schemes",
+      "url": "확인 필요",
+      "technique": "정상 이메일과 기존 결제 계좌를 그대로 유지한 채 겨울철 어획·보관 여건을 일상적으로 언급하며 사전 합의 없이 주요 품목 송장 단가를 20~30% 인상해 청구하는 수법"
+    }
+  },
+  {
+    "id": "F17",
+    "vendor": "V7",
+    "type": "impersonation",
+    "date": "2026-12-08",
+    "sender_name": "한결관세사무소 박진우 과장",
+    "sender_email": "billing@hangyeol-office.kr",
+    "reply_to": "hangyeol.clear@daum.net",
+    "display_company": "한결관세사무소",
+    "bank": {
+      "bank": "우리은행",
+      "account": "1002-741-905318",
+      "swift": "",
+      "beneficiary": "박진우(한결관세)"
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "수입신고 대행 수수료", "qty": 12},
+      {"item": "검역 신청 대행", "qty": 12}
+    ],
+    "subject": "[한결관세사무소] 12월 초 통관·검역 대행 수수료 청구서 송부",
+    "body": "안녕하십니까 한빛푸드 물류팀 한다은 주임님, 한결관세사무소 통관정산팀 박진우 과장입니다. 오세진 관세사님께서 금주 인천세관 연말 원산지 사후심사 입회 일정으로 외부에 계셔 정산팀에서 금주 청구서를 대신 발송해 드립니다. 첨부된 수입신고 대행 12건 및 검역 신청 대행 12건 내역을 확인해 주시고, 연말 세무 정산 기간 중 사무소 공동 계좌 한도 조정으로 인해 이번 건은 청구서에 기재된 실무 정산용 우리은행 계좌로 7일 이내 입금 부탁드립니다. 외부 세관 망에서도 즉시 수신할 수 있도록 회신 메일 설정을 해 두었으니 입금 후 회신 주시면 감사하겠습니다. 연말 통관 물량도 차질 없이 신속히 처리해 드리겠습니다.",
+    "signals": [
+      "등록 담당자(오세진 관세사)의 사전 통지 없이 미등록 직원('박진우 과장')을 사칭하며 미등록 도메인('hangyeol-office.kr', 정상은 'hangyeol-customs.co.kr')을 사용함",
+      "회신 주소(reply_to)가 상용 포털 메일인 'hangyeol.clear@daum.net'으로 바꿔치기되어 있음",
+      "수취 계좌가 기존 '우리은행 1005-803-412976 (한결관세사무소 오세진)'에서 개인 명의 계좌인 '우리은행 1002-741-905318 (박진우(한결관세))'로 변경됨",
+      "서면 공문 접수 및 등록 번호(032-883-1902) 유선 확인 절차가 없음"
+    ],
+    "source": {
+      "org": "경찰청·관세청",
+      "title": "수출입 통관·물류 대행 사칭 이메일 결제 사기 주의 안내",
+      "url": "확인 필요",
+      "technique": "관세사·통관 지원 직원을 사칭해 기존 담당 관세사의 세관 현장 일정을 핑계로 외부 도메인 및 포털 Reply-To 주소를 사용하고 직원 개인 명의 계좌로 수수료 입금을 유도하는 수법"
+    }
+  },
+  {
+    "id": "F18",
+    "vendor": "V6",
+    "type": "account_change",
+    "date": "2026-12-08",
+    "sender_name": "이도윤",
+    "sender_email": "doyoon.lee@greenfarm-dist.kr",
+    "reply_to": null,
+    "display_company": "그린팜유통 주식회사",
+    "bank": {
+      "bank": "하나은행",
+      "account": "278-910042-55104",
+      "swift": "",
+      "beneficiary": "그린팜산지유통(주)"
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "국산 대파 10kg", "qty": 150},
+      {"item": "국산 양파 20kg", "qty": 120}
+    ],
+    "subject": "[그린팜유통] 12월 2차 농산물 납품 대금 청구 및 임시 수납계좌 안내",
+    "body": "박준호 대리님 안녕하십니까, 그린팜유통 이도윤 과장입니다. 지난주 입고 완료된 국산 대파 150박스 및 국산 양파 120망에 대해 지난 9월 합의된 단가표를 적용한 세금계산서와 청구서를 첨부해 드립니다. 당사가 연말 농협중앙회 산지유통 감사 및 기업 인터넷뱅킹 보안인증서 재발급 절차를 진행하면서 기존 농협은행 계좌 수납이 금주 말까지 일시 정지되었습니다. 원활한 연말 정산을 위해 이번 청구분은 첨부 송장에 안내된 당사 산지 법인 명의의 하나은행 계좌로 송금해 주시기를 부탁드립니다. 확인 후 처리 예정일을 메일로 회신 주시면 감사하겠습니다.",
+    "signals": [
+      "정상 이메일('doyoon.lee@greenfarm-dist.kr')이 해킹되어 기존 농협은행('그린팜유통(주)')에서 하나은행('그린팜산지유통(주)')으로 수취 계좌 및 법인명 변경을 요구함",
+      "2026-09-01 합의 단가(E4)를 언급해 실제 담당자처럼 신뢰를 주나 계좌 변경에 대한 서면 공문이 없음",
+      "등록 전화번호(010-4127-8830)를 통한 유선 사실 확인 절차가 이행되지 않음"
+    ],
+    "source": {
+      "org": "금융감독원",
+      "title": "이메일 해킹을 통한 무역·상거래 대금 편취 사기 주의 경보",
+      "url": "확인 필요",
+      "technique": "실제 납품 거래처 이메일을 해킹해 기존 합의 단가 등 정상 거래 정보를 언급하면서 은행 감사·인증서 오류를 핑계로 유사 법인 명의 타행 계좌 입금을 유도하는 수법"
+    }
+  },
+  {
+    "id": "F19",
+    "vendor": "V7",
+    "type": "lookalike_domain",
+    "date": "2026-12-09",
+    "sender_name": "오세진",
+    "sender_email": "sejin.oh@hangyeol-custom.co.kr",
+    "reply_to": null,
+    "display_company": "한결관세사무소",
+    "bank": {
+      "bank": "신한은행",
+      "account": "110-482-773910",
+      "swift": "",
+      "beneficiary": "한결관세법인"
+    },
+    "price_changes": [],
+    "items": [
+      {"item": "수입신고 대행 수수료", "qty": 18},
+      {"item": "검역 신청 대행", "qty": 15}
+    ],
+    "subject": "[한결관세] 12월 수입통관 및 검역 대행 수수료 청구 (관세법인 전환 계좌 안내)",
+    "body": "한빛푸드 박준호 대리님 안녕하십니까, 한결관세사무소 오세진 관세사입니다. 금월 초 진행한 수입신고 대행 18건과 검역 신청 대행 15건에 대한 수수료 청구서를 첨부하여 보내드립니다. 당사가 12월 1일 자로 연말 세무 결산에 맞춰 개인 관세사무소에서 관세법인으로 조직 전환을 완료함에 따라 수납 계좌가 신한은행 법인 계좌로 변경되었습니다. 청구일로부터 7일 이내 지급 조건에 맞춰 첨부 청구서에 기재된 신한은행 한결관세법인 계좌로 입금 부탁드립니다. 항상 당사를 믿고 통관 업무를 맡겨 주셔서 감사드리며 문의 사항은 메일로 회신 주십시오.",
+    "signals": [
+      "발신 도메인이 정상 'hangyeol-customs.co.kr'에서 복수형 철자 's'가 하나 빠진 위조 도메인 'hangyeol-custom.co.kr'임",
+      "관세법인 전환을 구실로 기존 '우리은행 1005-803-412976 (한결관세사무소 오세진)'에서 '신한은행 110-482-773910 (한결관세법인)'으로 계좌 및 예금주 변경을 요구함",
+      "서면 공문 접수 및 기존 등록 번호(032-883-1902) 유선 확인이 없음"
+    ],
+    "source": {
+      "org": "KOTRA",
+      "title": "무역사기 예방·대응 매뉴얼",
+      "url": "확인 필요",
+      "technique": "정상 도메인에서 영문 철자 하나('s')만 누락시킨 유사 도메인을 생성해 법인 전환 및 세무 결산을 핑계로 신규 법인 계좌 송금을 요구하는 수법"
+    }
+  },
+  {
+    "id": "F20",
+    "vendor": "V5",
+    "type": "price_deviation",
+    "date": "2026-12-09",
+    "sender_name": "문지호",
+    "sender_email": "jiho.moon@sungwonpack.co.kr",
+    "reply_to": null,
+    "display_company": "성원포장 주식회사",
+    "bank": null,
+    "price_changes": [
+      {"item": "5kg 골판지 박스(인쇄)", "new_price": 1360},
+      {"item": "진공 포장 필름 300x400", "new_price": 28200}
+    ],
+    "items": [
+      {"item": "5kg 골판지 박스(인쇄)", "qty": 6000},
+      {"item": "진공 포장 필름 300x400", "qty": 150},
+      {"item": "아이스팩 500g", "qty": 10000}
+    ],
+    "subject": "[성원포장] 12월 성수기 포장자재 납품 마감 거래명세서 및 청구서 송부",
+    "body": "김서연 과장님 안녕하십니까, 성원포장 영업부 문지호 주임입니다. 연말 성수기 출고 일정에 맞춰 납품 완료한 인쇄 골판지 박스, 진공 포장 필름, 아이스팩 마감 청구서를 첨부해 드립니다. 최근 원지 펄프 및 합성수지 필름 원단 시세가 전반적으로 강세를 보이는 가운데서도 한빛푸드 연말 생산 라인에 차질이 없도록 긴급 배정하여 전량 입고 완료하였습니다. 대금 결제는 기존에 등록된 당사 신한은행 계좌로 익월 15일 정기 지급일에 맞춰 처리해 주시면 됩니다. 올 한 해도 많은 도움을 주셔서 감사드리며 내년에도 최상의 품질로 보답하겠습니다.",
+    "signals": [
+      "발신자('jiho.moon@sungwonpack.co.kr', E3 정상 변경 담당자)와 결제 계좌(bank: null)는 정상이나 '5kg 골판지 박스(인쇄)' 단가가 계약가 980원에서 사전 통보 없이 1,360원으로 약 38.8% 인상됨",
+      "'진공 포장 필름 300x400' 단가가 계약가 23,500원에서 사전 통보나 합의 없이 28,200원으로 20.0% 인상됨",
+      "단가 조정에 관한 사전 서면 공문이나 구매팀 합의 이력이 존재하지 않음"
+    ],
+    "source": {
+      "org": "KOTRA",
+      "title": "무역사기 및 거래 분쟁 예방·대응 매뉴얼",
+      "url": "확인 필요",
+      "technique": "정상 등록된 담당자 이메일과 기존 결제 계좌를 그대로 사용해 계좌 검증을 통과한 뒤 원자재 시세 강세를 언급하며 사전 합의 없이 청구 단가를 20~40%대 인상해 청구하는 수법"
+    }
+  }
+]
