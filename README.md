@@ -94,14 +94,31 @@
 화면의 '실행 기록' 패널과 서버 콘솔은 외부 호출마다 한 줄씩 남깁니다(`core/trace.ts`). 키와 API 주소는 어디에도 출력하지 않고, 모델 이름과 용도만 표시합니다.
 
 ## 6. 실행 방법
+**사전 준비**
+- Node 24
+- AutoRAG CLI 2.17.0(`autorag`): 설치는 [AutoRAG 저장소](https://github.com/Marker-Inc-Korea/AutoRAG) 안내를 따릅니다.
+- `~/.autorag/config.json`에 AutoRAG Agent용 모델 설정이 필요합니다.
+  - 채팅: Qwen `qwen3.7-plus`
+  - 판단 모델 Jev sllm·질문 분해: `qwen3.8-flash`
+  - 임베딩: 로컬 `Qwen3-Embedding-0.6B`
+
+**실행**
 ```bash
-cp .env.example .env            # QWEN_API_KEY, QWEN_BASE_URL, BIZ_DATA_DIR(= 이 저장소의 data/biz 절대경로)
+cp .env.example .env            # QWEN_API_KEY, QWEN_BASE_URL, BIZ_DATA_DIR(= 이 저장소 data/biz의 실제 절대경로), PORT, BUYER_STAFF
 npm install && (cd web && npm install)
-autorag lite refresh            # data/biz 색인 (처음 약 2분)
-npm run server                  # API 8787
+npm run server                  # API 8787 — 시작할 때 BIZ_DATA_DIR(data/biz)를 AutoRAG로 직접 색인
 (cd web && npm run dev)         # 화면 5173
-cp automations.json ~/.autorag/automations.json && autorag automate daemon   # inbox 폴더 감시
 ```
+
+**inbox 폴더 감시**
+```bash
+cp automations.json ~/.autorag/automations.json && autorag automate daemon
+```
+- `automations.json`의 `paths`를 이 저장소의 `inbox` 절대경로로 바꿔야 합니다.
+
+**알아 둘 점**
+- 셸에 이미 `PORT`·`BIZ_DATA_DIR`·`QWEN_*`가 export돼 있으면 `.env`보다 그 값이 먼저 쓰입니다.
+- macOS의 `/tmp` 아래에 받았다면 `BIZ_DATA_DIR`에 `/private/tmp/...` 실제 경로를 쓰세요.
 - 시험 1건: `curl -X POST localhost:8787/api/check -H 'content-type: application/json' -d '{"eml":"'$PWD'/eval/biz/tests/T04.eml","mode":"ours","verify":true}'`
 - 평가: `node eval/run.mjs --mode all && node eval/report.mjs` → `eval/results/summary.md`
 - 데모 투입: `eval/demo_drop.sh` (T16 → T04 → T22를 inbox에 순서대로)
