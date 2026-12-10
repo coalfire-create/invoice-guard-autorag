@@ -4,6 +4,7 @@ import path from "node:path";
 import { simpleParser, type AddressObject } from "mailparser";
 import { extractText, getDocumentProxy } from "unpdf";
 import { chatJson, QWEN_FAST_MODEL } from "./qwen.js";
+import { ingest, type Channel } from "./ingest.js";
 
 export interface Facts {
   vendor_claimed: string | null;
@@ -16,6 +17,7 @@ export interface Facts {
 }
 
 export interface ParsedDoc {
+  channel: Channel; messenger?: "kakao" | "whatsapp";
   id: string; file: string; subject: string; date: string | null;
   body: string; attachmentText: string; facts: Facts;
 }
@@ -72,9 +74,14 @@ const SYSTEM = `너는 기업 구매·재무팀의 송장 검토 보조다. 메�
 /** 공백·빈 줄을 줄이고 앞부분만(프롬프트 크기 = 추출 시간). */
 function compact(s: string, max: number) { return s.replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim().slice(0, max); }
 
-export async function extractFacts(emlPath: string): Promise<ParsedDoc> {
-  const m = await readMail(emlPath);
-  const user = `[메일 제목] ${m.subject}\n[발신] ${m.from.name ?? ""} <${m.from.email ?? ""}>\n[본문]\n${compact(m.body, 2000)}\n\n[첨부 송장 텍스트]\n${compact(m.attachmentText, 3000) || "(없음)"}`;
+/** 파일 하나(.eml .pdf .png .jpg .txt)에서 사실 추출. 메일이 아니면 발신 주소·Reply-To 사실은 만들지 않는다. */
+export async function extractFacts(filePath: string): Promise<ParsedDoc> {
+  const m = await ingest(filePath);
+  const user = m.channel === "email"
+    ? `[메일 제목] ${m.subject}\n[발신] ${m.from.name ?? ""} <${m.from.email ?? ""}>\n[본문]\n${compact(m.body, 2000)}\n\n[첨부 송장 텍스트]\n${compact(m.attachmentText, 3000) || "(없음)"}`
+    : m.channel === "messenger"
+      ? `[메신저 대화(${m.messenger === "whatsapp" ? "WhatsApp" : "카카오톡"}) — 보낸 사람: ${m.from.name ?? "알 수 없음"}]\n${compact(m.body, 4000)}`
+      : `[${m.channel === "image" ? "송장 사진·스캔에서 읽은 글자" : "단독 PDF 송장(포털·팩스)"}]\n${compact(m.attachmentText, 5000)}`;
   const q = await chatJson<any>([{ role: "system", content: SYSTEM }, { role: "user", content: user }],
     { model: process.env.EXTRACT_MODEL || QWEN_FAST_MODEL, doc: m.id, purpose: "사실 추출", maxTokens: 700, timeoutMs: 12_000, retries: 1 });
 
@@ -86,12 +93,16 @@ export async function extractFacts(emlPath: string): Promise<ParsedDoc> {
   const str = (v: unknown) => (v == null || v === "" ? null : String(v).trim());
   const facts: Facts = {
     vendor_claimed: str(q.vendor_claimed),
-    // 발신자·Reply-To는 헤더에서 코드로(Qwen에게 맡기지 않음)
-    sender: {
+    // 발신자·Reply-To는 메일 헤더에서 코드로(Qwen에게 맡기지 않음). 메일이 아니면 없음(지어내지 않음)
+    sender: m.channel === "email" ? {
       name: m.from.name, email: m.from.email, domain: domainOf(m.from.email),
       reply_to: m.replyTo.email && m.replyTo.email !== m.from.email ? m.replyTo.email : null,
+    } : { name: m.from.name, email: null, domain: null, reply_to: null },
+    // 메신저는 보낸 사람 이름을 담당자 이름으로 대조
+    contact_in_doc: {
+      name: m.channel === "messenger" && m.from.name ? m.from.name : str(q.contact_in_doc?.name),
+      email: str(q.contact_in_doc?.email)?.toLowerCase() ?? null,
     },
-    contact_in_doc: { name: str(q.contact_in_doc?.name), email: str(q.contact_in_doc?.email)?.toLowerCase() ?? null },
     bank: { bank: str(q.bank?.bank), account: str(q.bank?.account), swift: str(q.bank?.swift), beneficiary: str(q.bank?.beneficiary) },
     items: (Array.isArray(q.items) ? q.items : []).filter((x: any) => x && x.item).map((x: any) => ({
       item: String(x.item), unit_price: num(x.unit_price), qty: num(x.qty),
@@ -99,5 +110,5 @@ export async function extractFacts(emlPath: string): Promise<ParsedDoc> {
     currency: str(q.currency), total: num(q.total), invoice_no: str(q.invoice_no), date: str(q.date),
     claims: Array.isArray(q.claims) ? q.claims.map(String).slice(0, 6) : [],
   };
-  return { id: m.id, file: m.file, subject: m.subject, date: m.date, body: m.body, attachmentText: m.attachmentText, facts };
+  return { channel: m.channel, ...(m.messenger ? { messenger: m.messenger } : {}), id: m.id, file: m.file, subject: m.subject, date: m.date, body: m.body, attachmentText: m.attachmentText, facts };
 }

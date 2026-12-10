@@ -10,6 +10,7 @@ import { bus, emitTrace, publish, safeError } from "../core/trace.js";
 import { initRetrieval, BIZ_DATA_DIR, indexLocation } from "../core/retrieve.js";
 import { checkOurs, type CheckResult } from "../core/check.js";
 import { pdfText } from "../core/extract.js";
+import { SUPPORTED } from "../core/ingest.js";
 import { textify } from "../core/compare.js";
 import { checkBaseline } from "../core/baselines.js";
 import { runAgent, verifyQuestion } from "../core/agent.js";
@@ -28,10 +29,22 @@ app.post("/api/check", async (c) => {
   let body: any;
   try { body = await c.req.json(); } catch { return c.json({ error: "JSON 본문이 필요합니다" }, 400); }
   const mode = body?.mode ?? "ours";
-  const emlArg = String(body?.eml ?? "");
-  if (!emlArg || !/\.eml$/i.test(emlArg)) return c.json({ error: "eml 경로(.eml)가 필요합니다" }, 400);
-  const emlPath = path.isAbsolute(emlArg) ? emlArg : path.resolve(ROOT, emlArg);
+  // {file} 또는 예전 {eml}. .eml .pdf .png .jpg .jpeg .txt
+  const fileArg = String(body?.file ?? body?.eml ?? "");
+  if (!fileArg || !SUPPORTED.includes(path.extname(fileArg).toLowerCase()))
+    return c.json({ error: `file 경로가 필요합니다(${SUPPORTED.join(" ")})` }, 400);
+  const emlPath = path.isAbsolute(fileArg) ? fileArg : path.resolve(ROOT, fileArg);
   try { await access(emlPath); } catch { return c.json({ error: `파일이 없습니다: ${path.basename(emlPath)}` }, 404); }
+  // 같은 폴더에 같은 이름 .eml이 있거나 1.5초 안에 생기면 그 PDF는 메일 첨부 → 건너뜀(데모가 Txx.pdf와 Txx.eml을 같이 넣음)
+  if (/\.pdf$/i.test(emlPath)) {
+    const sib = emlPath.replace(/\.pdf$/i, ".eml");
+    let isAttachment = false;
+    for (let t = 0; t <= 1500; t += 250) {
+      try { await access(sib); isAttachment = true; break; } catch { /* 아직 없음 */ }
+      if (t < 1500) await new Promise((r) => setTimeout(r, 250));
+    }
+    if (isAttachment) return c.json({ skipped: true, file: path.basename(emlPath), reason: `같은 이름의 메일(${path.basename(sib)})의 첨부로 보고 메일에서 함께 검사합니다` });
+  }
   if (!["ours", "llm_only", "naive_rag"].includes(mode)) return c.json({ error: "mode는 ours | llm_only | naive_rag" }, 400);
 
   const id = path.basename(emlPath).replace(/\.[^.]+$/, "");

@@ -120,7 +120,8 @@ const rowToVendor = (r: Record<string, string>): Vendor => ({
 
 /** 거래처 식별: 대장·이력 검색 결과에서 도메인·회사명·담당자로 점수. 못 찾으면 null. */
 async function identifyVendor(f: Facts, doc: string): Promise<{ vendor: Vendor | null; hits: Hit[] }> {
-  const q1 = ["거래처마스터 거래처명", f.vendor_claimed, f.sender.domain, f.contact_in_doc.name].filter(Boolean).join(" ");
+  // 메일이 아니면 도메인이 없으니 본문의 회사명·담당자·계좌로 찾는다
+  const q1 = ["거래처마스터 거래처명", f.vendor_claimed, f.sender.domain, f.contact_in_doc.name, f.sender.domain ? null : f.bank.account].filter(Boolean).join(" ");
   const base = f.sender.domain ? domainBase(f.sender.domain) : "";
   const q2 = ["거래처ID 메일 도메인 담당자", base, f.sender.name, f.vendor_claimed].filter(Boolean).join(" ");
   // 대장 검색 1회로 충분하면(도메인·회사명이 맞음) 이력 검색은 건너뛴다 — 유사 도메인·이름 불일치일 때만 2차
@@ -141,7 +142,8 @@ async function identifyVendor(f: Facts, doc: string): Promise<{ vendor: Vendor |
     const vk = companyKey(v.name);
     if (claimed && vk && (claimed === vk || claimed.includes(vk) || vk.includes(claimed))) s += 4;
     if (v.domain && sd && isLookalike(sd, v.domain)) s += 2;
-    if (v.contact && cn && nameKey(v.contact) === cn) s += 1;
+    if (v.contact && cn && nameKey(v.contact) === cn) s += sd ? 1 : 2;
+    if (v.account && f.bank.account && digits(v.account) === digits(f.bank.account)) s += 3;
     if (s > 0 && (!best || s > best.s)) best = { v, s };
   }
   // 대장 외 이력(구 도메인 메일 등)에서만 보이는 경우: 발신 도메인이 이력 메일에 있으면 그 파일 접두어로 대장 행을 찾는다
@@ -217,7 +219,7 @@ function topCites(cs: Citation[], n = 3) {
 }
 
 // ───────── 메인 ─────────
-export async function compareFacts(f: Facts, doc: string): Promise<CompareOutput> {
+export async function compareFacts(f: Facts, doc: string, channel: string = "email"): Promise<CompareOutput> {
   const { vendor, hits: idHits } = await identifyVendor(f, doc);
   if (!vendor) return { vendor: null, facts: [], timeline: [], hits: idHits, flags: {} };
 
@@ -299,10 +301,21 @@ export async function compareFacts(f: Facts, doc: string): Promise<CompareOutput
     const nk = nameKey(f.contact_in_doc.name);
     const cs: Citation[] = [];
     for (const h of vh) for (const ln of vendorLines(h, vendor)) if (nameKey(ln).includes(nk)) cs.push(cite(h, ln, (x) => nameKey(x).includes(nk)));
+    // 사진·스캔은 글자 읽기 오차가 있어 이름만 1글자 차이 허용(이력의 담당자 이름과 비교, 계좌·단가는 그대로 정확 비교)
+    let ocrNote = "";
+    if (!cs.length && channel === "image" && nk.length >= 5) {
+      const known = new Set<string>([vendor.contact ?? ""].filter(Boolean));
+      const near = [...known].find((n) => editDistance(nameKey(n), nk) <= 1);
+      if (near) {
+        const nn = nameKey(near);
+        for (const h of vh) for (const ln of vendorLines(h, vendor)) if (nameKey(ln).includes(nn)) cs.push(cite(h, ln, (x) => nameKey(x).includes(nn)));
+        if (cs.length) ocrNote = ` (사진 글자 읽기 1글자 차이 허용: ${near})`;
+      }
+    }
     const inNotice = cs.some((c) => /notices|chat|변경/.test(c.file + c.quote));
     const st: Status = cs.length ? "match" : "mismatch";
     facts.push({ field: "contact_in_doc.name", value: f.contact_in_doc.name, status: st, expected: vendor.contact, seen_count: uniqFiles(cs), citations: topCites(cs),
-      note: st === "match" ? (inNotice ? "이력(변경 안내 포함)에 있는 담당자" : "이력에 있는 담당자") : "처음 보는 담당자 이름" });
+      note: (st === "match" ? (inNotice ? "이력(변경 안내 포함)에 있는 담당자" : "이력에 있는 담당자") : "처음 보는 담당자 이름") + ocrNote });
   }
 
   // 4) bank.account
