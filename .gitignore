@@ -11,3 +11,4 @@ eval/results/*.tmp
 inbox/*
 !inbox/.gitkeep
 *.mov
+eval/.venv/
