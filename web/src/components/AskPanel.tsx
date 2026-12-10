@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { AskLine, CheckResult, Citation } from "../types";
 import { SOURCE_KIND, baseName, sourceKindOf } from "../labels";
+import { cleanAgentText } from "../lib/cleanAgentText";
 import { SourceIcon } from "./Icons";
 
 export interface AskState {
@@ -91,7 +92,7 @@ export function AskPanel({
                 {STAGE[l.event] ?? l.event}
               </span>
               <div className="min-w-0">
-                <p className={l.event === "complete" ? "font-semibold text-ink" : "text-ink-soft"}>{l.text}</p>
+                <p className={l.event === "complete" ? "font-semibold text-ink" : "text-ink-soft"}>{cleanAgentText(l.text)}</p>
                 {l.citations?.length ? (
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {l.citations.map((c, j) => (
@@ -112,7 +113,7 @@ export function AskPanel({
               <span>AutoRAG 에이전트가 문서를 찾고 있어요</span>
             </li>
           ) : null}
-          {state.error ? <li className="text-[14px] text-red">{state.error}</li> : null}
+          {state.error ? <li className="text-[14px] text-red">{cleanAgentText(state.error)}</li> : null}
         </ol>
       ) : null}
     </section>

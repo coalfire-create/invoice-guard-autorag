@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CheckResult, Citation, Fact, Risk, VerifyState } from "../types";
 import { RISK, STATUS, channelOf, fieldLabel, fmtMs, fmtValue, scrub } from "../labels";
+import { cleanAgentText } from "../lib/cleanAgentText";
 import { AskPanel, type AskState } from "./AskPanel";
 import { CompareStrip, type CompareState } from "./CompareStrip";
 import { Timeline } from "./Timeline";
@@ -129,13 +130,13 @@ function VerifyLine({ v }: { v?: VerifyState }) {
         {v.prelim ? (
           <p className="mt-1 line-clamp-2 pl-7 text-[15px] leading-6 text-ink-soft">
             <span className="font-semibold text-muted">1차 답 </span>
-            {v.prelim}
+            {cleanAgentText(v.prelim)}
           </p>
         ) : null}
       </div>
     );
   }
-  if (v.phase === "error") return <p className="text-[15px] font-semibold text-red">AutoRAG 검증에 실패했어요{v.text ? `: ${v.text}` : ""}</p>;
+  if (v.phase === "error") return <p className="text-[15px] font-semibold text-red">AutoRAG 검증에 실패했어요{v.text ? `: ${cleanAgentText(v.text)}` : ""}</p>;
   const total = v.ms ? Math.round(v.ms / 1000) : v.startedAt ? Math.round((Date.now() - v.startedAt) / 1000) : 0;
   return (
     <div className="text-[15px]">
@@ -146,7 +147,7 @@ function VerifyLine({ v }: { v?: VerifyState }) {
         AutoRAG Agent {v.phase === "reinforced" ? "보강됨" : "확인됨"}
         {meta(total)}
       </p>
-      {v.text ? <p className="mt-1 line-clamp-2 pl-7 text-[15px] leading-6 text-ink-soft">{v.text}</p> : null}
+      {v.text ? <p className="mt-1 line-clamp-2 pl-7 text-[15px] leading-6 text-ink-soft">{cleanAgentText(v.text)}</p> : null}
     </div>
   );
 }
