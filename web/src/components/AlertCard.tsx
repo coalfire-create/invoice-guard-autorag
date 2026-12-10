@@ -131,8 +131,10 @@ export function AlertCard({
   compare,
   onCompare,
   jigiState,
+  jigiPulseAt,
 }: {
   jigiState: JigiState;
+  jigiPulseAt?: number;
   compare?: CompareState;
   onCompare: () => void;
   r: CheckResult;
@@ -146,7 +148,7 @@ export function AlertCard({
   const [askOpen, setAskOpen] = useState(false);
   return (
     <article className="card px-6 pb-6 pt-6">
-      <header className="flex items-center gap-5">
+      <header className="relative flex items-center gap-5 md:pr-[180px]">
         <RiskIcon risk={r.risk} />
         <div className="min-w-0 flex-1">
           <p className="text-[13px] text-muted">
@@ -163,7 +165,7 @@ export function AlertCard({
           <p className="mt-1.5 line-clamp-2 text-[15px] leading-6 text-ink-soft">{r.headline}</p>
         </div>
         {/* 마스코트 지기(160px) */}
-        <JigiSlot state={jigiState} size={160} className="-my-6 hidden shrink-0 md:block" />
+        <JigiSlot state={jigiState} size={208} clipHeight={140} lift={0.42} pulseAt={jigiPulseAt} className="absolute -right-4 -top-6 hidden md:block" />
       </header>
 
       <section className="mt-4" aria-label="사실별 대조">

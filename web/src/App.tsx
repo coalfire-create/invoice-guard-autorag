@@ -58,6 +58,8 @@ export default function App() {
   // 마스코트 상태용: 문서별 마지막 trace 시각. 2초 뒤 다시 그리도록 tick
   const lastTraceAt = useRef<Record<string, number>>({});
   const [tick, setTick] = useState(0);
+  // 문서별 마지막 결과 도착 시각(지기 깡총용)
+  const [resultAt, setResultAt] = useState<Record<string, number>>({});
   const seq = useRef(0);
   // 사용자가 최근(1.5초 안)에 직접 고른 경우만 새 문서로 자동 이동하지 않는다
   const lastUserPick = useRef(0);
@@ -76,6 +78,7 @@ export default function App() {
   const onResult = useCallback((r: CheckResult) => {
     const row = { ...r, receivedAt: r.receivedAt ?? new Date().toISOString() };
     setResults((xs) => [row, ...xs.filter((x) => x.id !== r.id)]);
+    setResultAt((m) => ({ ...m, [r.id]: Date.now() }));
     if (Date.now() - lastUserPick.current > 1500) {
       setSelected(r.id);
       setActiveFact(null);
@@ -233,10 +236,11 @@ export default function App() {
               compare={compares[current.id]}
               onCompare={compare}
               jigiState={jigiState}
+              jigiPulseAt={resultAt[current.id]}
             />
           ) : conn !== "checking" && results.length === 0 ? (
             <div className="card flex h-full flex-col items-center justify-center gap-5 text-center">
-              <JigiSlot state="idle" size={280} />
+              <JigiSlot state="idle" size={340} />
               <p className="text-[20px] font-bold text-ink">송장이 들어오면 지기가 먼저 확인해요</p>
             </div>
           ) : (
