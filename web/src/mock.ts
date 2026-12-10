@@ -3,7 +3,7 @@ import green from "../mock/green_T16.json";
 import red from "../mock/red_T04.json";
 import yellow from "../mock/yellow_T22.json";
 import type { StreamHandlers } from "./api";
-import type { AskLine, CheckResult, Citation, SourceDoc, Trace } from "./types";
+import type { AskLine, CheckResult, Citation, ModeVerdict, SourceDoc, Trace } from "./types";
 import { fieldLabel, fmtValue, sourceKindOf } from "./labels";
 
 export const MOCK_RESULTS: CheckResult[] = [green, red, yellow].map((r) => ({
@@ -147,4 +147,14 @@ export async function mockAsk(
     onTrace({ ...t, ts: now() });
     onLine(line);
   }
+}
+
+/** 목업 비교 토글: Qwen만=놓침(초록), 일반 RAG=애매(노랑) */
+export async function mockCompare(r: CheckResult, mode: "llm_only" | "naive_rag", onTrace: (t: Trace) => void): Promise<ModeVerdict> {
+  await sleep(mode === "llm_only" ? 1100 : 1700);
+  if (mode === "naive_rag") onTrace(traceFor(r.id, "autorag-lite", null, "기준선 검색 상위 5문단", 320));
+  onTrace(traceFor(r.id, "qwen", "qwen3.7-plus", mode === "llm_only" ? "기준선 판정 (Qwen만)" : "기준선 판정 (일반 RAG)", 1500, [mode === "llm_only" ? 900 : 2600, 120]));
+  return mode === "llm_only"
+    ? { risk: "green", headline: "문서 안에서는 이상한 점이 보이지 않습니다.", timing_ms: jitter(1900) }
+    : { risk: "yellow", headline: "과거 문단과 일부 다르지만 어느 값이 맞는지 확신하기 어렵습니다.", timing_ms: jitter(3600) };
 }

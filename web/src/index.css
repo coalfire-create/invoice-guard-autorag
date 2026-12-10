@@ -98,15 +98,22 @@ mark.q {
 }
 
 /* 실행 기록 새 줄 */
+/* 새 줄: 2초 동안 호박색 바탕 + 왼쪽 띠 (영상에서 호출 순간이 보이게) */
 .trace-new {
-  animation: trace-new 1.4s ease-out;
+  animation: trace-new 2.2s ease-out;
 }
 @keyframes trace-new {
-  from {
-    background: rgba(240, 183, 62, 0.22);
+  0% {
+    background: rgba(240, 183, 62, 0.38);
+    box-shadow: inset 4px 0 0 var(--color-amber-ink);
   }
-  to {
+  60% {
+    background: rgba(240, 183, 62, 0.14);
+    box-shadow: inset 4px 0 0 var(--color-amber-ink);
+  }
+  100% {
     background: transparent;
+    box-shadow: inset 4px 0 0 transparent;
   }
 }
 
