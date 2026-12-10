@@ -54,7 +54,11 @@ function normalizeHits(results: { content: string; source: string; score: number
   return out;
 }
 
-export interface SearchOpts { doc: string | null; purpose: string; topK?: number }
+export interface SearchOpts {
+  doc: string | null; purpose: string; topK?: number;
+  /** 절제 실험(rules_ledger)용: 근거를 이 하위 폴더(data/biz/<only>/)로만 제한. 같은 검색기로 넉넉히 받아 거른다. */
+  only?: string;
+}
 
 /**
  * 검색 1회 = lite.retrieve(rerank:false) 한 번. 결과마다 metadata.method(minsync-bm25 / minsync-sparse / minsync)가 붙는다.
@@ -64,17 +68,19 @@ export interface SearchOpts { doc: string | null; purpose: string; topK?: number
 const cache = new Map<string, Promise<Hit[]>>();
 export async function search(query: string, o: SearchOpts): Promise<Hit[]> {
   const topK = o.topK ?? 10;
-  const key = `${topK}\u0000${query}`;
+  const key = `${topK}\u0000${o.only ?? ""}\u0000${query}`;
   const l = getLite();
   let p = cache.get(key);
   const cached = !!p;
   if (!p) {
-    p = l.retrieve(query, { topK: topK * 3, rerank: false }).then((r) => normalizeHits(r.results as any).slice(0, topK)); // data/biz 밖 사본을 거르려고 넉넉히
+    const prefix = o.only ? `data/biz/${o.only.replace(/^\/+|\/+$/g, "")}/` : null;
+    p = l.retrieve(query, { topK: topK * (prefix ? 10 : 3), rerank: false }) // data/biz 밖 사본(·대장 밖 문서)을 거르려고 넉넉히
+      .then((r) => normalizeHits(r.results as any).filter((h) => !prefix || h.file.startsWith(prefix)).slice(0, topK));
     cache.set(key, p);
     p.catch(() => cache.delete(key));
   }
   const pp = p;
-  return traced("autorag-lite", { doc: o.doc, model: null, purpose: `검색 ${o.purpose}${cached ? " (캐시)" : ""}` }, () => pp, (hits) => ({ count: hits.length }));
+  return traced("autorag-lite", { doc: o.doc, model: null, purpose: `검색 ${o.purpose}${o.only ? ` [${o.only}만]` : ""}${cached ? " (캐시)" : ""}` }, () => pp, (hits) => ({ count: hits.length }));
 }
 
 /** 서버 시작 때 한 번: refresh + 데우기 질의. */

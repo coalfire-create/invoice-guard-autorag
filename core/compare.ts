@@ -119,17 +119,17 @@ const rowToVendor = (r: Record<string, string>): Vendor => ({
 });
 
 /** 거래처 식별: 대장·이력 검색 결과에서 도메인·회사명·담당자로 점수. 못 찾으면 null. */
-async function identifyVendor(f: Facts, doc: string): Promise<{ vendor: Vendor | null; hits: Hit[] }> {
+async function identifyVendor(f: Facts, doc: string, only?: string): Promise<{ vendor: Vendor | null; hits: Hit[] }> {
   // 메일이 아니면 도메인이 없으니 본문의 회사명·담당자·계좌로 찾는다
   const q1 = ["거래처마스터 거래처명", f.vendor_claimed, f.sender.domain, f.contact_in_doc.name, f.sender.domain ? null : f.bank.account].filter(Boolean).join(" ");
   const base = f.sender.domain ? domainBase(f.sender.domain) : "";
   const q2 = ["거래처ID 메일 도메인 담당자", base, f.sender.name, f.vendor_claimed].filter(Boolean).join(" ");
   // 대장 검색 1회로 충분하면(도메인·회사명이 맞음) 이력 검색은 건너뛴다 — 유사 도메인·이름 불일치일 때만 2차
-  const hits = await search(q1, { doc, purpose: "거래처 식별(대장)", topK: 10 });
+  const hits = await search(q1, { doc, purpose: "거래처 식별(대장)", topK: 10, only });
   hits.forEach(parseLedgerRows);
   const claimedKey = companyKey(f.vendor_claimed);
   const strong = [...ledgerCache.values()].some((r) => lc(r["메일 도메인"]) === lc(f.sender.domain) || (claimedKey && companyKey(r["거래처명"]) === claimedKey));
-  if (!strong) hits.push(...await search(q2, { doc, purpose: "거래처 식별(이력)", topK: 10 }));
+  if (!strong) hits.push(...await search(q2, { doc, purpose: "거래처 식별(이력)", topK: 10, only }));
   hits.forEach(parseLedgerRows);
   let best: { v: Vendor; s: number } | null = null;
   const claimed = companyKey(f.vendor_claimed);
@@ -219,8 +219,9 @@ function topCites(cs: Citation[], n = 3) {
 }
 
 // ───────── 메인 ─────────
-export async function compareFacts(f: Facts, doc: string, channel: string = "email"): Promise<CompareOutput> {
-  const { vendor, hits: idHits } = await identifyVendor(f, doc);
+/** only: 절제 실험(rules_ledger)이면 "ledger" — 규칙 동일, 근거=대장만. 그 밖의 대조 로직은 ours와 한 줄도 다르지 않다. */
+export async function compareFacts(f: Facts, doc: string, channel: string = "email", only?: string): Promise<CompareOutput> {
+  const { vendor, hits: idHits } = await identifyVendor(f, doc, only);
   if (!vendor) return { vendor: null, facts: [], timeline: [], hits: idHits, flags: {} };
 
   // 사실마다 질의(병렬)
@@ -233,7 +234,7 @@ export async function compareFacts(f: Facts, doc: string, channel: string = "ema
   queries.push([`${f.sender.email ?? ""} ${f.contact_in_doc.name ?? ""} ${vendor.domain ?? ""} ${vendor.name} 담당자 메일 도메인 변경`, "발신자·담당자"]);
   const priced = items.filter((it) => it.unit_price != null);
   if (priced.length) queries.push([`${vendor.id} ${vendor.name} 단가표 단가 조정 ${priced.map((it) => it.item).join(" ")}`, "단가"]);
-  const results = await Promise.all(queries.map(([q, p]) => search(q, { doc, purpose: p, topK: p === "단가" ? 15 : 10 })));
+  const results = await Promise.all(queries.map(([q, p]) => search(q, { doc, purpose: p, topK: p === "단가" ? 15 : 10, only })));
   const all: Hit[] = [...idHits];
   for (const r of results) all.push(...r);
   all.forEach(parseLedgerRows);
