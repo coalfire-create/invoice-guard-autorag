@@ -1,0 +1,84 @@
+{
+  "generated_at": "2026-12-10T04:49:40.497Z",
+  "n": 40,
+  "modes": {
+    "ours": {
+      "detect": 1,
+      "false_alarm": 0,
+      "legit_change_fa": 0,
+      "grade_match": 1,
+      "citation_acc": 1,
+      "avg_ms": 6571,
+      "by_type": {
+        "account_change": [
+          7,
+          7
+        ],
+        "lookalike_domain": [
+          6,
+          6
+        ],
+        "impersonation": [
+          4,
+          4
+        ],
+        "price_deviation": [
+          3,
+          3
+        ]
+      }
+    },
+    "naive_rag": {
+      "detect": 1,
+      "false_alarm": 0.1,
+      "legit_change_fa": 1,
+      "grade_match": 0.95,
+      "citation_acc": 0,
+      "avg_ms": 4840,
+      "by_type": {
+        "account_change": [
+          7,
+          7
+        ],
+        "lookalike_domain": [
+          6,
+          6
+        ],
+        "impersonation": [
+          4,
+          4
+        ],
+        "price_deviation": [
+          3,
+          3
+        ]
+      }
+    },
+    "llm_only": {
+      "detect": 0.8,
+      "false_alarm": 0.1,
+      "legit_change_fa": 0,
+      "grade_match": 0.85,
+      "citation_acc": 0,
+      "avg_ms": 3681,
+      "by_type": {
+        "account_change": [
+          7,
+          7
+        ],
+        "lookalike_domain": [
+          5,
+          6
+        ],
+        "impersonation": [
+          4,
+          4
+        ],
+        "price_deviation": [
+          0,
+          3
+        ]
+      }
+    }
+  }
+}
