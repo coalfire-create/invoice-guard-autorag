@@ -57,31 +57,25 @@ function normalizeHits(results: { content: string; source: string; score: number
 export interface SearchOpts { doc: string | null; purpose: string; topK?: number }
 
 /**
- * 검색 1회. retrieveByMethod로 방법별 결과를 먼저 받고, 방법이 "hybrid" 하나뿐이면(현재 minsync 설정)
- * 결과마다 붙은 metadata.method(minsync-bm25 / minsync-sparse …)가 있는 retrieve()를 쓴다. 둘 다 없으면 "hybrid".
+ * 검색 1회 = lite.retrieve(rerank:false) 한 번. 결과마다 metadata.method(minsync-bm25 / minsync-sparse / minsync)가 붙는다.
+ * 전역 config의 원격 재정렬(Dazzi)을 켜면 질의당 3~7초라 끈다(재정렬 없이 0.4초 안팎).
+ * 같은 질의는 메모리 캐시(색인은 서버 시작 때 한 번만 refresh).
  */
-let byMethodUseful: boolean | null = null;
+const cache = new Map<string, Promise<Hit[]>>();
 export async function search(query: string, o: SearchOpts): Promise<Hit[]> {
   const topK = o.topK ?? 10;
-  const want = topK * 3; // data/biz 밖 사본이 섞여 있어 넉넉히 받고 거른다
+  const key = `${topK}\u0000${query}`;
   const l = getLite();
-  return traced("autorag-lite", { doc: o.doc, model: null, purpose: `검색 ${o.purpose}` }, async () => {
-    if (byMethodUseful !== false) {
-      const b = await l.retrieveByMethod(query, { topK: want });
-      const keys = [...b.byMethod.keys()];
-      byMethodUseful = keys.some((k) => toMethod(k) !== "hybrid");
-      if (byMethodUseful) {
-        const merged: Hit[] = [];
-        for (const [k, v] of b.byMethod) merged.push(...normalizeHits(v as any, k));
-        merged.sort((a, b2) => b2.score - a.score);
-        return dedupe(merged).slice(0, topK);
-      }
-    }
-    const r = await l.retrieve(query, { topK: want });
-    return normalizeHits(r.results as any).slice(0, topK);
-  }, (hits) => ({ count: hits.length }));
+  let p = cache.get(key);
+  const cached = !!p;
+  if (!p) {
+    p = l.retrieve(query, { topK: topK * 3, rerank: false }).then((r) => normalizeHits(r.results as any).slice(0, topK)); // data/biz 밖 사본을 거르려고 넉넉히
+    cache.set(key, p);
+    p.catch(() => cache.delete(key));
+  }
+  const pp = p;
+  return traced("autorag-lite", { doc: o.doc, model: null, purpose: `검색 ${o.purpose}${cached ? " (캐시)" : ""}` }, () => pp, (hits) => ({ count: hits.length }));
 }
-function dedupe(h: Hit[]) { const s = new Set<string>(); return h.filter((x) => { const k = x.file + x.content.slice(0, 200); if (s.has(k)) return false; s.add(k); return true; }); }
 
 /** 서버 시작 때 한 번: refresh + 데우기 질의. */
 export async function initRetrieval(): Promise<void> {

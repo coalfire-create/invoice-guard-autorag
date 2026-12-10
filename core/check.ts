@@ -15,10 +15,14 @@ export interface CheckResult {
 export async function checkOurs(emlPath: string): Promise<CheckResult> {
   const t0 = Date.now();
   const doc = await extractFacts(emlPath);
+  const t1 = Date.now();
   const cmp = await compareFacts(doc.facts, doc.id);
   const facts = verifyCitations(cmp.facts, cmp.hits);
   const dec = decideRisk(doc.facts, cmp.vendor, facts, cmp.flags);
+  const t2 = Date.now();
   const summary = await explain(doc.id, dec.risk, dec.headline, cmp.vendor, facts, dec.reasons);
+  const t3 = Date.now();
+  console.log(`[check] ${doc.id} ${dec.risk} 추출 ${((t1 - t0) / 1000).toFixed(1)}s · 검색+대조 ${((t2 - t1) / 1000).toFixed(1)}s · 설명 ${((t3 - t2) / 1000).toFixed(1)}s · 합계 ${((t3 - t0) / 1000).toFixed(1)}s`);
   return {
     id: doc.id, file: path.basename(emlPath), mode: "ours",
     vendor: cmp.vendor ? { id: cmp.vendor.id, name: cmp.vendor.name } : null,

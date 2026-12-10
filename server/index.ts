@@ -10,6 +10,7 @@ import { bus, emitTrace, publish, safeError } from "../core/trace.js";
 import { initRetrieval, BIZ_DATA_DIR, indexLocation } from "../core/retrieve.js";
 import { checkOurs, type CheckResult } from "../core/check.js";
 import { pdfText } from "../core/extract.js";
+import { checkBaseline } from "../core/baselines.js";
 
 const PORT = Number(process.env.PORT || 8787);
 const ROOT = process.cwd(); // 작업 트리 루트(npm run server 기준)
@@ -28,13 +29,17 @@ app.post("/api/check", async (c) => {
   if (!emlArg || !/\.eml$/i.test(emlArg)) return c.json({ error: "eml 경로(.eml)가 필요합니다" }, 400);
   const emlPath = path.isAbsolute(emlArg) ? emlArg : path.resolve(ROOT, emlArg);
   try { await access(emlPath); } catch { return c.json({ error: `파일이 없습니다: ${path.basename(emlPath)}` }, 404); }
-  if (mode !== "ours") return c.json({ error: `mode=${mode}는 아직 없습니다(core/baselines.ts 예정)` }, 501);
+  if (!["ours", "llm_only", "naive_rag"].includes(mode)) return c.json({ error: "mode는 ours | llm_only | naive_rag" }, 400);
 
   const id = path.basename(emlPath).replace(/\.[^.]+$/, "");
   const fromInbox = body?.verify === true || body?.source === "automate";
   if (fromInbox) emitTrace("autorag-automate", { doc: id, model: null, purpose: `inbox ${path.basename(emlPath)}` });
 
   await ready;
+  if (mode !== "ours") {
+    try { return c.json(await checkBaseline(emlPath, mode)); }
+    catch (e) { const msg = safeError(e); console.error(`[check ${mode}] ${id} 실패: ${msg}`); return c.json({ error: msg, id }, 500); }
+  }
   try {
     const r = await checkOurs(emlPath);
     results.unshift(r);

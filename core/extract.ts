@@ -1,9 +1,9 @@
-// core/extract.ts — 메일·송장에서 사실 JSON 추출. 발신자·Reply-To는 메일 헤더에서 코드로, 첨부 PDF는 unpdf로 읽고, 나머지 사실은 Qwen qwen3.7-plus(enable_thinking:false, JSON 모드).
+// core/extract.ts — 메일·송장에서 사실 JSON 추출. 발신자·Reply-To는 메일 헤더에서 코드로, 첨부 PDF는 unpdf로 읽고, 나머지 사실은 Qwen qwen3.8-flash(enable_thinking:false, JSON 모드, max_tokens 700; EXTRACT_MODEL로 바꿀 수 있음).
 import { readFile, access } from "node:fs/promises";
 import path from "node:path";
 import { simpleParser, type AddressObject } from "mailparser";
 import { extractText, getDocumentProxy } from "unpdf";
-import { chatJson, QWEN_MODEL } from "./qwen.js";
+import { chatJson, QWEN_FAST_MODEL } from "./qwen.js";
 
 export interface Facts {
   vendor_claimed: string | null;
@@ -69,11 +69,14 @@ const SYSTEM = `너는 기업 구매·재무팀의 송장 검토 보조다. 메�
  "claims": [메일 본문의 주요 주장을 한국어 짧은 문장으로. 예: "계좌 변경 안내", "긴급 송금 요청", "담당자 변경 안내"]}
 숫자는 쉼표 없이 숫자형으로. 구매자(한빛푸드, Hanbit Foods)는 거래처가 아니다.`;
 
+/** 공백·빈 줄을 줄이고 앞부분만(프롬프트 크기 = 추출 시간). */
+function compact(s: string, max: number) { return s.replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim().slice(0, max); }
+
 export async function extractFacts(emlPath: string): Promise<ParsedDoc> {
   const m = await readMail(emlPath);
-  const user = `[메일 제목] ${m.subject}\n[발신] ${m.from.name ?? ""} <${m.from.email ?? ""}>\n[본문]\n${m.body.slice(0, 4000)}\n\n[첨부 송장 텍스트]\n${m.attachmentText.slice(0, 6000) || "(없음)"}`;
+  const user = `[메일 제목] ${m.subject}\n[발신] ${m.from.name ?? ""} <${m.from.email ?? ""}>\n[본문]\n${compact(m.body, 2000)}\n\n[첨부 송장 텍스트]\n${compact(m.attachmentText, 3000) || "(없음)"}`;
   const q = await chatJson<any>([{ role: "system", content: SYSTEM }, { role: "user", content: user }],
-    { model: QWEN_MODEL, doc: m.id, purpose: "사실 추출" });
+    { model: process.env.EXTRACT_MODEL || QWEN_FAST_MODEL, doc: m.id, purpose: "사실 추출", maxTokens: 700 });
 
   const num = (v: unknown) => {
     if (v == null || v === "") return null;

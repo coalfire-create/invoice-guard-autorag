@@ -1,0 +1,23 @@
+{
+  "automations": [
+    {
+      "id": "inbox-check",
+      "paths": [
+        "/Users/leejeonghan/autorag-hackathon/app/inbox"
+      ],
+      "events": [
+        "create"
+      ],
+      "include": [
+        "*.eml"
+      ],
+      "run": [
+        "/bin/sh",
+        "-c",
+        "for f in \"$@\"; do curl -s -X POST localhost:8787/api/check -H 'content-type: application/json' -d \"{\\\"eml\\\":\\\"$f\\\",\\\"mode\\\":\\\"ours\\\",\\\"verify\\\":true}\"; done",
+        "sh"
+      ],
+      "appendFiles": true
+    }
+  ]
+}
