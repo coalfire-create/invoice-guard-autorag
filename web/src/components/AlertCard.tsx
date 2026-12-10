@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { CheckResult, Citation, Fact, Risk, VerifyState } from "../types";
 import { RISK, STATUS, fieldLabel, fmtMs, fmtValue, scrub } from "../labels";
 import { AskPanel, type AskState } from "./AskPanel";
@@ -5,81 +6,97 @@ import { CompareStrip, type CompareState } from "./CompareStrip";
 import { Timeline } from "./Timeline";
 import { BokiSlot, type BokiState } from "./BokiSlot";
 
-const STAMP_COLOR: Record<Risk, string> = {
-  red: "text-red",
-  yellow: "text-amber",
-  green: "text-green",
-  gray: "text-gray",
+export const RISK_CIRCLE: Record<Risk, string> = {
+  red: "bg-red",
+  yellow: "bg-amber-ink",
+  green: "bg-green",
+  gray: "bg-gray",
 };
-const STAMP_BG: Record<Risk, string> = {
-  red: "bg-red-wash",
-  yellow: "bg-amber-wash",
-  green: "bg-green-wash",
-  gray: "bg-gray-wash",
-};
+
+export function RiskIcon({ risk, size = 56 }: { risk: Risk; size?: number }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-extrabold leading-none text-white ${RISK_CIRCLE[risk]}`}
+      style={{ width: size, height: size, fontSize: size * 0.48 }}
+      aria-hidden
+    >
+      {RISK[risk].glyph}
+    </span>
+  );
+}
 
 function StatusChip({ status }: { status: string }) {
   const s = STATUS[status] ?? { label: status, tone: "none" as const };
   const cls =
-    s.tone === "bad"
-      ? "bg-red text-white"
-      : s.tone === "notice"
-        ? "border border-green text-green"
-        : s.tone === "ok"
-          ? "text-green"
-          : "text-gray";
-  return <span className={`inline-block whitespace-nowrap rounded-sm px-1.5 py-0.5 text-xs font-semibold ${cls}`}>{s.label}</span>;
+    s.tone === "bad" ? "bg-red-wash text-red" : s.tone === "notice" ? "bg-green-wash text-[#00a05e]" : "bg-paper text-ink-soft";
+  return <span className={`inline-block whitespace-nowrap rounded-[8px] px-2 py-1 text-[12px] font-semibold ${cls}`}>{s.label}</span>;
 }
 
 function FactRow({ f, active, onPick }: { f: Fact; active: boolean; onPick: () => void }) {
   const bad = f.status === "mismatch";
-  const n = f.citations.length;
+  const showNote = f.note && f.status !== "match";
   return (
-    <tr
-      onClick={onPick}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onPick())}
-      tabIndex={0}
-      aria-selected={active}
-      title={f.note ? scrub(f.note) : undefined}
-      className={`cursor-pointer border-t border-rule-soft align-top outline-none transition-colors focus-visible:bg-paper ${
-        active ? "bg-paper" : "hover:bg-paper/60"
-      }`}
-    >
-      <th scope="row" className="whitespace-nowrap py-2 pl-5 pr-3 text-left text-[13px] font-semibold text-ink-soft">
-        {fieldLabel(f.field)}
-      </th>
-      <td className={`py-2 pr-3 text-[15px] ${bad ? "font-bold text-red" : "font-medium"}`}>{fmtValue(f.value)}</td>
-      <td className="py-2 pr-3 text-[15px] text-ink-soft">
-        {fmtValue(f.expected)}
-        {f.seen_count ? <span className="ml-1.5 whitespace-nowrap text-xs text-muted">이력 {f.seen_count}건</span> : null}
-      </td>
-      <td className="py-2 pr-3">
-        <StatusChip status={f.status} />
-        {/* 일치가 아닌 행만 설명을 펼쳐 보이고, 일치 행은 마우스를 올리면 보인다 */}
-        {f.note && f.status !== "match" ? <span className="mt-1 block max-w-[15rem] text-xs leading-4 text-ink-soft">{scrub(f.note)}</span> : null}
-      </td>
-      <td className="whitespace-nowrap py-2 pr-5 text-right text-xs text-muted">{n ? `출처 ${n}` : "출처 없음"}</td>
-    </tr>
+    <li>
+      <button
+        onClick={onPick}
+        aria-current={active}
+        title={f.note ? scrub(f.note) : undefined}
+        className={`flex w-full items-center gap-4 rounded-[14px] px-3 py-2 text-left transition-colors duration-150 ${
+          active ? "bg-paper" : "hover:bg-soft"
+        }`}
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] text-muted">{fieldLabel(f.field)}</span>
+          <span className={`block truncate text-[16px] font-bold ${bad ? "text-red" : "text-ink"}`}>{fmtValue(f.value)}</span>
+          {bad || f.status === "changed_with_notice" ? (
+            <span className="block truncate text-[13px] text-ink-soft">
+              이력 값 {fmtValue(f.expected)}
+              {showNote ? <span className="text-muted"> · {scrub(f.note)}</span> : null}
+            </span>
+          ) : showNote ? (
+            <span className="block truncate text-[13px] text-muted">{scrub(f.note)}</span>
+          ) : null}
+        </span>
+        <span className="flex shrink-0 flex-col items-end gap-1">
+          <StatusChip status={f.status} />
+          <span className="text-[12px] text-muted">이력 {f.seen_count ?? 0}건</span>
+        </span>
+        <span className="shrink-0 text-[20px] leading-none text-[#b0b8c1]" aria-hidden>
+          ›
+        </span>
+      </button>
+    </li>
   );
 }
 
 function VerifyLine({ v }: { v?: VerifyState }) {
-  if (!v) {
-    return <p className="text-[13px] text-muted">AutoRAG 에이전트 검증은 아직 시작되지 않았습니다.</p>;
+  if (!v) return <p className="text-[13px] text-muted">AutoRAG 에이전트 검증 대기 중</p>;
+  if (v.phase === "running") {
+    return (
+      <div className="text-[14px]">
+        <p className="flex items-center gap-2 font-semibold text-ink-soft">
+          <span className="flex gap-1" aria-hidden>
+            <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue" />
+            <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue" />
+            <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue" />
+          </span>
+          AutoRAG가 과거 문서를 다시 찾고 있어요{v.revisions ? ` (보강 ${v.revisions}회)` : ""}
+        </p>
+        {v.text ? <p className="mt-1 truncate pl-7 text-[13px] text-muted">{v.text}</p> : null}
+      </div>
+    );
   }
-  const label =
-    v.phase === "running" ? "AutoRAG 검증 중…" : v.phase === "confirmed" ? "AutoRAG 확인됨" : v.phase === "reinforced" ? "AutoRAG 보강됨" : "AutoRAG 검증 실패";
-  const color = v.phase === "error" ? "text-red" : v.phase === "running" ? "text-ink-soft" : "text-green";
+  if (v.phase === "error") return <p className="text-[14px] font-semibold text-red">AutoRAG 검증에 실패했어요{v.text ? `: ${v.text}` : ""}</p>;
   return (
-    <div className="text-[13px] leading-5">
-      <p className={`flex items-center gap-2 font-semibold ${color}`}>
-        {v.phase === "running" ? <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-amber-ink" /> : <span aria-hidden>✓</span>}
-        {label}
-        {v.revisions > 0 && v.phase === "running" ? <span className="font-normal text-muted">(보강 {v.revisions}회)</span> : null}
+    <div className="text-[14px]">
+      <p className="flex items-center gap-2 font-semibold text-ink">
+        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue text-[11px] text-white" aria-hidden>
+          ✓
+        </span>
+        AutoRAG가 과거 문서 {v.citations.length}건으로 {v.phase === "reinforced" ? "보강해 확인했어요" : "확인했어요"}
         {v.ms ? <span className="font-normal text-muted">{fmtMs(v.ms)}</span> : null}
-        {v.citations.length ? <span className="font-normal text-muted">인용 {v.citations.length}건</span> : null}
       </p>
-      {v.text ? <p className="mt-1 text-ink-soft">{v.text}</p> : null}
+      {v.text ? <p className="mt-1 line-clamp-2 pl-7 text-[13px] leading-5 text-ink-soft">{v.text}</p> : null}
     </div>
   );
 }
@@ -107,70 +124,63 @@ export function AlertCard({
   onAsk: (question: string) => void;
   onPickCitation: (c: Citation) => void;
 }) {
+  const [askOpen, setAskOpen] = useState(false);
   return (
-    <article className="border border-rule bg-sheet shadow-[0_1px_0_var(--color-rule)]">
-      <header className={`relative flex flex-col gap-4 sm:flex-row sm:gap-6 border-b border-rule px-5 py-5 ${STAMP_BG[r.risk]}`}>
-        <div className={`shrink-0 self-start pt-1 ${STAMP_COLOR[r.risk]}`}>
-          <div key={r.id + r.risk} className="stamp stamp-in px-4 py-2 text-center text-[28px] font-black leading-none">
-            {RISK[r.risk].stamp}
-          </div>
-        </div>
+    <article className="card px-6 pb-6 pt-6">
+      <header className="flex items-center gap-5">
+        <RiskIcon risk={r.risk} />
         <div className="min-w-0 flex-1">
           <p className="text-[13px] text-muted">
-            <span className="font-semibold text-ink-soft">{r.vendor?.name ?? "거래처 미확인"}</span>
-            <span className="mx-2 text-rule">|</span>
+            {r.vendor?.name ?? "거래처 미확인"}
+            <span className="mx-1.5">·</span>
             {r.file ?? r.id}
-            {r.timing_ms ? <span className="ml-2">판정 {fmtMs(r.timing_ms)}</span> : null}
+            {r.timing_ms ? (
+              <>
+                <span className="mx-1.5">·</span>판정 {fmtMs(r.timing_ms)}
+              </>
+            ) : null}
           </p>
-          <h1 className="mt-1.5 text-[22px] font-bold leading-snug tracking-tight text-balance">{r.headline}</h1>
+          <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-ink">{RISK[r.risk].say}</h1>
+          <p className="mt-1.5 line-clamp-2 text-[15px] leading-6 text-ink-soft">{r.headline}</p>
         </div>
-        {/* 마스코트 자리(160px): 머리 높이를 덜 늘리도록 위아래 여백에 걸친다 */}
-        <BokiSlot state={bokiState} size={160} className="-my-4 hidden shrink-0 self-center md:block" />
+        {/* 마스코트 자리(160px) */}
+        <BokiSlot state={bokiState} size={160} className="-my-6 hidden shrink-0 md:block" />
       </header>
 
-      <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] border-collapse">
-        <caption className="sr-only">사실별 대조</caption>
-        <thead>
-          <tr className="text-left text-xs text-muted">
-            <th className="py-2 pl-5 pr-3 font-medium">항목</th>
-            <th className="py-2 pr-3 font-medium">이번 문서</th>
-            <th className="py-2 pr-3 font-medium">이력에서 확인된 값</th>
-            <th className="py-2 pr-3 font-medium">대조</th>
-            <th className="py-2 pr-5" />
-          </tr>
-        </thead>
-        <tbody>
+      <section className="mt-4" aria-label="사실별 대조">
+        <ul className="-mx-3">
           {r.facts.map((f, i) => (
             <FactRow key={f.field + i} f={f} active={activeFact === i} onPick={() => onPickFact(i)} />
           ))}
-        </tbody>
-      </table>
-      </div>
+        </ul>
+      </section>
 
-      <div className="border-t border-rule px-5 py-4">
-        <p className="max-w-[68ch] whitespace-pre-line text-[15px] leading-7">{scrub(r.summary)}</p>
+      <div className="mt-3 rounded-[16px] bg-soft px-5 py-4">
+        <p className="whitespace-pre-line text-[15px] leading-[1.65] text-ink-soft">{scrub(r.summary)}</p>
         {r.claims?.length ? (
-          <div className="mt-3 max-w-[68ch] text-[13px] leading-5">
-            <p className="font-semibold text-ink-soft">메일이 요구하는 것</p>
-            <ul className="mt-1 list-disc pl-5 text-ink-soft">
-              {r.claims.map((c, i) => (
-                <li key={i}>{scrub(c)}</li>
-              ))}
-            </ul>
-          </div>
+          <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-muted">
+            <span className="font-semibold text-ink-soft">메일의 요구</span> {r.claims.map((c) => scrub(c)).join(" / ")}
+          </p>
         ) : null}
       </div>
 
       <Timeline items={r.timeline} onPickCitation={onPickCitation} />
 
-      <CompareStrip r={r} state={compare} onCompare={onCompare} />
-
-      <div className="border-t border-dashed border-rule px-5 py-3">
+      <div className="mt-4">
         <VerifyLine v={verify} />
       </div>
 
-      <AskPanel r={r} state={ask} onAsk={onAsk} onPickCitation={onPickCitation} />
+      <div className="mt-4 flex gap-2">
+        <button className="btn-primary flex-1" onClick={() => setAskOpen(true)}>
+          근거 더 보기
+        </button>
+        <button className="btn-secondary flex-1" onClick={onCompare} disabled={!!compare}>
+          다른 방식과 비교
+        </button>
+      </div>
+
+      <CompareStrip r={r} state={compare} />
+      <AskPanel r={r} open={askOpen} state={ask} onAsk={onAsk} onPickCitation={onPickCitation} />
     </article>
   );
 }

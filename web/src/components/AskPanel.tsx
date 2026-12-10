@@ -31,7 +31,7 @@ export function CitationChip({ c, onPick }: { c: Citation; onPick: (c: Citation)
   return (
     <button
       onClick={() => onPick(c)}
-      className="inline-flex max-w-full items-center gap-1.5 rounded-sm border border-rule bg-sheet px-2 py-1 text-xs text-ink-soft hover:border-ink-soft"
+      className="inline-flex max-w-full items-center gap-1.5 rounded-[8px] bg-sheet px-2 py-1 text-[12px] text-ink-soft transition-colors duration-150 hover:bg-paper"
       title={c.quote}
     >
       <SourceIcon kind={kind} className="h-3.5 w-3.5 shrink-0" />
@@ -43,36 +43,23 @@ export function CitationChip({ c, onPick }: { c: Citation; onPick: (c: Citation)
 
 export function AskPanel({
   r,
+  open,
   state,
   onAsk,
   onPickCitation,
 }: {
   r: CheckResult;
+  open: boolean;
   state?: AskState;
   onAsk: (q: string) => void;
   onPickCitation: (c: Citation) => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  const show = open || !!state;
+  if (!open && !state) return null;
   const question = q || defaultQuestion(r);
 
-  if (!show) {
-    return (
-      <div className="border-t border-rule px-5 py-3">
-        <button
-          onClick={() => setOpen(true)}
-          className="rounded-sm bg-ink px-3.5 py-2 text-sm font-semibold text-sheet hover:bg-ink-soft"
-        >
-          근거 더 보기
-        </button>
-        <span className="ml-3 text-xs text-muted">AutoRAG 에이전트가 과거 메일·송장·공문을 다시 찾아 답합니다. 1분쯤 걸립니다.</span>
-      </div>
-    );
-  }
-
   return (
-    <section className="border-t border-rule bg-paper/50 px-5 py-4" aria-label="근거 더 보기">
+    <section className="mt-4 rounded-[16px] bg-soft p-4" aria-label="근거 더 보기">
       <form
         className="flex gap-2"
         onSubmit={(e) => {
@@ -88,26 +75,23 @@ export function AskPanel({
           value={q}
           placeholder={defaultQuestion(r)}
           onChange={(e) => setQ(e.target.value)}
-          className="min-w-0 flex-1 rounded-sm border border-rule bg-sheet px-3 py-2 text-sm placeholder:text-ink-soft/70 focus:border-ink focus:outline-none"
+          className="min-w-0 flex-1 rounded-[12px] bg-sheet px-4 py-2.5 text-[15px] text-ink placeholder:text-muted focus:outline-2 focus:outline-blue"
         />
-        <button
-          type="submit"
-          disabled={state?.running}
-          className="shrink-0 rounded-sm bg-ink px-3.5 py-2 text-sm font-semibold text-sheet hover:bg-ink-soft disabled:opacity-50"
-        >
-          {state?.running ? "찾는 중…" : "AutoRAG에 묻기"}
+        <button type="submit" disabled={state?.running} className="btn-primary shrink-0">
+          {state?.running ? "찾는 중" : "AutoRAG에 묻기"}
         </button>
       </form>
+      <p className="mt-2 px-1 text-[12px] text-muted">AutoRAG 에이전트가 과거 메일·송장·공문을 다시 찾아 답해요. 1분쯤 걸려요.</p>
 
       {state ? (
-        <ol className="mt-4 space-y-3">
+        <ol className="mt-3 space-y-3">
           {state.lines.map((l, i) => (
-            <li key={i} className="grid grid-cols-[3rem_1fr] gap-3 text-sm leading-6">
-              <span className={`pt-0.5 text-xs font-semibold ${l.event === "error" ? "text-red" : l.event === "complete" ? "text-green" : "text-muted"}`}>
+            <li key={i} className="grid grid-cols-[2.5rem_1fr] gap-3 text-[14px] leading-6">
+              <span className={`pt-0.5 text-[12px] font-semibold ${l.event === "error" ? "text-red" : l.event === "complete" ? "text-blue" : "text-muted"}`}>
                 {STAGE[l.event] ?? l.event}
               </span>
               <div className="min-w-0">
-                <p className={l.event === "complete" ? "font-medium" : "text-ink-soft"}>{l.text}</p>
+                <p className={l.event === "complete" ? "font-semibold text-ink" : "text-ink-soft"}>{l.text}</p>
                 {l.citations?.length ? (
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {l.citations.map((c, j) => (
@@ -119,12 +103,16 @@ export function AskPanel({
             </li>
           ))}
           {state.running ? (
-            <li className="grid grid-cols-[3rem_1fr] gap-3 text-sm text-muted">
-              <span className="pulse-dot pt-0.5 text-xs">…</span>
-              <span>AutoRAG 에이전트가 문서를 찾고 있습니다.</span>
+            <li className="grid grid-cols-[2.5rem_1fr] gap-3 text-[14px] text-muted">
+              <span className="flex items-center gap-1" aria-hidden>
+                <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue" />
+                <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue" />
+                <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue" />
+              </span>
+              <span>AutoRAG 에이전트가 문서를 찾고 있어요</span>
             </li>
           ) : null}
-          {state.error ? <li className="text-sm text-red">{state.error}</li> : null}
+          {state.error ? <li className="text-[14px] text-red">{state.error}</li> : null}
         </ol>
       ) : null}
     </section>

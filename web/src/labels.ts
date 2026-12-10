@@ -1,16 +1,16 @@
 import type { Risk, SourceKind } from "./types";
 
-export const RISK: Record<Risk, { stamp: string; desc: string }> = {
-  red: { stamp: "송금 보류", desc: "위험" },
-  yellow: { stamp: "확인 필요", desc: "주의" },
-  green: { stamp: "이상 없음", desc: "정상" },
-  gray: { stamp: "판정 보류", desc: "이력 없음" },
+export const RISK: Record<Risk, { stamp: string; desc: string; say: string; glyph: string }> = {
+  red: { stamp: "송금 보류", desc: "위험", say: "이 계좌로 송금하지 마세요", glyph: "!" },
+  yellow: { stamp: "확인 필요", desc: "주의", say: "송금 전에 한 번 확인하세요", glyph: "?" },
+  green: { stamp: "이상 없음", desc: "정상", say: "평소와 같은 거래예요", glyph: "✓" },
+  gray: { stamp: "판정 보류", desc: "이력 없음", say: "판단할 이력이 없어요", glyph: "–" },
 };
 
 export const STATUS: Record<string, { label: string; tone: "bad" | "ok" | "notice" | "none" }> = {
   match: { label: "일치", tone: "ok" },
   mismatch: { label: "불일치", tone: "bad" },
-  changed_with_notice: { label: "공문으로 변경", tone: "notice" },
+  changed_with_notice: { label: "공문으로 변경됨", tone: "notice" },
   no_history: { label: "이력 없음", tone: "none" },
 };
 
