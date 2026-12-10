@@ -1,5 +1,5 @@
 import type { Trace } from "../types";
-import { fmtClock, fmtMs } from "../labels";
+import { fmtClock, fmtMs, scrub } from "../labels";
 import { AgentIcon, QwenIcon, SearchIcon, WatchIcon } from "./Icons";
 
 const KIND: Record<string, { label: string; color: string; Icon: (p: { className?: string }) => React.ReactElement }> = {
@@ -42,7 +42,7 @@ export function TraceLog({ rows, mock }: { rows: TraceRow[]; mock: boolean }) {
                   <p className="truncate">
                     <span className={`font-semibold ${k.color}`}>{k.label}</span>
                     {t.model ? <span className="ml-1.5 text-white">{t.model}</span> : null}
-                    <span className="ml-1.5 text-console-text/90">{t.purpose}</span>
+                    <span className="ml-1.5 text-console-text/90">{scrub(t.purpose)}</span>
                   </p>
                   <p className="text-[11px] text-console-dim">
                     {t.doc ? <span className="mr-2">{t.doc}</span> : null}

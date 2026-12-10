@@ -1,3 +1,4 @@
+import { scrub } from "./labels";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AskLine, CheckResult, Citation, Trace, VerifyEvent, VerifyState } from "./types";
 import { askStream, checkWithMode, openEvents, probeServer } from "./api";
@@ -73,7 +74,8 @@ export default function App() {
   }, []);
 
   const onVerify = useCallback((v: VerifyEvent) => {
-    setVerify((m) => ({ ...m, [v.id]: reduceVerify(m[v.id], v) }));
+    const clean = { ...v, text: v.text === undefined ? undefined : scrub(v.text) };
+    setVerify((m) => ({ ...m, [v.id]: reduceVerify(m[v.id], clean) }));
   }, []);
 
   // 서버 확인 → 실시간 / 목업
@@ -131,14 +133,17 @@ export default function App() {
   const ask = async (question: string) => {
     if (!current) return;
     const id = current.id;
-    const add = (l: AskLine) => setAsks((m) => ({ ...m, [id]: { ...m[id], lines: [...(m[id]?.lines ?? []), l] } }));
+    const add = (raw: AskLine) => {
+      const l = { ...raw, text: scrub(raw.text) };
+      setAsks((m) => ({ ...m, [id]: { ...m[id], lines: [...(m[id]?.lines ?? []), l] } }));
+    };
     setAsks((m) => ({ ...m, [id]: { question, running: true, lines: [] } }));
     try {
       if (conn === "live") await askStream(id, question, add);
       else await mockAsk(current, add, pushTrace);
       setAsks((m) => ({ ...m, [id]: { ...m[id], running: false } }));
     } catch (e) {
-      setAsks((m) => ({ ...m, [id]: { ...m[id], running: false, error: (e as Error).message } }));
+      setAsks((m) => ({ ...m, [id]: { ...m[id], running: false, error: scrub((e as Error).message) } }));
     }
   };
 
@@ -152,7 +157,7 @@ export default function App() {
       const run = example ? mockCompare(r, mode, pushTrace) : checkWithMode(r, mode);
       run
         .then((v): CompareSlot => ({ status: "done", v }))
-        .catch((e: Error): CompareSlot => ({ status: "error", error: e.message }))
+        .catch((e: Error): CompareSlot => ({ status: "error", error: scrub(e.message) }))
         .then((slot) => setCompares((m) => ({ ...m, [r.id]: { ...m[r.id], [mode]: slot } })));
     }
   };

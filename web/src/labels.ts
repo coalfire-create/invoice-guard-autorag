@@ -78,3 +78,9 @@ export function fmtClock(iso?: string): string {
   if (isNaN(d.getTime())) return "";
   return d.toLocaleTimeString("ko-KR", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
+
+/** 서버 문구에 주소가 섞여 와도 화면에는 내보내지 않는다(키·Base URL 비표시 원칙) */
+export function scrub(s: string | undefined | null): string {
+  if (!s) return "";
+  return s.replace(/https?:\/\/\S+/gi, "[주소 숨김]").replace(/\bsk-[A-Za-z0-9_-]{8,}/g, "[키 숨김]");
+}
