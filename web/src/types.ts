@@ -117,6 +117,8 @@ export interface EvalSummary {
   modes: Partial<Record<ModeName, ModeScore>>;
   /** 추가 시험(조용한 계좌 바꿔치기 등). { n, modes: {ours:{detect,false_alarm,grade_match,avg_ms}, …} } 또는 modes 없이 바로 방식별 */
   extra?: ExtraSummary;
+  /** 대규모 시험(96건 등). extra와 같은 구조 */
+  large?: ExtraSummary;
   /** 이메일 밖 경로(PDF·사진·메신저) 시험. extra와 같은 구조 + by_channel */
   channels?: ExtraSummary & { by_channel?: Record<string, unknown> };
 }

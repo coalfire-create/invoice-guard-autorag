@@ -162,6 +162,11 @@ export function AlertCard({
   const ch = channelOf(r);
   const wide = useWide();
   const bodyRef = useRef<HTMLDivElement>(null);
+  // 카드는 문서가 바뀌어도 그대로 두고(지기 캔버스를 다시 만들지 않게) 내용만 바꾼다
+  useEffect(() => {
+    setAskOpen(false);
+    bodyRef.current?.scrollTo({ top: 0 });
+  }, [r.id]);
   // 비교·근거 패널을 열면 본문 맨 아래(패널 위치)로 스크롤
   useEffect(() => {
     if (compare || askOpen) bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: "smooth" });
@@ -171,7 +176,7 @@ export function AlertCard({
     <article className="card flex h-full min-h-0 flex-col overflow-hidden">
       <header className={`relative flex shrink-0 items-center gap-5 px-6 pb-4 pt-6 ${jigi.pad}`}>
         <RiskIcon risk={r.risk} />
-        <div className="min-w-0 flex-1">
+        <div key={r.id} className="card-in min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-y-1 text-[13px] text-muted">
             <ChannelChip ch={ch} />
             <span className="mx-1.5" />
@@ -199,7 +204,7 @@ export function AlertCard({
         />
       </header>
 
-      <div ref={bodyRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pb-4">
+      <div ref={bodyRef} key={r.id} className="card-in min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-6 pb-4">
         <DiffBlock r={r} />
 
         {/* Qwen 설명: 비교 블록 바로 아래(초록이면 머리 바로 아래), 본문 크기로 자르지 않고 */}

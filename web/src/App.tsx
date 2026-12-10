@@ -244,7 +244,6 @@ export default function App() {
             <EvalView />
           ) : current ? (
             <AlertCard
-              key={current.id}
               r={current}
               activeFact={activeFact}
               onPickFact={pickFact}
