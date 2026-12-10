@@ -92,24 +92,130 @@ export function DiffBlock({ r }: { r: CheckResult }) {
   );
 }
 
-const HOT = /계좌|송금|변경|자회사|긴급|은행|수취인/;
+// 돈이 걸린 요청(UI 강조만, 판정과 무관)
+const HOT = /계좌|송금|입금|변경|자회사|긴급/;
 
 export function ClaimsList({ claims, ch }: { claims?: string[]; ch: ChannelKey }) {
   if (!claims?.length) return null;
   const who = ch === "email" ? "메일이" : ch === "kakao" || ch === "whatsapp" || ch === "messenger" ? "메시지가" : "문서가";
   return (
-    <section aria-label="요구한 것">
+    <section aria-label="요구한 것" className="rounded-[16px] border border-rule bg-sheet px-5 py-4">
       <h3 className="text-[14px] font-bold text-ink">
-        {who} 요구한 것 {claims.length}가지
+        {who} 요구한 것 <span className="text-blue">{claims.length}</span>가지
       </h3>
-      <ul className="mt-2 space-y-1.5">
-        {claims.map((c, i) => (
-          <li key={i} className="flex gap-2.5 text-[14px] leading-5 text-ink-soft">
-            <span className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${HOT.test(c) ? "bg-red" : "bg-[#b0b8c1]"}`} aria-hidden />
-            <span>{scrub(c)}</span>
-          </li>
+      <ol className="mt-2 divide-y divide-rule-soft">
+        {claims.map((c, i) => {
+          const hot = HOT.test(c);
+          return (
+            <li key={i} className="flex items-start gap-3 py-2.5 text-[15px] leading-[1.5] text-ink-soft">
+              <span
+                className={`mt-[1px] inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[12px] font-bold ${
+                  hot ? "bg-red text-white" : "bg-paper text-ink-soft"
+                }`}
+              >
+                {i + 1}
+              </span>
+              <span className="min-w-0 flex-1">{scrub(c)}</span>
+              {hot ? <span className="mt-[1px] shrink-0 rounded-[6px] bg-red-wash px-1.5 py-0.5 text-[11px] font-bold text-red">돈이 걸린 요청</span> : null}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+// ── Qwen 설명 상자 ──
+const TONE: Record<string, { bar: string; bg: string }> = {
+  red: { bar: "bg-red", bg: "bg-[#FFF5F5]" },
+  yellow: { bar: "bg-amber-ink", bg: "bg-[#FFFAEF]" },
+  green: { bar: "bg-green", bg: "bg-[#F0FBF6]" },
+  gray: { bar: "bg-gray", bg: "bg-soft" },
+};
+
+// 이메일 | 도메인 | 계좌·긴 숫자 | 금액·퍼센트·숫자
+const TOKEN =
+  /([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})|((?:[A-Za-z0-9-]+\.)+(?:com|net|org|cn|vn|kr|jp|th|id|in|co|io|biz|info|my|sg|hk|tw)\b)|(\d[\d -]{5,}\d)|((?:(?:USD|US\$|\$)\s?)?\d[\d,]*(?:\.\d+)?(?:\s?(?:%p|%|달러|원|USD))?)/g;
+
+const norm = (v: unknown) => String(v ?? "").toLowerCase().replace(/[\s-]/g, "");
+const numOf = (v: unknown) => {
+  const n = Number(String(v ?? "").replace(/[^\d.]/g, ""));
+  return isFinite(n) && String(v ?? "").match(/\d/) ? n : NaN;
+};
+
+/** 문장 속 값을 사실과 맞춰 본다: 이력 값과 같으면 초록, 이번 문서의 불일치 값과 같으면 빨강, 그 밖의 숫자는 굵게 */
+function toneOf(tok: string, facts: Fact[]): "bad" | "good" | "plain" {
+  const t = norm(tok);
+  const tn = numOf(tok);
+  const same = (v: unknown) => (norm(v) !== "" && norm(v) === t) || (!isNaN(tn) && !isNaN(numOf(v)) && numOf(v) === tn && /\d/.test(String(v)));
+  for (const f of facts) {
+    if (f.status === "mismatch" && same(f.value) && !same(f.expected)) return "bad";
+  }
+  for (const f of facts) {
+    if (same(f.expected) || (f.status !== "mismatch" && same(f.value))) return "good";
+  }
+  return "plain";
+}
+
+function Marked({ text, facts }: { text: string; facts: Fact[] }) {
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(TOKEN)) {
+    const raw = m[0];
+    const lead = raw.length - raw.trimStart().length;
+    const tok = raw.trim();
+    if (!tok || !/[\d@.]/.test(tok)) continue;
+    const at = m.index! + lead;
+    if (at > last) out.push(text.slice(last, at));
+    const isPlainNumber = !m[1] && !m[2] && !m[3];
+    const tone = toneOf(tok, facts);
+    if (tone === "plain") {
+      out.push(
+        <b key={at} className={`font-semibold text-ink ${isPlainNumber ? "" : ""}`}>
+          {tok}
+        </b>,
+      );
+    } else {
+      out.push(
+        <span
+          key={at}
+          className={`mx-[1px] whitespace-nowrap rounded-[6px] px-1.5 py-[1px] font-mono text-[13.5px] font-semibold ${
+            tone === "bad" ? "bg-red-wash text-red" : "bg-green-wash text-[#00a05e]"
+          }`}
+        >
+          {tok}
+        </span>,
+      );
+    }
+    last = at + tok.length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return <>{out}</>;
+}
+
+export function QwenBox({ r, model }: { r: CheckResult; model?: string | null }) {
+  if (!r.summary) return null;
+  const tone = TONE[r.risk] ?? TONE.gray;
+  // 문장마다 줄을 바꾼다(마침표·물음표·느낌표 뒤, 또는 원래 줄바꿈)
+  const sentences = scrub(r.summary)
+    .split(/(?<=[.!?。])\s+|\n+/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+  return (
+    <section aria-label="Qwen 설명" className={`relative overflow-hidden rounded-[16px] ${tone.bg} py-4 pl-6 pr-5`}>
+      <span className={`absolute inset-y-0 left-0 w-[3px] ${tone.bar}`} aria-hidden />
+      <div className="flex items-center gap-2">
+        <span className="rounded-[6px] bg-violet-wash px-1.5 py-0.5 text-[11px] font-bold text-violet">Qwen</span>
+        <h3 className="text-[14px] font-bold text-ink">Qwen이 정리한 이유</h3>
+        {model ? <span className="ml-auto text-[12px] text-muted">{model}</span> : null}
+      </div>
+      <div className="mt-2 space-y-1.5 text-[15px] leading-[1.6] text-[#333D4B]">
+        {sentences.map((s, i) => (
+          <p key={i}>
+            <Marked text={s} facts={r.facts} />
+          </p>
         ))}
-      </ul>
+      </div>
     </section>
   );
 }

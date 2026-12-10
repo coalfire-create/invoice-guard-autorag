@@ -255,6 +255,11 @@ export default function App() {
               onCompare={compare}
               jigiState={jigiState}
               jigiPulseAt={resultAt[current.id]}
+              explainModel={
+                (current as { explain_model?: string }).explain_model ??
+                traces.find((t) => t.doc === current.id && t.kind === "qwen" && /설명/.test(t.purpose ?? ""))?.model ??
+                null
+              }
             />
           ) : conn !== "checking" && results.length === 0 ? (
             <div className="card flex h-full flex-col items-center justify-center gap-5 text-center">

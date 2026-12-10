@@ -6,7 +6,7 @@ import { AskPanel, type AskState } from "./AskPanel";
 import { CompareStrip, type CompareState } from "./CompareStrip";
 import { Timeline } from "./Timeline";
 import { JigiSlot, type JigiState } from "./JigiSlot";
-import { ClaimsList, DiffBlock } from "./CardBlocks";
+import { ClaimsList, DiffBlock, QwenBox } from "./CardBlocks";
 
 export const RISK_CIRCLE: Record<Risk, string> = {
   red: "bg-red",
@@ -145,7 +145,10 @@ export function AlertCard({
   onCompare,
   jigiState,
   jigiPulseAt,
+  explainModel,
 }: {
+  /** 이 문서의 설명을 쓴 Qwen 모델(실행 기록에서, 없으면 생략) */
+  explainModel?: string | null;
   jigiState: JigiState;
   jigiPulseAt?: number;
   compare?: CompareState;
@@ -207,19 +210,10 @@ export function AlertCard({
       <div ref={bodyRef} key={r.id} className="card-in min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-6 pb-4">
         <DiffBlock r={r} />
 
-        {/* Qwen 설명: 비교 블록 바로 아래(초록이면 머리 바로 아래), 본문 크기로 자르지 않고 */}
-        {r.summary ? (
-          <section aria-label="Qwen 설명" className="rounded-[16px] bg-soft px-5 py-4">
-            <span className="inline-block rounded-[6px] bg-violet-wash px-1.5 py-0.5 text-[11px] font-bold text-violet">Qwen 설명</span>
-            <p className="mt-2 whitespace-pre-line text-[15px] leading-[1.6] text-[#333D4B]">{scrub(r.summary)}</p>
-          </section>
-        ) : null}
+        {/* Qwen 설명: 비교 블록 바로 아래(초록이면 머리 바로 아래) */}
+        <QwenBox r={r} model={explainModel} />
 
-        {r.claims?.length ? (
-          <div className="rounded-[16px] bg-soft px-5 py-4">
-            <ClaimsList claims={r.claims} ch={ch} />
-          </div>
-        ) : null}
+        <ClaimsList claims={r.claims} ch={ch} />
 
         <section aria-label="사실별 대조">
           <ul className="-mx-3">
