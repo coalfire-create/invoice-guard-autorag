@@ -86,8 +86,8 @@
 3. **왜 멈췄는지 원문으로 보여 줍니다.** 룰베이스의 근거는 "대장과 다름"뿐입니다. 송금지기는 공문 PDF의 그 줄, 카톡의 그 메시지를 클릭해서 보여 줍니다. 경고에 붙은 인용은 모두 원문에 실제로 있었습니다(40건 579개, 96건 1,391개).
 4. **대장을 따로 관리하지 않아도 됩니다.** 룰베이스는 누군가 대장을 늘 최신으로 유지해야 합니다. 작은 회사가 가장 못 하는 일입니다. AutoRAG는 이미 쌓여 있는 메일·PDF·엑셀·카톡 내보내기를 그대로 색인하고, 새 기록이 들어오면 다시 색인해 바로 근거로 씁니다.
 5. **형식이 제각각인 기록을 한 번에 다룹니다.** 영어 공문, 한국어 카톡, 엑셀, PDF 표가 섞여 있어도 하이브리드 검색(키워드 + 의미)으로 같은 사실의 근거를 함께 찾습니다.
-6. **AutoRAG 에이전트가 한 번 더 파고듭니다.** 첫 검색에서 빠진 근거가 있는지 여러 번 다시 찾아 보강합니다. 등급은 바꾸지 않습니다.
-7. **기록이 회사 밖으로 나가지 않습니다.** 색인·검색·임베딩은 회사 PC 안에서 합니다. 밖으로 나가는 것은 Qwen 호출뿐입니다.
+6. **AutoRAG 에이전트가 한 번 더 파고듭니다.** 판정이 나온 뒤 화면에서 에이전트가 빠진 근거가 있는지 여러 번 다시 찾아 보강합니다. 등급은 바꾸지 않습니다. 위 평가 숫자는 모두 에이전트 없이(사실별 검색 + 규칙) 낸 것입니다.
+7. **과거 기록 저장소는 회사 PC 안에 둡니다.** 색인·검색·임베딩(로컬 Qwen3-Embedding-0.6B)은 회사 PC 안에서 합니다. 다만 Qwen API 호출에는 새 문서 본문(사실 추출), 송장 사진(글자 읽기), 검색된 과거 문단 일부(설명·에이전트)가 함께 나갑니다. 실제 도입 때는 사내 설치형 Qwen으로 바꾸면 밖으로 나가는 것이 없어집니다.
 
 정직하게: 계좌가 그냥 다른 사기는 룰베이스로도 잡힙니다. AutoRAG를 붙여 얻는 것은 **정상 송장을 막지 않는 것, 대장에 없는 정보로만 알 수 있는 사기, 원문 근거**입니다.
 
@@ -105,14 +105,14 @@ Dazzi는 AutoRAG 위에 만든 범용 AI 파일 관리자입니다. PC의 파일
 Dazzi 자체는 측정하지 않았습니다(행사 중 데스크톱 앱을 쓰지 않음). 대신 "문서를 찾아 붙이고 LLM이 판단하는" 같은 방식을 기준선 **Qwen + 일반 RAG**로 쟀습니다. 이 방식은 대규모 96건에서 정상 24건 중 5건을 막았고, 메일 밖 정상 7건 중 5건을 막았고, 이중 청구 12건 중 3건만 잡았습니다. 송금지기는 각각 0건, 0건, 12건입니다. 차이는 검색 엔진이 아니라 **사실을 쪼개 하나씩 찾고, 판정을 규칙에 맡긴 설계**에서 나옵니다.
 
 ### 숫자를 어떻게 읽어야 하나 (정직하게)
-- **이력은 가상입니다.** 실제 회사의 거래 기록은 공개될 수 없어서, 가상 수입업체 1곳과 거래처 8곳의 12개월 기록을 행사 전에 생성했습니다: 메일 67건, 송장 30건, 공문 3건, 카톡 1개, 거래처 대장 1개(`prep/biz/`).
+- **이력은 가상입니다.** 실제 회사의 거래 기록은 공개될 수 없어서, 가상 수입업체 1곳과 거래처 8곳의 12개월 기록을 행사 전에 생성했습니다: 메일 67건, 송장 30건, 공문 3건, 카톡 1개, 거래처 대장 1개(`data/biz/`, 생성 스크립트는 `prep/biz/`).
 - **사기 수법은 공개 사례에서 가져왔습니다.** 사기 시험 20건은 판정 코드와 별개로 다른 AI(Gemini)가 공개 자료만 보고 설계했고, 문제마다 출처가 `eval/biz/labels.jsonl`의 `source`에 있습니다.
 - 송금지기 100%는 깨끗한 가상 이력과, 같은 위협 모델(계좌·도메인·담당자·단가)에서 나온 규칙의 결과입니다. 대규모 96건도 같은 수법 6가지로 만들었으므로 "설계한 수법은 빠짐없이 잡는다"는 뜻이지, 처음 보는 수법까지 잡는다는 증거는 아닙니다. 실제 메일함에서 이 숫자를 기대하면 안 됩니다. 그래서 절대 수치가 아니라 **같은 40건, 같은 Qwen에서 기준선과의 차이**를 주장합니다.
-  - 오경보 0건 대 2건
-  - 단가 이탈 탐지 3/3 대 0/3
+  - 오경보: 송금지기 0건, Qwen만 2건, 일반 RAG 2건, 규칙 + 대장만 3건
+  - 단가 이탈 탐지: Qwen만 0/3, 나머지 셋은 3/3
   - 모든 경고에 원문 인용
 - 판정 코드(`core/`, `server/`)는 정답 파일을 읽지 않습니다. 시험 문서는 색인하지 않습니다(`data/biz`만 색인).
-- 측정 방법과 시험셋 구성: [eval/README_eval.md](eval/README_eval.md), 전체 보고서: [eval/results/summary.md](eval/results/summary.md)
+- 측정 방법과 시험셋 구성: [eval/README_eval.md](eval/README_eval.md), 보고서: [기본 40건](eval/results/summary.md) · [추가 12건](eval/results/summary_extra.md) · [메일 밖 14건](eval/results/summary_channels.md) · [대규모 96건](eval/results/summary_large.md) · [이중 청구 24건](eval/results/summary_dup.md)
 
 ## 4. 사용 모델과 용도
 | 모델 | 어디에 | 무엇을 |
@@ -120,7 +120,8 @@ Dazzi 자체는 측정하지 않았습니다(행사 중 데스크톱 앱을 쓰�
 | Qwen `qwen3.8-flash` (주최 측 제공 API) | `core/extract.ts` | 메일·송장에서 확인할 사실(도메인·담당자·계좌·단가) 추출(JSON 모드, `enable_thinking:false`) |
 | Qwen `qwen3.8-flash` | `core/explain.ts` | 경고 설명문 2~3문장(등급은 바꾸지 않음) |
 | Qwen `qwen3.7-plus` | `core/baselines.ts` | 기준선 2개(Qwen만 / Qwen+일반 RAG) 판정, 같은 모델로 공정 비교 |
-| Qwen `qwen3.7-plus` + `qwen3.8-flash` | `core/agent.ts` (AutoRAG Agent) | 에이전트 답변 생성(plus), 판단 모델 Jev sllm·질문 분해(flash) |
+| Qwen `qwen3.8-flash` | `core/agent.ts` (AutoRAG Agent) | 에이전트 답변 생성(`AGENT_MODEL`, 기본 flash), 판단 모델 Jev sllm·질문 분해(flash, `~/.autorag/config.json`) |
+| Qwen `qwen-vl-ocr-2025-11-20` (실패 시 `qwen3-vl-plus`) | `core/ingest.ts` | 사진으로 온 송장의 글자 읽기 |
 | `Qwen3-Embedding-0.6B` (로컬) | AutoRAG 색인 | 과거 문서 의미 검색 임베딩(키워드 BM25와 하이브리드) |
 | Gemini (행사 전, 서비스 밖) | `prep/biz/`, `eval/biz/` | 사기 시험 시나리오 20건 설계(공개 사례 출처 포함) |
 
@@ -142,7 +143,7 @@ Dazzi 자체는 측정하지 않았습니다(행사 중 데스크톱 앱을 쓰�
 - Node 24
 - AutoRAG CLI 2.17.0(`autorag`): 설치는 [AutoRAG 저장소](https://github.com/Marker-Inc-Korea/AutoRAG) 안내를 따릅니다.
 - `~/.autorag/config.json`에 AutoRAG Agent용 모델 설정이 필요합니다.
-  - 채팅: Qwen `qwen3.7-plus`
+  - 채팅: Qwen 모델 하나(실제 답변 모델은 환경변수 `AGENT_MODEL`, 기본 `qwen3.8-flash`)
   - 판단 모델 Jev sllm·질문 분해: `qwen3.8-flash`
   - 임베딩: 로컬 `Qwen3-Embedding-0.6B`
 
@@ -166,11 +167,11 @@ cp automations.json ~/.autorag/automations.json && autorag automate daemon
 - 시험 1건: `curl -X POST localhost:8787/api/check -H 'content-type: application/json' -d '{"eml":"'$PWD'/eval/biz/tests/T04.eml","mode":"ours","verify":true}'`
 - 평가: `node eval/run.mjs --mode all && node eval/report.mjs` → `eval/results/summary.md`
 - 데모 투입: `eval/demo_drop.sh` (T16 → T04 → T22를 inbox에 순서대로)
-- AutoRAG Agent 설정(채팅·판단 모델)은 `~/.autorag/config.json`을 따릅니다. 예시는 `plan/`를 보세요.
+- AutoRAG Agent의 판단 모델(Jev sllm)·질문 분해는 `~/.autorag/config.json`을, 답변 모델은 환경변수 `AGENT_MODEL`(기본 `qwen3.8-flash`)을 따릅니다.
 
 ## 7. 행사 전에 준비한 것 / 당일 만든 것
 - **행사 전(운영진 허용 범위, 사전 데이터 준비):** 가상 이력 데이터 생성(`prep/biz/`, `data/biz/`), 시험셋 40건과 정답(`eval/biz/`), 설계 문서, 예시 응답(`plan/mock/`), 구조도(`docs/architecture.png`)
-- **당일:** 서비스 코드 전부(`core/`, `server/`, `web/`, `eval/*.mjs`, `automations.json`), 추가 시험셋(`eval/biz_extra/`), 마스코트 '지기' 3D 모델(`web/public/jigi.glb`, Blender로 당일 제작)
+- **당일:** 서비스 코드 전부(`core/`, `server/`, `web/`, `eval/*.mjs`, `automations.json`), 추가 시험셋 4종(`eval/biz_extra/`·`biz_channels/`·`biz_large/`·`biz_dup/`, 생성 코드 `eval/make_*.py`), 마스코트 '지기' 3D 모델(`web/public/jigi.glb`, Blender로 당일 제작)
 - 저장소는 당일 새로 만들었습니다.
 
 ## 8. 한계
@@ -181,5 +182,6 @@ cp automations.json ~/.autorag/automations.json && autorag automate daemon
 
 ## 출처
 - 한국무역보험공사, 「알아두면 쓸데있는 이메일 해킹 사기 예방법」, 공공데이터포털 https://www.data.go.kr/data/15127870/fileData.do
-- KOTRA 무역사기 통계 보도(아시아경제, 2025-10) https://www.asiae.co.kr/en/article/2025100915250290142
+- 금융감독원 외환 무역사기 집계 보도(경북매일, 2025-09-29) https://www.kbmaeil.com/article/20250929500223
+- FBI IC3 2025 Internet Crime Report 요약(BEC 24,768건, 약 30.5억 달러) https://spycloud.com/blog/fbi-internet-crime-report-2025/
 - 사기 시나리오별 출처: `eval/biz/labels.jsonl`의 `source`
