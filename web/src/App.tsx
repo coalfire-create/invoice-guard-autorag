@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AskLine, CheckResult, Citation, Trace, VerifyEvent, VerifyState } from "./types";
-import { askStream, openEvents, probeServer } from "./api";
-import { mockAsk, startMockStream } from "./mock";
+import { askStream, checkWithMode, openEvents, probeServer } from "./api";
+import { mockAsk, mockCompare, startMockStream } from "./mock";
+import type { CompareSlot, CompareState } from "./components/CompareStrip";
 import { Inbox } from "./components/Inbox";
 import { AlertCard } from "./components/AlertCard";
 import type { AskState } from "./components/AskPanel";
@@ -51,6 +52,7 @@ export default function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
+  const [compares, setCompares] = useState<Record<string, CompareState>>({});
   const seq = useRef(0);
   const pinned = useRef(selected !== null);
 
@@ -140,6 +142,21 @@ export default function App() {
     }
   };
 
+  // 비교 토글: 버튼을 누를 때만, 문서마다 한 번(캐시)
+  const compare = () => {
+    if (!current || compares[current.id]) return;
+    const r = current;
+    const example = conn !== "live";
+    setCompares((m) => ({ ...m, [r.id]: { example, llm_only: { status: "loading" }, naive_rag: { status: "loading" } } }));
+    for (const mode of ["naive_rag", "llm_only"] as const) {
+      const run = example ? mockCompare(r, mode, pushTrace) : checkWithMode(r, mode);
+      run
+        .then((v): CompareSlot => ({ status: "done", v }))
+        .catch((e: Error): CompareSlot => ({ status: "error", error: e.message }))
+        .then((slot) => setCompares((m) => ({ ...m, [r.id]: { ...m[r.id], [mode]: slot } })));
+    }
+  };
+
   // 사실 행 밖에서 고른 인용(에이전트 답변)도 출처 뷰어에 보여 준다
   const viewerFact = fact ?? (citation ? { field: "에이전트 인용", value: null, status: "match", citations: [citation] } : null);
 
@@ -199,6 +216,8 @@ export default function App() {
                 ask={asks[current.id]}
                 onAsk={ask}
                 onPickCitation={pickCitation}
+                compare={compares[current.id]}
+                onCompare={compare}
               />
             </div>
           ) : (
