@@ -3,7 +3,6 @@ import { chat, QWEN_FAST_MODEL } from "./qwen.js";
 import type { FactResult, Vendor } from "./compare.js";
 import type { Risk } from "./risk.js";
 
-const RISK_KO: Record<Risk, string> = { red: "위험(빨강)", yellow: "주의(노랑)", green: "정상(초록)", gray: "판정 보류(회색)" };
 
 const EXPLAIN_TIMEOUT_MS = 3000;
 function template(risk: Risk, headline: string) {
@@ -12,10 +11,12 @@ function template(risk: Risk, headline: string) {
   return `${headline} 평소대로 처리해도 됩니다.`;
 }
 
-export async function explain(doc: string, risk: Risk, headline: string, vendor: Vendor | null, facts: FactResult[], reasons: string[]): Promise<string> {
+export async function explain(doc: string, risk: Risk, headline: string, vendor: Vendor | null, facts: FactResult[], reasons: string[], currency: string | null = null): Promise<string> {
   const factLines = facts.map((f) => `- ${f.field}: ${f.value} → ${f.status}${f.expected != null ? ` (이력: ${f.expected})` : ""}${f.note ? ` / ${f.note}` : ""}`).join("\n");
-  const prompt = `송금 담당자에게 보낼 짧은 설명을 한국어 2~3문장으로 써라. 등급은 이미 규칙으로 "${RISK_KO[risk]}"로 정해졌고 바꾸거나 반박하면 안 된다. 사실에 없는 내용은 쓰지 마라. 위험·주의면 송금 전에 거래처 대장에 등록된 전화번호로 확인하라고 권하라. 문장만 출력.
+  const advice = risk === "red" || risk === "yellow" ? "마지막 문장은 송금 전에 무엇을 어떻게 확인할지(거래처 대장에 등록된 전화번호로 확인 등)." : "확인할 것이 없으면 평소대로 처리해도 된다고 짧게.";
+  const prompt = `송금 담당자에게 보낼 짧은 설명을 한국어 2~3문장으로 써라. 등급·위험도·색깔·'규칙'이라는 말은 쓰지 말고, 무엇이 과거 기록과 왜 다른지(또는 같은지)와 무엇을 확인할지만 써라. 사실에 없는 내용은 쓰지 마라. ${advice} 문장만 출력.
 거래처: ${vendor ? `${vendor.name} (${vendor.id})` : "이력 없음"}
+통화: ${currency ?? "문서에 없음"} (금액·단가는 이 통화로 쓴다)
 핵심: ${headline}
 이유: ${reasons.join(" / ") || "없음"}
 사실별 대조:

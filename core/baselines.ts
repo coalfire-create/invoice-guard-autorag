@@ -36,7 +36,7 @@ export async function checkBaseline(emlPath: string, mode: "llm_only" | "naive_r
   const q = await chatJson<any>([{ role: "system", content: SYSTEM }, { role: "user", content: user }],
     { model: QWEN_MODEL, doc: m.id, purpose: mode === "naive_rag" ? "기준선 판정(일반 RAG)" : "기준선 판정(LLM만)", maxTokens: 400 });
   return {
-    id: m.id, file: path.basename(emlPath), mode, vendor: null, risk: normRisk(q.risk), facts: [],
+    id: m.id, file: path.basename(emlPath), eml: path.resolve(emlPath), mode, vendor: null, risk: normRisk(q.risk), facts: [],
     headline: String(q.headline ?? ""), summary: String(q.summary ?? ""), timing_ms: Date.now() - t0,
   };
 }

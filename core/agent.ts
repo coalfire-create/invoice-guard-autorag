@@ -1,4 +1,4 @@
-// core/agent.ts — 판정 뒤 근거 검증·근거 질문(/api/ask). AutoRAG AutoRAGAgent + searchDocumentsStream (설정은 ~/.autorag/config.json: 채팅 qwen3.7-plus, 판단 모델 Jev sllm·질문 분해 qwen3.8-flash). 등급은 바꾸지 않는다. 한 번에 하나(대기열).
+// core/agent.ts — 판정 뒤 근거 검증·근거 질문(/api/ask). AutoRAG AutoRAGAgent + searchDocumentsStream (채팅 qwen3.8-flash[AGENT_MODEL], 판단 모델 Jev sllm·질문 분해 qwen3.8-flash — ~/.autorag/config.json 읽기 전용). 등급은 바꾸지 않는다. 한 번에 하나(대기열).
 import "dotenv/config";
 import path from "node:path";
 import { AutoRAGAgent, buildAgentOptions, resolveConfigReadOnly } from "@autorag/librarian";
@@ -15,7 +15,11 @@ function getAgent() {
   if (!agentP) agentP = (async () => {
     // 읽기 전용으로 전역 설정을 읽고 검색 경로만 data/biz로(설정 파일은 쓰지 않음)
     const config = resolveConfigReadOnly({ flags: { "search-paths": BIZ_DATA_DIR } });
-    const resolved: any = await resolveAgentModel(config as any);
+    // 채팅 모델: 전역 설정 model과 같은 공급자·주소에 id만 AGENT_MODEL(기본 qwen3.8-flash)로 — 긴 답 생성 시간이 대부분이라
+    const cfg0: any = config;
+    const agentModelId = process.env.AGENT_MODEL || "qwen3.8-flash";
+    const chatRef = cfg0.model && typeof cfg0.model === "object" ? { ...cfg0.model, id: agentModelId } : cfg0.model;
+    const resolved: any = await resolveAgentModel({ ...cfg0, model: chatRef });
     // buildAgentOptions는 jev.sllm·질문 분해 모델을 빼므로 CLI(resolveSllmDecisionModel)처럼 따로 풀어 넣는다
     const role = async (ref: unknown) => {
       const r: any = await resolveAgentModel({ ...(config as any), model: ref });
@@ -27,6 +31,13 @@ function getAgent() {
     const jevSllmRef = cfg.jev?.sllm?.model ?? (cfg.queryDecomposition === false ? undefined : cfg.queryDecomposition?.model);
     const agent = new AutoRAGAgent({
       ...base,
+      // 전역 설정의 원격 재정렬(Dazzi)은 검색마다 3~7초 → 에이전트에서는 끈다(설정 파일은 그대로)
+      rerank: false,
+      searchPaths: [BIZ_DATA_DIR],
+      routeMode: "local",                    // 로컬 문서 검색으로 고정(Jev의 첫 턴 분기 판단 생략)
+      thinking: { fast: "minimal", final: "low" },
+      parallelFastPhase: { toolCap: 4 },     // 빠른 답 전 탐색 호출 상한
+      persistPiSessions: false,
       model: resolved.model,
       ...(resolved.apiKey === undefined ? {} : { apiKey: resolved.apiKey }),
       ...(resolved.providerApiKeys ? { providerApiKeys: resolved.providerApiKeys } : {}),
@@ -84,20 +95,42 @@ export function runAgent(doc: string, question: string, purpose: string, onEvent
       onEvent({ event: "start", text: question, citations: [], ms: 0 });
       emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} start` });
       let done = false;
-      for await (const ev of agent.searchDocumentsStream(question) as AsyncIterable<any>) {
-        if (ev.type === "preliminary") {
-          onEvent({ event: "preliminary", text: String(ev.response?.answer ?? ""), citations: citationsOf(ev.response), ms: ms() });
-          emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} preliminary` }, { ms: ms() });
-        } else if (ev.type === "revision") {
-          const r = ev.revision ?? {};
-          const text = [r.op, r.reason, r.replacement].filter(Boolean).join(" · ");
-          onEvent({ event: "revision", text, citations: [], ms: ms() });
-          emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} revision` }, { ms: ms() });
-        } else if (ev.type === "complete") {
-          done = true;
-          onEvent({ event: "complete", text: String(ev.response?.answer ?? ""), citations: citationsOf(ev.response), ms: ms() });
-          emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} complete` }, { ms: ms() });
+      // 시간 제한: complete가 AGENT_DEADLINE_MS(기본 90초) 안에 안 오면 중단하고, 1차 답 + 그때까지의 정정으로 마감(문구로 표시)
+      const deadline = Number(process.env.AGENT_DEADLINE_MS || 90_000);
+      let prelim: { text: string; citations: Citation[] } | null = null;
+      const revisions: string[] = [];
+      let timedOut = false;
+      const timer = setTimeout(() => { timedOut = true; try { agent.abort(); } catch { /* 무시 */ } }, deadline);
+      try {
+        for await (const ev of agent.searchDocumentsStream(question + SHORT) as AsyncIterable<any>) {
+          if (timedOut) break;
+          if (ev.type === "progress" && process.env.AGENT_DEBUG) console.log(`  [agent progress ${(ms() / 1000).toFixed(1)}s] ${String(ev.text).slice(0, 140).replace(/\n/g, " ")}`);
+          if (ev.type === "preliminary") {
+            prelim = { text: String(ev.response?.answer ?? ""), citations: citationsOf(ev.response) };
+            onEvent({ event: "preliminary", text: prelim.text, citations: prelim.citations, ms: ms() });
+            emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} preliminary` }, { ms: ms() });
+          } else if (ev.type === "revision") {
+            const r = ev.revision ?? {};
+            const text = [r.op, r.reason, r.replacement].filter(Boolean).join(" · ");
+            if (r.op !== "confirm") revisions.push(`정정: ${r.reason ?? ""}${r.replacement ? ` → ${r.replacement}` : ""}`);
+            onEvent({ event: "revision", text, citations: [], ms: ms() });
+            emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} revision` }, { ms: ms() });
+          } else if (ev.type === "complete") {
+            done = true;
+            onEvent({ event: "complete", text: String(ev.response?.answer ?? ""), citations: citationsOf(ev.response), ms: ms() });
+            emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} complete` }, { ms: ms() });
+          }
         }
+      } catch (e) {
+        if (!timedOut) throw e;
+      } finally {
+        clearTimeout(timer);
+      }
+      if (!done && timedOut && prelim) {
+        done = true;
+        const text = `${prelim.text}${revisions.length ? `\n\n${revisions.join("\n")}` : ""}\n\n(검증 단계 ${Math.round(deadline / 1000)}초 제한으로 마감 — 정정 ${revisions.length}건 반영)`;
+        onEvent({ event: "complete", text, citations: prelim.citations, ms: ms() });
+        emitTrace("autorag-agent", { doc, model: modelId, purpose: `${purpose} complete(시간 제한)` }, { ms: ms() });
       }
       if (!done) throw new Error("에이전트가 최종 답을 내지 않았습니다");
     } catch (e) {
@@ -108,7 +141,14 @@ export function runAgent(doc: string, question: string, purpose: string, onEvent
   });
 }
 
-export function verifyQuestion(vendorName: string | null, headline: string): string {
+/** 짧고 구체적인 한 줄 질문(경고 종류에 맞춰). */
+export function verifyQuestion(vendorName: string | null, facts: { field: string; status: string }[] = []): string {
   const v = vendorName ?? "이 거래처";
-  return `${v}의 계좌·메일 도메인·담당자·단가가 과거에 바뀐 적이 있나? 바뀌었다면 언제, 어떤 공문이나 전화 확인 기록이 있나? (검토 중인 경고: ${headline})`;
+  const bad = facts.find((f) => f.status === "mismatch" || f.status === "changed_with_notice")?.field ?? "bank.account";
+  if (bad.startsWith("sender")) return `${v} 메일 도메인·발신 주소 변경 안내 기록`;
+  if (bad.startsWith("contact")) return `${v} 담당자 변경 안내 기록`;
+  if (bad.includes("unit_price")) return `${v} 단가 조정 공문 기록`;
+  return `${v} 계좌 변경 공문·전화 확인 기록`;
 }
+/** 짧게 답하라는 꼬리말(답 생성 시간 = 검증 시간). */
+export const SHORT = " — 날짜·문서와 함께 3줄 이내로";

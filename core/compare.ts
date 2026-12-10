@@ -71,19 +71,29 @@ const isNoticeHit = (h: Hit, line = "") =>
   (h.file.includes("/mail/") && /change of (bank|beneficiary)|bank (account )?change|계좌\s*변경|변경\s*안내|단가\s*조정|price (increase|adjust)|도메인 변경|담당자 변경/i.test(h.content));
 const isLedger = (h: Hit) => h.file.includes("/ledger/");
 
-function lines(content: string) { return content.split(/\n+/).map((s) => s.trim()).filter(Boolean); }
-function cite(h: Hit, line: string, needle?: (seg: string) => boolean, max = 180): Citation {
-  let q = normWS(line);
-  if (/<[^>]+>/.test(q)) {
-    // 표가 HTML로 들어온 문단: 태그 사이 조각 중 값이 든 것만(원문 부분 문자열 유지)
-    const segs = q.split(/<[^>]+>/).map((x) => x.trim()).filter((x) => x && x !== "|");
-    q = (needle && segs.find(needle)) || segs.sort((a, b) => b.length - a.length)[0] || q;
-  }
-  // 대장 줄은 [시트!A1:M1] 머리를 빼고 값이 든 부분만
+/** 파싱 사본의 HTML 표를 줄글로: 칸은 " | ", 태그는 지움. 인용 생성과 인용 검사에 똑같이 쓴다. */
+export function textify(s: string): string {
+  return normWS(s.replace(/<br\s*\/?>/gi, " ").replace(/<\/t[dh]>\s*<t[dh][^>]*>/gi, " | ").replace(/<[^>]+>/g, " "))
+    .replace(/(?:\s*\|\s*){2,}/g, " | ").replace(/^\|\s*|\s*\|$/g, "").trim();
+}
+/** 줄 단위(표는 행 단위)로 나눈 줄글. */
+function lines(content: string) { return content.split(/\n+|<\/tr>/i).map(textify).filter(Boolean); }
+/** 값이 든 줄 전체(최대 160자). 길면 값이 든 칸·문장 주변만 — 항상 원문(줄글화)의 부분 문자열. */
+function cite(h: Hit, line: string, needle?: (seg: string) => boolean, max = 160): Citation {
+  let q = textify(line);
   if (q.length > max && needle) {
-    const parts = q.split(" | ");
-    const i = parts.findIndex(needle);
-    if (i >= 0) q = parts.slice(Math.max(0, i - 1), i + 2).join(" | ");
+    if (q.includes(" | ")) {
+      const parts = q.split(" | ");
+      const i = parts.findIndex(needle);
+      if (i >= 0) {
+        let lo = Math.max(0, i - 1), hi = Math.min(parts.length, i + 2);
+        q = parts.slice(lo, hi).join(" | ");
+        if (q.length > max) q = parts[i];
+      }
+    } else {
+      const sent = q.split(/(?<=[.!?。])\s+/).find(needle);
+      if (sent) q = sent;
+    }
   }
   if (q.length > max) q = q.slice(0, max).trim();
   return { file: h.file, quote: q, method: h.method };
@@ -379,13 +389,23 @@ export async function compareFacts(f: Facts, doc: string): Promise<CompareOutput
   });
 
   timeline.sort((a, b) => (a.date < b.date ? -1 : 1));
+  // 계좌번호·도메인·주소·담당자처럼 값이 인용에 글자 그대로 들어 있으면 정확 일치(키워드) 인용으로 표시
+  const EXACT = new Set(["bank.account", "sender.domain", "sender.email", "contact_in_doc.name"]);
+  for (const fr of facts) {
+    if (!EXACT.has(fr.field)) continue;
+    for (const c of fr.citations) {
+      const needles = [fr.value, fr.status === "mismatch" ? fr.expected : null].filter((x) => x != null && String(x).length >= 3).map((x) => lc(String(x)));
+      if (needles.some((n) => lc(c.quote).includes(n))) c.method = "keyword";
+    }
+  }
   return { vendor, facts, timeline, hits, flags };
 }
 
 /** 인용 검사: quote가 같은 파일의 검색 결과 content(공백 정규화) 안에 그대로 있어야 한다. 없으면 버린다. */
 export function verifyCitations(facts: FactResult[], hits: Hit[]): FactResult[] {
   const byFile = new Map<string, string[]>();
-  for (const h of hits) { const a = byFile.get(h.file) ?? []; a.push(normWS(h.content)); byFile.set(h.file, a); }
+  // content를 공백 정규화 + HTML 표 줄글화(textify)한 본문에 quote가 그대로 있어야 한다
+  for (const h of hits) { const a = byFile.get(h.file) ?? []; a.push(textify(h.content)); byFile.set(h.file, a); }
   return facts.map((fr) => ({
     ...fr,
     citations: fr.citations.filter((c) => {
