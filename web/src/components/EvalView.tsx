@@ -76,6 +76,20 @@ export function EvalView() {
     const rows = (e.modes ?? { ours: e.ours, naive_rag: e.naive_rag, llm_only: e.llm_only }) as Partial<Record<ModeName, Partial<ModeScore>>>;
     return ORDER.some((m) => rows[m]) ? { n: e.n, rows } : null;
   })();
+  // 이메일 밖 경로: extra와 같은 구조 + by_channel(방식별 또는 최상위)
+  const channels = (() => {
+    const c = data.channels;
+    if (!c || typeof c !== "object") return null;
+    const rows = (c.modes ?? { ours: c.ours, naive_rag: c.naive_rag, llm_only: c.llm_only }) as Partial<Record<ModeName, Partial<ModeScore>>>;
+    if (!ORDER.some((m) => rows[m])) return null;
+    const byChannel: Partial<Record<ModeName, Record<string, [number, number]>>> = {};
+    for (const m of ORDER) {
+      const own = (rows[m] as { by_channel?: Record<string, [number, number]> } | undefined)?.by_channel;
+      const top = (c.by_channel as Record<string, Record<string, [number, number]>> | undefined)?.[m];
+      if (own || top) byChannel[m] = (own ?? top)!;
+    }
+    return { n: c.n, rows, byChannel };
+  })();
   const types = Object.keys(ours?.by_type ?? naive?.by_type ?? {});
 
   const cols: { key: keyof ModeScore; label: string; note: string; fmt: (s: ModeScore) => string }[] = [
@@ -194,44 +208,22 @@ export function EvalView() {
       </p>
 
       {extra ? (
-        <section className="card px-6 py-6" aria-label="추가 시험">
-          <h2 className="text-[17px] font-bold text-ink">추가 시험 — 평소와 똑같은 송장, 계좌번호 한 줄만 바뀐 경우</h2>
-          <p className="mt-0.5 text-[13px] text-muted">조용한 계좌 바꿔치기 {extra.n ?? 12}건</p>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[560px] border-collapse text-left">
-              <thead>
-                <tr className="text-[12px] text-muted">
-                  <th className="pb-2 pr-4 font-medium">방식</th>
-                  <th className="pb-2 pr-2 text-right font-medium">탐지율</th>
-                  <th className="pb-2 pr-2 text-right font-medium">오경보율</th>
-                  <th className="pb-2 pr-2 text-right font-medium">등급 일치</th>
-                  <th className="pb-2 pr-2 text-right font-medium">문서당 시간</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ORDER.filter((m) => extra.rows[m]).map((m) => {
-                  const s = extra.rows[m]!;
-                  const us = m === "ours";
-                  const cell = `py-2.5 pr-2 text-right text-[16px] ${us ? "font-bold text-ink" : "text-ink-soft"}`;
-                  return (
-                    <tr key={m}>
-                      <th scope="row" className="py-2.5 pr-4">
-                        <span className="flex items-center gap-2">
-                          <span className={`h-2 w-2 rounded-full ${us ? "bg-blue" : "bg-transparent"}`} />
-                          <span className={`text-[15px] ${us ? "font-bold text-ink" : "font-medium text-ink-soft"}`}>{MODE_LABEL[m].name}</span>
-                        </span>
-                      </th>
-                      <td className={cell}>{s.detect === undefined ? "–" : pct(s.detect)}</td>
-                      <td className={cell}>{s.false_alarm === undefined ? "–" : pct(s.false_alarm)}</td>
-                      <td className={cell}>{s.grade_match === undefined ? "–" : pct(s.grade_match)}</td>
-                      <td className={cell}>{s.avg_ms === undefined ? "–" : fmtMs(s.avg_ms)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <ModeTable
+          label="추가 시험"
+          title="추가 시험 — 평소와 똑같은 송장, 계좌번호 한 줄만 바뀐 경우"
+          sub={`조용한 계좌 바꿔치기 ${extra.n ?? 12}건`}
+          rows={extra.rows}
+        />
+      ) : null}
+
+      {channels ? (
+        <ModeTable
+          label="이메일 밖 경로"
+          title={`이메일 밖 경로 ${channels.n ?? 14}건 — PDF·사진·카카오톡/WhatsApp으로 들어온 송장`}
+          sub="메일 헤더가 없어 발신 주소는 대조하지 않고, 사진은 Qwen이 읽은 글자로 대조"
+          rows={channels.rows}
+          byChannel={channels.byChannel}
+        />
       ) : null}
 
       {types.length ? (
@@ -269,5 +261,86 @@ export function EvalView() {
         </section>
       ) : null}
     </div>
+  );
+}
+
+const CHANNEL_LABEL: Record<string, string> = {
+  pdf: "PDF",
+  image: "사진",
+  messenger: "메신저",
+  kakao: "카카오톡",
+  whatsapp: "WhatsApp",
+  email: "메일",
+};
+
+/** 세 방식 작은 표(추가 시험·이메일 밖 경로 공용) */
+function ModeTable({
+  label,
+  title,
+  sub,
+  rows,
+  byChannel,
+}: {
+  label: string;
+  title: string;
+  sub: string;
+  rows: Partial<Record<ModeName, Partial<ModeScore>>>;
+  byChannel?: Partial<Record<ModeName, Record<string, [number, number]>>>;
+}) {
+  const chKeys = byChannel ? [...new Set(ORDER.flatMap((m) => Object.keys(byChannel[m] ?? {})))] : [];
+  return (
+    <section className="card px-6 py-6" aria-label={label}>
+      <h2 className="text-[17px] font-bold text-ink">{title}</h2>
+      <p className="mt-0.5 text-[13px] text-muted">{sub}</p>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[560px] border-collapse text-left">
+          <thead>
+            <tr className="text-[12px] text-muted">
+              <th className="pb-2 pr-4 font-medium">방식</th>
+              <th className="pb-2 pr-2 text-right font-medium">탐지율</th>
+              <th className="pb-2 pr-2 text-right font-medium">오경보율</th>
+              <th className="pb-2 pr-2 text-right font-medium">등급 일치</th>
+              <th className="pb-2 pr-2 text-right font-medium">문서당 시간</th>
+              {chKeys.map((k) => (
+                <th key={k} className="pb-2 pr-2 text-right font-medium">
+                  {CHANNEL_LABEL[k] ?? k} 탐지
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ORDER.filter((m) => rows[m]).map((m) => {
+              const s = rows[m]!;
+              const us = m === "ours";
+              const cell = `py-2.5 pr-2 text-right text-[16px] ${us ? "font-bold text-ink" : "text-ink-soft"}`;
+              return (
+                <tr key={m}>
+                  <th scope="row" className="py-2.5 pr-4">
+                    <span className="flex items-center gap-2">
+                      <span className={`h-2 w-2 rounded-full ${us ? "bg-blue" : "bg-transparent"}`} />
+                      <span className={`text-[15px] ${us ? "font-bold text-ink" : "font-medium text-ink-soft"}`}>{MODE_LABEL[m].name}</span>
+                    </span>
+                  </th>
+                  <td className={cell}>{s.detect === undefined ? "–" : pct(s.detect)}</td>
+                  <td className={cell}>{s.false_alarm === undefined ? "–" : pct(s.false_alarm)}</td>
+                  <td className={cell}>{s.grade_match === undefined ? "–" : pct(s.grade_match)}</td>
+                  <td className={cell}>{s.avg_ms === undefined ? "–" : fmtMs(s.avg_ms)}</td>
+                  {chKeys.map((k) => {
+                    const v = byChannel?.[m]?.[k];
+                    if (!v) return <td key={k} className={cell}>–</td>;
+                    const { hit, n } = typeHit(v);
+                    return (
+                      <td key={k} className={cell}>
+                        {hit}/{n}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

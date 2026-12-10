@@ -1,5 +1,6 @@
 import type { CheckResult, Risk, VerifyState } from "../types";
-import { RISK, fmtClock } from "../labels";
+import { RISK, channelOf, fmtClock } from "../labels";
+import { ChannelChip } from "./ChannelChip";
 
 export const RISK_DOT: Record<Risk, string> = {
   red: "bg-red",
@@ -55,7 +56,8 @@ export function Inbox({
                       <span className="ml-auto shrink-0 text-[12px] text-muted">{fmtClock(r.receivedAt)}</span>
                     </span>
                     <span className="mt-0.5 block truncate text-[13px] text-ink-soft">{r.headline}</span>
-                    <span className="mt-0.5 block text-[12px] text-muted">
+                    <span className="mt-1 flex items-center gap-1.5 text-[12px] text-muted">
+                      <ChannelChip ch={channelOf(r)} />
                       {r.file ?? r.id}
                       {v ? (
                         <span className="ml-2">
