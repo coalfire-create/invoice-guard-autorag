@@ -80,5 +80,29 @@
         ]
       }
     }
+  },
+  "extra": {
+    "generated_at": "2026-12-10T05:02:40.957Z",
+    "n": 12,
+    "modes": {
+      "ours": {
+        "detect": 1,
+        "false_alarm": 0,
+        "grade_match": 1,
+        "avg_ms": 6105
+      },
+      "naive_rag": {
+        "detect": 1,
+        "false_alarm": 0.1667,
+        "grade_match": 0.9167,
+        "avg_ms": 4891
+      },
+      "llm_only": {
+        "detect": 0.1667,
+        "false_alarm": 0.1667,
+        "grade_match": 0.5,
+        "avg_ms": 3154
+      }
+    }
   }
 }
