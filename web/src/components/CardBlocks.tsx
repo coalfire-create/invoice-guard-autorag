@@ -1,12 +1,12 @@
 // 경고 카드 본문 블록: 숫자 비교(계좌·단가) / 요구한 것 목록. 판정은 바꾸지 않는다(보여 주기만).
 import type { CheckResult, Citation, Fact } from "../types";
-import { Banknote, Clock, File, FileText, Landmark } from "lucide-react";
+import { useState } from "react";
 import { baseName, fieldLabel, fmtValue, scrub, type ChannelKey } from "../labels";
 
 const digitsOf = (v: unknown) => String(v ?? "").replace(/\D/g, "");
 
 /** 공백·하이픈은 무시하고 숫자 자리끼리 비교해 다른 자리만 강조 */
-function DiffNumber({ value, other, tone }: { value: unknown; other: unknown; tone: "bad" | "good" }) {
+export function DiffNumber({ value, other, tone }: { value: unknown; other: unknown; tone: "bad" | "good" }) {
   const s = String(value ?? "");
   const mine = digitsOf(s);
   const theirs = digitsOf(other);
@@ -19,7 +19,7 @@ function DiffNumber({ value, other, tone }: { value: unknown; other: unknown; to
         const diff = mine[di] !== theirs[di];
         di++;
         return diff && tone === "bad" ? (
-          <span key={i} className="font-extrabold underline decoration-2 underline-offset-4">
+          <span key={i} className="font-extrabold">
             {c}
           </span>
         ) : (
@@ -56,7 +56,6 @@ function EvidenceLink({ f, ev, onPick }: { f: Fact; ev: { date?: string; file: s
     >
       근거:
       {ev.date ? <span>{ev.date} ·</span> : null}
-      <File className="h-3 w-3" aria-hidden />
       <span className="underline decoration-rule underline-offset-2">{baseName(ev.file)}</span>
     </button>
   );
@@ -119,46 +118,48 @@ const HOT = /계좌|송금|입금|변경|자회사|긴급/;
 // '계좌 변경 없음 안내'처럼 부정·유지 표현이면 돈이 걸린 요청으로 보지 않는다
 const NEG = /없음|없습니다|없이|그대로|동일|변경 ?없|않/;
 const isHot = (c: string) => HOT.test(c) && !NEG.test(c);
-/** 요구 종류 아이콘: 계좌 / 송금·입금 / 기한 / 송장·서류 */
-function kindIcon(c: string) {
-  if (/계좌|은행/.test(c)) return Landmark;
-  if (/송금|입금|지급|선금|결제|대금/.test(c)) return Banknote;
-  if (/기한|이내|까지|마감|지연|일정/.test(c)) return Clock;
-  if (/송장|서류|청구서|첨부|공문|영수증|B\/L|인보이스/.test(c)) return FileText;
-  return null;
-}
 
 export function ClaimsList({ claims, ch }: { claims?: string[]; ch: ChannelKey }) {
   if (!claims?.length) return null;
   const who = ch === "email" ? "메일이" : ch === "kakao" || ch === "whatsapp" || ch === "messenger" ? "메시지가" : "문서가";
   return (
     <section aria-label="요구한 것" className="rounded-[16px] bg-soft p-5">
-      <h3 className="text-[14px] font-bold text-ink">
-        {who} 요구한 것 <span className="text-blue">{claims.length}</span>가지
+      <h3 className="text-[17px] font-bold text-ink">
+        {who} 요구한 것 {claims.length}가지
       </h3>
       <ol className="mt-2 divide-y divide-rule">
         {claims.map((c, i) => {
           const hot = isHot(c);
-          const Icon = kindIcon(c);
           return (
-            <li key={i} className="flex items-start gap-3 py-2.5 text-[15px] leading-[1.5] text-ink-soft">
+            <li key={i} className="flex items-start gap-3 py-2.5 text-[17px] leading-[1.5] text-ink">
               <span
-                className={`mt-[1px] inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[12px] font-bold ${
+                className={`mt-[2px] inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[15px] font-bold ${
                   hot ? "bg-red text-white" : "bg-paper text-ink-soft"
                 }`}
               >
                 {i + 1}
               </span>
-              <span className="flex min-w-0 flex-1 items-start gap-1.5">
-                {Icon ? <Icon className="mt-[3px] h-4 w-4 shrink-0 text-muted" aria-hidden strokeWidth={1.8} /> : null}
-                <span>{scrub(c)}</span>
-              </span>
-              {hot ? <span className="mt-[1px] shrink-0 rounded-[6px] bg-red-wash px-1.5 py-0.5 text-[11px] font-bold text-red">돈이 걸린 요청</span> : null}
+              <span className="min-w-0 flex-1">{scrub(c)}</span>
+              {hot ? <span className="mt-[2px] shrink-0 rounded-[8px] bg-red-wash px-2 py-0.5 text-[15px] font-semibold text-red">돈이 걸린 요청</span> : null}
             </li>
           );
         })}
       </ol>
     </section>
+  );
+}
+
+/** Qwen 설명: 카드 본문에는 두지 않고, 맨 아래 토글을 누를 때만 평문으로 */
+export function QwenToggle({ text }: { text?: string }) {
+  const [open, setOpen] = useState(false);
+  if (!text) return null;
+  return (
+    <div>
+      <button type="button" onClick={() => setOpen((o) => !o)} className="text-[15px] text-muted transition-colors duration-150 hover:text-ink-soft">
+        {open ? "Qwen 설명 접기" : "Qwen 설명 보기"}
+      </button>
+      {open ? <p className="mt-2 whitespace-pre-line text-[15px] leading-[1.6] text-ink-soft">{scrub(text)}</p> : null}
+    </div>
   );
 }
 
@@ -224,6 +225,8 @@ function Marked({ text, facts }: { text: string; facts: Fact[] }) {
   return <>{out}</>;
 }
 
+// 계좌·금액 칩은 위 비교 블록과 겹치므로 Qwen 상자에서는 쓰지 않는다(빈 사실 목록 → 모두 굵게만)
+const NO_FACTS: Fact[] = [];
 // 행동을 권하는 문장(마지막에 오는 '~확인해 주세요' 류)
 const ACTION = /(주십시오|주세요|하세요|하십시오|바랍니다|해야 합니다|필요합니다)[.!]?$/;
 
@@ -245,14 +248,14 @@ export function QwenBox({ r, model }: { r: CheckResult; model?: string | null })
       </div>
       {first ? (
         <p className="mt-3 text-[16px] font-bold leading-[1.55] text-ink">
-          <Marked text={first} facts={r.facts} />
+          <Marked text={first} facts={NO_FACTS} />
         </p>
       ) : null}
       {rest.length ? (
         <div className="mt-1.5 space-y-1 text-[15px] leading-[1.6] text-ink-soft">
           {rest.map((x, i) => (
             <p key={i}>
-              <Marked text={x} facts={r.facts} />
+              <Marked text={x} facts={NO_FACTS} />
             </p>
           ))}
         </div>
@@ -261,7 +264,7 @@ export function QwenBox({ r, model }: { r: CheckResult; model?: string | null })
         <div className="mt-3 flex gap-3 border-t border-rule pt-3 text-[15px] leading-[1.6] text-ink-soft">
           <span className="mt-[3px] shrink-0 text-[12px] font-semibold text-muted">할 일</span>
           <p>
-            <Marked text={action} facts={r.facts} />
+            <Marked text={action} facts={NO_FACTS} />
           </p>
         </div>
       ) : null}

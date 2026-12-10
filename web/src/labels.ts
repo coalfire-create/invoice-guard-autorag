@@ -23,6 +23,10 @@ export function fieldLabel(field: string): string {
     "sender.reply_to": "회신 주소",
     "contact_in_doc.name": "담당자",
     "bank.account": "입금 계좌",
+    invoice_no: "송장번호",
+    "invoice.no": "송장번호",
+    total: "합계 금액",
+    currency: "통화",
   };
   return map[field] ?? field;
 }
@@ -107,3 +111,25 @@ export const CHANNEL: Record<ChannelKey, { label: string; chip: string }> = {
   whatsapp: { label: "WhatsApp", chip: "bg-[#E9F8EF] text-[#1d7a46]" },
   messenger: { label: "메신저", chip: "bg-paper text-ink-soft" },
 };
+
+/** 카드 머리의 짧은 한 줄(숫자·괄호 없이). 규칙 문장(headline) 첫 문장을 다듬고, 못 쓰면 등급·사실로 고정 문구 */
+export function shortReason(r: { risk: string; headline?: string; facts: { field: string; status: string }[] }): string {
+  const first = (r.headline ?? "").split(/(?<=[.!?])\s+/)[0] ?? "";
+  let t = first
+    .replace(/\([^)]*\)/g, "")
+    .replace(/이 계좌로.*$/, "")
+    .replace(/[+-]?\d[\d,.\s%-]*/g, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([,.])/g, "$1")
+    .trim();
+  if (t && !/[.!?]$/.test(t) && /니다$|요$/.test(t)) t += ".";
+  if (t.length >= 6 && t.length <= 26 && !/\d/.test(t)) return t;
+  const bad = (k: string) => r.facts.some((f) => f.status === "mismatch" && f.field.startsWith(k));
+  if (r.risk === "green") return "모든 사실이 기록과 같아요";
+  if (r.risk === "gray") return "판단할 이력이 없어요";
+  if (bad("bank.account")) return "계좌가 확인된 계좌와 달라요";
+  if (bad("items[")) return "단가가 공문 없이 올랐어요";
+  if (bad("sender")) return "보낸 곳이 평소와 달라요";
+  if (bad("contact")) return "처음 보는 담당자예요";
+  return r.risk === "red" ? "송금 전에 꼭 확인이 필요해요" : "한 번 더 확인이 필요해요";
+}

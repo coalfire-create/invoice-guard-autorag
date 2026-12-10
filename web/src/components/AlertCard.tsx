@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { CheckResult, Citation, Fact, Risk, VerifyState } from "../types";
 import { RISK, STATUS, channelOf, fieldLabel, fmtMs, fmtValue, scrub } from "../labels";
-import { ChannelChip } from "./ChannelChip";
 import { AskPanel, type AskState } from "./AskPanel";
 import { CompareStrip, type CompareState } from "./CompareStrip";
 import { Timeline } from "./Timeline";
 import { JigiSlot, type JigiState } from "./JigiSlot";
-import { ClaimsList, DiffBlock, QwenBox } from "./CardBlocks";
+import { ClaimsList, DiffNumber, QwenToggle } from "./CardBlocks";
+import { shortReason } from "../labels";
 
 export const RISK_CIRCLE: Record<Risk, string> = {
   red: "bg-red",
@@ -27,49 +27,67 @@ export function RiskIcon({ risk, size = 56 }: { risk: Risk; size?: number }) {
   );
 }
 
-function StatusChip({ status }: { status: string }) {
+function StatusChip({ status, risk }: { status: string; risk: Risk }) {
   const s = STATUS[status] ?? { label: status, tone: "none" as const };
   const cls =
-    s.tone === "bad" ? "bg-red-wash text-red" : s.tone === "notice" ? "bg-green-wash text-[#00a05e]" : "bg-paper text-ink-soft";
-  return <span className={`inline-block whitespace-nowrap rounded-[8px] px-2 py-1 text-[12px] font-semibold ${cls}`}>{s.label}</span>;
+    s.tone === "bad"
+      ? risk === "yellow"
+        ? "bg-amber-wash text-amber"
+        : "bg-red-wash text-red"
+      : s.tone === "ok" || s.tone === "notice"
+        ? "bg-green-wash text-[#00a05e]"
+        : "bg-paper text-ink-soft";
+  return <span className={`inline-block whitespace-nowrap rounded-[8px] px-2.5 py-1 text-[15px] font-semibold ${cls}`}>{s.label}</span>;
 }
 
-function FactRow({ f, active, onPick }: { f: Fact; active: boolean; onPick: () => void }) {
+const isAccount = (f: Fact) => f.field === "bank.account";
+
+function FactRow({ f, risk, active, onPick }: { f: Fact; risk: Risk; active: boolean; onPick: () => void }) {
   const bad = f.status === "mismatch";
-  const showNote = f.note && f.status !== "match";
+  const changed = f.status === "changed_with_notice";
   return (
     <li>
       <button
         onClick={onPick}
         aria-current={active}
-        title={f.note ? scrub(f.note) : undefined}
-        className={`flex w-full items-center gap-4 rounded-[14px] px-3 py-1.5 text-left transition-colors duration-150 ${
+        className={`flex w-full items-center gap-4 rounded-[14px] px-3 py-2.5 text-left transition-colors duration-150 ${
           active ? "bg-paper" : "hover:bg-soft"
         }`}
       >
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] text-muted">{fieldLabel(f.field)}</span>
-          <span className={`block truncate text-[16px] font-bold ${bad ? "text-red" : "text-ink"}`}>{fmtValue(f.value)}</span>
-          {bad || f.status === "changed_with_notice" ? (
-            <span className="block truncate text-[13px] text-ink-soft">
-              이력 값 {fmtValue(f.expected)}
-              {showNote ? <span className="text-muted"> · {scrub(f.note)}</span> : null}
+          <span className="block text-[15px] text-muted">{fieldLabel(f.field)}</span>
+          {bad ? (
+            // 불일치: 이번 값과 이력 값을 한 줄 안에서 바로 비교(바뀐 자리만 빨강 굵게)
+            <span className="mt-0.5 grid grid-cols-[3.2rem_1fr] items-baseline gap-x-2 gap-y-0.5">
+              <span className="text-[15px] text-muted">이번</span>
+              {isAccount(f) ? (
+                <DiffNumber value={f.value} other={f.expected} tone="bad" />
+              ) : (
+                <span className="truncate text-[17px] font-bold text-red">{fmtValue(f.value)}</span>
+              )}
+              <span className="text-[15px] text-muted">이력</span>
+              {isAccount(f) ? (
+                <DiffNumber value={f.expected} other={f.value} tone="good" />
+              ) : (
+                <span className="truncate text-[17px] font-semibold text-ink">{fmtValue(f.expected)}</span>
+              )}
             </span>
-          ) : showNote ? (
-            <span className="block truncate text-[13px] text-muted">{scrub(f.note)}</span>
-          ) : null}
+          ) : (
+            <span className="block truncate text-[17px] font-bold text-ink">{fmtValue(f.value)}</span>
+          )}
+          {changed ? <span className="block text-[15px] text-ink-soft">변경 공문과 같은 값</span> : null}
         </span>
-        <span className="flex shrink-0 items-center gap-2">
-          <span className="text-[12px] text-muted">이력 {f.seen_count ?? 0}건</span>
-          <StatusChip status={f.status} />
-        </span>
-        <span className="shrink-0 text-[20px] leading-none text-[#b0b8c1]" aria-hidden>
-          ›
+        <span className="flex shrink-0 items-center gap-2.5">
+          <span className="text-[15px] text-muted">이력 {f.seen_count ?? 0}건</span>
+          <StatusChip status={f.status} risk={risk} />
         </span>
       </button>
     </li>
   );
 }
+
+// 불일치 → 공문으로 변경 → 일치 → 이력 없음 순
+const ORDER_OF: Record<string, number> = { mismatch: 0, changed_with_notice: 1, match: 2, no_history: 3 };
 
 function useElapsed(since: number | undefined, running: boolean): number {
   const [now, setNow] = useState(() => Date.now());
@@ -83,7 +101,7 @@ function useElapsed(since: number | undefined, running: boolean): number {
 
 function VerifyLine({ v }: { v?: VerifyState }) {
   const sec = useElapsed(v?.startedAt, v?.phase === "running");
-  if (!v) return <p className="text-[13px] text-muted">AutoRAG 에이전트 검증 대기 중</p>;
+  if (!v) return <p className="text-[15px] text-muted">AutoRAG 에이전트 검증 대기 중</p>;
   const docs = v.docs ?? v.citations.length;
   const meta = (s: number) => (
     <span className="font-normal tabular-nums text-muted">
@@ -98,7 +116,7 @@ function VerifyLine({ v }: { v?: VerifyState }) {
           ? "1차 답을 먼저 찾았어요, 계속 확인하는 중"
           : "AutoRAG Agent가 과거 문서를 찾는 중";
     return (
-      <div className="text-[14px]">
+      <div className="text-[15px]">
         <p className="flex items-center gap-2 font-semibold text-ink-soft">
           <span className="flex gap-1" aria-hidden>
             <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue" />
@@ -109,7 +127,7 @@ function VerifyLine({ v }: { v?: VerifyState }) {
           {meta(sec)}
         </p>
         {v.prelim ? (
-          <p className="mt-1 line-clamp-2 pl-7 text-[13px] leading-5 text-ink-soft">
+          <p className="mt-1 line-clamp-2 pl-7 text-[15px] leading-6 text-ink-soft">
             <span className="font-semibold text-muted">1차 답 </span>
             {v.prelim}
           </p>
@@ -117,10 +135,10 @@ function VerifyLine({ v }: { v?: VerifyState }) {
       </div>
     );
   }
-  if (v.phase === "error") return <p className="text-[14px] font-semibold text-red">AutoRAG 검증에 실패했어요{v.text ? `: ${v.text}` : ""}</p>;
+  if (v.phase === "error") return <p className="text-[15px] font-semibold text-red">AutoRAG 검증에 실패했어요{v.text ? `: ${v.text}` : ""}</p>;
   const total = v.ms ? Math.round(v.ms / 1000) : v.startedAt ? Math.round((Date.now() - v.startedAt) / 1000) : 0;
   return (
-    <div className="text-[14px]">
+    <div className="text-[15px]">
       <p className="flex items-center gap-2 font-semibold text-ink">
         <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue text-[11px] text-white" aria-hidden>
           ✓
@@ -128,7 +146,7 @@ function VerifyLine({ v }: { v?: VerifyState }) {
         AutoRAG Agent {v.phase === "reinforced" ? "보강됨" : "확인됨"}
         {meta(total)}
       </p>
-      {v.text ? <p className="mt-1 line-clamp-2 pl-7 text-[13px] leading-5 text-ink-soft">{v.text}</p> : null}
+      {v.text ? <p className="mt-1 line-clamp-2 pl-7 text-[15px] leading-6 text-ink-soft">{v.text}</p> : null}
     </div>
   );
 }
@@ -180,21 +198,9 @@ export function AlertCard({
       <header className={`relative flex shrink-0 items-center gap-5 px-6 pb-4 pt-6 ${jigi.pad}`}>
         <RiskIcon risk={r.risk} />
         <div key={r.id} className="card-in min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-y-1 text-[13px] text-muted">
-            <ChannelChip ch={ch} />
-            <span className="mx-1.5" />
-            {r.vendor?.name ?? "거래처 미확인"}
-            <span className="mx-1.5">·</span>
-            {r.file ?? r.id}
-            {r.timing_ms ? (
-              <>
-                <span className="mx-1.5">·</span>판정 {fmtMs(r.timing_ms)}
-              </>
-            ) : null}
-          </p>
-          <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-ink">{RISK[r.risk].say}</h1>
-          <p className="mt-1.5 line-clamp-2 text-[15px] leading-6 text-ink-soft">{r.headline}</p>
-          {ch === "image" ? <p className="mt-1 text-[13px] text-muted">사진에서 Qwen이 읽은 글자로 대조했어요</p> : null}
+          <p className="truncate text-[18px] font-bold text-ink">{r.vendor?.name ?? "거래처 미확인"}</p>
+          <h1 className="mt-0.5 text-[26px] font-extrabold leading-tight tracking-tight text-ink">{RISK[r.risk].say}</h1>
+          <p className="mt-1 truncate text-[17px] text-ink-soft">{shortReason(r)}</p>
         </div>
         {/* 마스코트 지기: 카드 안 오른쪽 위(잘리지 않게 카드 테두리 안에 둔다) */}
         <JigiSlot
@@ -208,26 +214,27 @@ export function AlertCard({
       </header>
 
       <div ref={bodyRef} key={r.id} className="card-in min-h-0 flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-6 pb-4">
-        <DiffBlock r={r} onPickCitation={onPickCitation} />
-
-        {/* Qwen 설명: 비교 블록 바로 아래(초록이면 머리 바로 아래) */}
-        <QwenBox r={r} model={explainModel} />
-
-        <ClaimsList claims={r.claims} ch={ch} />
-
         <section aria-label="사실별 대조">
           <ul className="-mx-3">
-            {r.facts.map((f, i) => (
-              <FactRow key={f.field + i} f={f} active={activeFact === i} onPick={() => onPickFact(i)} />
-            ))}
+            {r.facts
+              .map((f, i) => ({ f, i }))
+              .sort((a, b) => (ORDER_OF[a.f.status] ?? 9) - (ORDER_OF[b.f.status] ?? 9))
+              .map(({ f, i }) => (
+                <FactRow key={f.field + i} f={f} risk={r.risk} active={activeFact === i} onPick={() => onPickFact(i)} />
+              ))}
           </ul>
           {/* 메일이 아니면 발신 주소 행이 없다. 행을 지어내지 않고 이유만 한 줄 */}
           {ch !== "email" && !r.facts.some((f) => f.field.startsWith("sender.")) ? (
-            <p className="mt-1 text-[13px] text-muted">메일이 아니라 발신 주소는 확인하지 않았어요</p>
+            <p className="mt-1 text-[15px] text-muted">메일이 아니라 발신 주소는 확인하지 않았어요</p>
           ) : null}
         </section>
 
+        <ClaimsList claims={r.claims} ch={ch} />
+
         <Timeline items={r.timeline} onPickCitation={onPickCitation} />
+
+        {/* Qwen 설명은 기본 숨김. 누를 때만 평문으로 */}
+        <QwenToggle text={r.summary} />
 
         <CompareStrip r={r} state={compare} />
         <AskPanel r={r} open={askOpen} state={ask} onAsk={onAsk} onPickCitation={onPickCitation} />
