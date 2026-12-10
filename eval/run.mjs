@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_TESTS_DIR = path.join(__dirname, "biz", "tests");
 const DEFAULT_OUT_DIR = path.join(__dirname, "results");
-const ALL_MODES = ["ours", "naive_rag", "llm_only"];
+const ALL_MODES = ["ours", "naive_rag", "llm_only", "rules_ledger"]; // rules_ledger: 절제 실험(규칙 동일, 근거=대장만)
 const VALID_MODES = new Set(ALL_MODES);
 
 function sanitizeError(err) {
@@ -62,7 +62,7 @@ function parseArgs(argv) {
       opts.timeoutMs = Number(a.slice("--timeout-ms=".length));
     } else if (a === "--help" || a === "-h") {
       console.log(
-        "Usage: node eval/run.mjs --mode ours|llm_only|naive_rag|all [--tests dir] [--labels file] [--out-suffix suffix] [--out-dir dir] [--limit N] [--timeout-ms N]"
+        "Usage: node eval/run.mjs --mode ours|llm_only|naive_rag|rules_ledger|all [--tests dir] [--labels file] [--out-suffix suffix] [--out-dir dir] [--limit N] [--timeout-ms N]"
       );
       process.exit(0);
     }

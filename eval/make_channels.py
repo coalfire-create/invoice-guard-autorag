@@ -59,7 +59,7 @@ msgs = [
         ("10:42", "Please remit by T/T to our usual BIDV account 1191 0000 772651. Thank you!")])),
 ]
 for cid, v, fraud, ch, text in msgs:
-    name = f"{cid}_KakaoTalk.txt" if ch == "kakao" else f"{cid}_WhatsApp.txt"
+    name = f"{cid}.txt"  # 이름이 아니라 내용 형식(카카오톡·WhatsApp 내보내기)으로 구분
     (TD / name).write_text(text, encoding="utf-8")
     lab(cid, name, f"messenger_{ch}", v, fraud, "메신저로 계좌 안내(변경 안내 문구 없음)" if fraud else "메신저로 평소 계좌 안내")
 

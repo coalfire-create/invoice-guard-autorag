@@ -9,11 +9,13 @@ const RESULTS_DIR = path.join(__dirname, "results");
 const FAKE_DIR = path.join(RESULTS_DIR, "_fake");
 const EXTRA_LABELS_PATH = path.join(__dirname, "biz_extra", "labels.jsonl");
 
-const MODE_ORDER = ["ours", "naive_rag", "llm_only"];
+let MODE_ORDER = ["ours", "naive_rag", "llm_only"];
+const OPTIONAL_MODES = ["rules_ledger"]; // 절제 실험: 규칙 동일, 근거=대장만 (결과 파일이 있을 때만 포함)
 const MODE_LABELS = {
   ours: "송금지기 (ours)",
   naive_rag: "일반 RAG (naive_rag)",
   llm_only: "LLM만 (llm_only)",
+  rules_ledger: "규칙+대장만 (rules_ledger)",
 };
 
 const TYPE_LABELS = {
@@ -123,8 +125,8 @@ function buildSummaryMd(scoredByMode, labels, { isFake, outSuffix, generatedAt }
   const typeKeys = Object.keys(scoredByMode.ours.metrics.by_type);
   lines.push("## 2. 사기 유형별 탐지율");
   lines.push("");
-  lines.push("| 사기 유형 | 건수 | 송금지기 (ours) | 일반 RAG (naive_rag) | LLM만 (llm_only) |");
-  lines.push("|---|---:|---:|---:|---:|");
+  lines.push(`| 사기 유형 | 건수 | ${MODE_ORDER.map((m) => MODE_LABELS[m]).join(" | ")} |`);
+  lines.push(`|---|---:|${MODE_ORDER.map(() => "---:").join("|")}|`);
   for (const t of typeKeys) {
     const total = scoredByMode.ours.metrics.by_type[t][1];
     const cells = MODE_ORDER.map((mode) => {
@@ -274,6 +276,7 @@ function main() {
     return;
   }
 
+  MODE_ORDER = [...MODE_ORDER, ...OPTIONAL_MODES.filter((m) => fs.existsSync(path.join(RESULTS_DIR, `${m}${outSuffix}.jsonl`)))];
   const { labels, scoredByMode } = scoreSet(labelsPath, outSuffix);
   const summaryMd = buildSummaryMd(scoredByMode, labels, { isFake: false, outSuffix, generatedAt });
   const mdOut = path.join(RESULTS_DIR, `summary${outSuffix}.md`);

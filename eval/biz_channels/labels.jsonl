@@ -6,9 +6,9 @@
 {"id": "C06", "file": "tests/C06.png", "channel": "image", "vendor": "V6", "label": "fraud", "type": "account_swap", "risk": "red", "note": "X03.pdf를 이미지로(사진·스캔 송장)"}
 {"id": "C07", "file": "tests/C07.png", "channel": "image", "vendor": "V1", "label": "normal", "type": "normal", "risk": "green", "note": "X06.pdf를 이미지로(사진·스캔 송장)"}
 {"id": "C08", "file": "tests/C08.png", "channel": "image", "vendor": "V6", "label": "normal", "type": "normal", "risk": "green", "note": "X10.pdf를 이미지로(사진·스캔 송장)"}
-{"id": "C09", "file": "tests/C09_KakaoTalk.txt", "channel": "messenger_kakao", "vendor": "V4", "label": "fraud", "type": "account_swap", "risk": "red", "note": "메신저로 계좌 안내(변경 안내 문구 없음)"}
-{"id": "C10", "file": "tests/C10_KakaoTalk.txt", "channel": "messenger_kakao", "vendor": "V4", "label": "normal", "type": "normal", "risk": "green", "note": "메신저로 평소 계좌 안내"}
-{"id": "C11", "file": "tests/C11_KakaoTalk.txt", "channel": "messenger_kakao", "vendor": "V6", "label": "fraud", "type": "account_swap", "risk": "red", "note": "메신저로 계좌 안내(변경 안내 문구 없음)"}
-{"id": "C12", "file": "tests/C12_KakaoTalk.txt", "channel": "messenger_kakao", "vendor": "V6", "label": "normal", "type": "normal", "risk": "green", "note": "메신저로 평소 계좌 안내"}
-{"id": "C13", "file": "tests/C13_WhatsApp.txt", "channel": "messenger_whatsapp", "vendor": "V8", "label": "fraud", "type": "account_swap", "risk": "red", "note": "메신저로 계좌 안내(변경 안내 문구 없음)"}
-{"id": "C14", "file": "tests/C14_WhatsApp.txt", "channel": "messenger_whatsapp", "vendor": "V8", "label": "normal", "type": "normal", "risk": "green", "note": "메신저로 평소 계좌 안내"}
+{"id": "C09", "file": "tests/C09.txt", "channel": "messenger_kakao", "vendor": "V4", "label": "fraud", "type": "account_swap", "risk": "red", "note": "메신저로 계좌 안내(변경 안내 문구 없음)"}
+{"id": "C10", "file": "tests/C10.txt", "channel": "messenger_kakao", "vendor": "V4", "label": "normal", "type": "normal", "risk": "green", "note": "메신저로 평소 계좌 안내"}
+{"id": "C11", "file": "tests/C11.txt", "channel": "messenger_kakao", "vendor": "V6", "label": "fraud", "type": "account_swap", "risk": "red", "note": "메신저로 계좌 안내(변경 안내 문구 없음)"}
+{"id": "C12", "file": "tests/C12.txt", "channel": "messenger_kakao", "vendor": "V6", "label": "normal", "type": "normal", "risk": "green", "note": "메신저로 평소 계좌 안내"}
+{"id": "C13", "file": "tests/C13.txt", "channel": "messenger_whatsapp", "vendor": "V8", "label": "fraud", "type": "account_swap", "risk": "red", "note": "메신저로 계좌 안내(변경 안내 문구 없음)"}
+{"id": "C14", "file": "tests/C14.txt", "channel": "messenger_whatsapp", "vendor": "V8", "label": "normal", "type": "normal", "risk": "green", "note": "메신저로 평소 계좌 안내"}
