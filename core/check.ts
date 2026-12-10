@@ -1,4 +1,4 @@
-// core/check.ts — ours 파이프라인: 사실 추출(Qwen qwen3.7-plus) → 사실별 검색(AutoRAG Lite) → 대조·인용 검사 → 등급(규칙) → 설명(Qwen qwen3.8-flash).
+// core/check.ts — ours 파이프라인: 사실 추출(Qwen qwen3.8-flash) → 사실별 검색(AutoRAG Lite) → 대조·인용 검사 → 등급(규칙) → 설명(Qwen qwen3.8-flash).
 import path from "node:path";
 import { extractFacts } from "./extract.js";
 import { compareFacts, verifyCitations, type FactResult, type TimelineEntry } from "./compare.js";

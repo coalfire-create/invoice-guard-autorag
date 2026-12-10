@@ -101,9 +101,16 @@ export function runAgent(doc: string, question: string, purpose: string, onEvent
       const revisions: string[] = [];
       let timedOut = false;
       const timer = setTimeout(() => { timedOut = true; try { agent.abort(); } catch { /* 무시 */ } }, deadline);
+      // 라이브러리는 Jev가 '1차 답으로 충분'이라 보면 검증 단계를 건너뛰고 preliminary 없이 complete만 낸다.
+      // 공식 API agent.steer()로 "원문 대조" 지시를 한 번 넣으면 검증 단계가 항상 돌고 1차 답이 preliminary로 나온다(AGENT_FORCE_VERIFY=0이면 끔).
+      const forceVerify = process.env.AGENT_FORCE_VERIFY !== "0";
+      let steeredOnce = false;
       try {
         for await (const ev of agent.searchDocumentsStream(question + SHORT) as AsyncIterable<any>) {
           if (timedOut) break;
+          if (forceVerify && !steeredOnce && ev.type === "progress" && ev.text !== "Reviewing the query.") {
+            steeredOnce = agent.steer("1차 답의 각 주장(날짜·계좌·확인 기록)을 공문·카톡·송장 원문으로 한 번 더 대조해 확인할 것.");
+          }
           if (ev.type === "progress" && process.env.AGENT_DEBUG) console.log(`  [agent progress ${(ms() / 1000).toFixed(1)}s] ${String(ev.text).slice(0, 140).replace(/\n/g, " ")}`);
           if (ev.type === "preliminary") {
             prelim = { text: String(ev.response?.answer ?? ""), citations: citationsOf(ev.response) };

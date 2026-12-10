@@ -15,7 +15,7 @@ function getClient() {
   return client;
 }
 
-export interface ChatOpts { model?: string; json?: boolean; doc: string | null; purpose: string; temperature?: number; maxTokens?: number }
+export interface ChatOpts { model?: string; json?: boolean; doc: string | null; purpose: string; temperature?: number; maxTokens?: number; timeoutMs?: number; retries?: number }
 
 /** 문자열 응답. json=true면 response_format json_object. */
 export async function chat(messages: { role: "system" | "user" | "assistant"; content: string }[], o: ChatOpts): Promise<string> {
@@ -25,8 +25,16 @@ export async function chat(messages: { role: "system" | "user" | "assistant"; co
     ...(o.maxTokens ? { max_tokens: o.maxTokens } : {}),
     ...(o.json ? { response_format: { type: "json_object" } } : {}),
   };
-  const res = await traced("qwen", { doc: o.doc, model, purpose: o.purpose },
-    () => getClient().chat.completions.create(body as any) as Promise<any>);
+  // timeoutMs가 있으면 그 시간에 끊고 retries번 다시(동시 호출이 몰려 한 건만 느려질 때 판정이 묶이지 않게)
+  const tries = 1 + (o.timeoutMs ? (o.retries ?? 1) : 0);
+  let res: any;
+  for (let i = 0; i < tries; i++) {
+    try {
+      res = await traced("qwen", { doc: o.doc, model, purpose: i ? `${o.purpose} (재시도)` : o.purpose },
+        () => getClient().chat.completions.create(body as any, o.timeoutMs ? { timeout: o.timeoutMs, maxRetries: 0 } : undefined) as Promise<any>);
+      break;
+    } catch (e) { if (i === tries - 1) throw e; }
+  }
   return String(res?.choices?.[0]?.message?.content ?? "");
 }
 
