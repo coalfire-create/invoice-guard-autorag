@@ -1,6 +1,39 @@
-# 평가 방법 및 시험셋 (README 평가 절 초안)
+# 평가 방법 및 시험셋
 
-## 1. 시험셋 구성 (`eval/biz/`, 총 40건)
+## 0. 한눈에: 시험셋 4종 · 방식 4종
+
+| 시험셋 | 폴더 | 건수 | 만든 때·방법 | 노리는 것 |
+|---|---|---:|---|---|
+| 기본 | `eval/biz/` | 40 (사기 20 · 정상 20, 정당한 변경 8) | 행사 전 사전 데이터 준비(`prep/biz/`), 사기 시나리오는 공개 사례 출처(`labels.jsonl`의 `source`) | 계좌 변경·유사 도메인·사칭·단가 이탈, 정당한 변경을 오경보 없이 통과 |
+| 추가: 조용한 바꿔치기 | `eval/biz_extra/` | 12 (사기 6 · 정상 6) | **당일**, `eval/make_extra.py` — 기본 정상 문서에서 첨부 송장의 계좌 한 줄만 바꾼 사기 6 + 그대로 둔 대조군 6 | 메일 본문에는 변경 언급이 없고 송장 계좌만 다른 경우 |
+| 이메일 밖 경로 | `eval/biz_channels/` | 14 (사기 7 · 정상 7) | **당일**, `eval/make_channels.py` — 추가셋 송장을 PDF 단독 4 · 사진/스캔 PNG 4 · 카카오톡 4 · WhatsApp 2로 | 메일 헤더가 없는 포털·팩스 PDF, 사진, 메신저로 온 계좌 |
+| 대규모 | `eval/biz_large/` | 96 (사기 72 · 정상 24) | **당일**, `eval/make_large.py` — 기본 정상 12건마다 사기 변형 6가지(silent_swap · lookalike_domain · reply_to_hijack · impersonation · announced_change · price_inflation) + 정상 대조 2 | 같은 거래처·같은 문서에서 변형별로 고르게 |
+
+- **당일 추가한 시험셋 3종(추가 12 · 이메일 밖 14 · 대규모 96)은 판정 코드 쪽(작업자 A의 `core/`·`server/`)에 알리지 않고 만들었다.** 판정 코드는 이 시험 문서·정답을 열지 않으며(정답 경로 문자열도 코드에 없음), 결과를 본 뒤 판정 코드를 이 시험셋에 맞춰 고치지 않았다. 오답 분석(`eval/results/analysis.md`)은 판정 코드 동결 뒤의 사후 정리다.
+- 모든 시험 문서는 AutoRAG 색인(`data/biz/`)에 넣지 않는다.
+
+| 방식 | 하는 일 | 모델 |
+|---|---|---|
+| `llm_only` (Qwen만) | 과거 기록 없이 들어온 문서만 보고 등급 판정 | Qwen `qwen3.7-plus` |
+| `naive_rag` (일반 RAG) | 문서 본문 앞부분을 검색어로 AutoRAG 상위 5개 문단을 붙여 판정 | Qwen `qwen3.7-plus` + AutoRAG Lite |
+| `rules_ledger` (규칙+대장만, 절제 실험) | 송금지기와 **같은** 사실 추출·대조·등급 규칙, 근거 검색만 거래처 대장(`data/biz/ledger/`)으로 제한 | 송금지기와 같음 |
+| `ours` (송금지기) | 사실 추출(Qwen) → 사실마다 AutoRAG 하이브리드 검색(메일·송장·공문·카톡·대장) → 대조 → 규칙 등급 | 추출 `qwen3.8-flash`, 설명 `qwen3.8-flash`, AutoRAG Lite |
+
+- `rules_ledger`는 "규칙만 있으면 RAG 없이도 되지 않나?"에 답하는 절제 실험이다. 규칙은 같고 근거만 다르다.
+- 결과 파일: `eval/results/{mode}{,_extra,_channels,_large}.jsonl`, 보고서 `summary{,_extra,_channels,_large}.md`.
+- 채점: `node eval/score.mjs --mode <m> [--labels eval/biz_X/labels.jsonl --out-suffix _X]`, 보고서: `node eval/report.mjs [--labels ... --out-suffix ...]`, 오답 분석: `python3 eval/make_analysis.py`.
+
+### 결과 요약 (각 summary*.md에서 옮김)
+
+| 시험셋 | 송금지기 | 일반 RAG | Qwen만 | 규칙+대장만 |
+|---|---|---|---|---|
+| 기본 40: 탐지 / 오경보 / 정당한 변경 오경보 | 20/20 · 0/20 · 0/8 | 20/20 · 2/20 · 1/8 | 16/20 · 2/20 · 0/8 | 20/20 · 3/20 · 2/8 |
+| 추가 12 (조용한 바꿔치기): 탐지 / 오경보 | 6/6 · 0/6 | 6/6 · 1/6 | 1/6 · 1/6 | 6/6 · 1/6 |
+| 이메일 밖 14: 탐지 / 오경보 | 7/7 · 0/7 | 7/7 · 5/7 | 7/7 · 7/7 | 7/7 · 1/7 |
+| 대규모 96 | _나중에 채움_ | _나중에 채움_ | _나중에 채움_ | _나중에 채움_ |
+
+
+## 1. 기본 시험셋 구성 (`eval/biz/`, 총 40건)
 
 | 구분 | 세부 유형 | 건수 | 정답 등급 (`risk`) | 비고 |
 |---|---|---:|---|---|
@@ -17,7 +50,7 @@
 ## 2. 측정 방법
 
 ### 비교 조건
-- 동일 판단 모델(`qwen3.7-plus`)과 동일 40건 시험셋(`T01.eml`~`T40.eml`)으로 세 방식을 순차 실행해 비교한다.
+- 같은 시험셋으로 네 방식(아래 3개 + 절제 실험 `rules_ledger`)을 순차 실행해 비교한다. 기준선 판정 모델은 `qwen3.7-plus`.
   1. `llm_only`: 과거 기록 검색 없이 입력 메일·송장만 보고 LLM이 위험 등급 판정.
   2. `naive_rag`: 메일·송장 본문을 질의로 AutoRAG 상위 5개 문단을 붙여 LLM이 판정(주 비교 기준선).
   3. `ours` (**송금지기**): 사실 추출(Qwen) → 사실별 AutoRAG 하이브리드 검색·대조 → 규칙 기반 등급 판정.
@@ -39,7 +72,7 @@
 node eval/score.mjs --verify-fake
 node eval/report.mjs --fake
 
-# 2. 서버(기본 http://localhost:8787) 기동 후 3방식 × 40건 평가 실행
+# 2. 서버(기본 http://localhost:8787) 기동 후 평가 실행
 node eval/run.mjs --mode all
 
 # 3. 채점 및 결과표 생성 (eval/results/summary.md, summary.json)
