@@ -2,6 +2,7 @@ import type { CheckResult, Citation, Fact, Risk, VerifyState } from "../types";
 import { RISK, STATUS, fieldLabel, fmtMs, fmtValue } from "../labels";
 import { AskPanel, type AskState } from "./AskPanel";
 import { CompareStrip, type CompareState } from "./CompareStrip";
+import { Timeline } from "./Timeline";
 
 const STAMP_COLOR: Record<Risk, string> = {
   red: "text-red",
@@ -142,6 +143,8 @@ export function AlertCard({
       <div className="border-t border-rule px-5 py-4">
         <p className="max-w-[68ch] text-[15px] leading-7">{r.summary}</p>
       </div>
+
+      <Timeline items={r.timeline} onPickCitation={onPickCitation} />
 
       <CompareStrip r={r} state={compare} onCompare={onCompare} />
 
