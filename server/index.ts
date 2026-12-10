@@ -70,8 +70,8 @@ app.post("/api/ask", async (c) => {
   c.header("content-type", "application/x-ndjson; charset=utf-8");
   return stream(c, async (s) => {
     await runAgent(id || "ask", q, "질문", (e) => {
-      if (e.event === "start") return;
-      void s.write(JSON.stringify({ event: e.event, text: e.text, citations: e.citations }) + "\n");
+      if (e.event === "start" || e.event === "progress") return;
+      void s.write(JSON.stringify({ event: e.event, text: e.text, citations: e.citations, phase: e.phase, docs: e.docs }) + "\n");
     });
   });
 });
