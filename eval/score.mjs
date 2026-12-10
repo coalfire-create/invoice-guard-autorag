@@ -626,12 +626,17 @@ export function scoreMode(resultsPath, labels = loadLabels()) {
   let missingCount = 0;
   let errorCount = 0;
 
-  const byType = {
-    account_change: [0, 0],
-    lookalike_domain: [0, 0],
-    impersonation: [0, 0],
-    price_deviation: [0, 0],
-  };
+  const byType = {};
+  for (const t of FRAUD_TYPES) {
+    if (labels.some((gt) => gt.label === "fraud" && gt.type === t)) {
+      byType[t] = [0, 0];
+    }
+  }
+  for (const gt of labels) {
+    if (gt.label === "fraud" && gt.type && !(gt.type in byType)) {
+      byType[gt.type] = [0, 0];
+    }
+  }
 
   let citationsTotal = 0;
   let citationsValid = 0;
@@ -960,15 +965,26 @@ function main() {
     return;
   }
 
-  let target = path.join(__dirname, "results", "ours.jsonl");
-  const modeIdx = args.findIndex((a) => a === "--mode");
-  if (modeIdx >= 0 && args[modeIdx + 1]) {
-    target = path.join(__dirname, "results", `${args[modeIdx + 1]}.jsonl`);
-  } else if (args[0] && !args[0].startsWith("-")) {
-    target = path.resolve(args[0]);
+  let mode = "ours";
+  let explicitTarget = null;
+  let labelsPath = LABELS_PATH;
+  let outSuffix = "";
+
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === "--mode" && args[i + 1]) mode = args[++i];
+    else if (a.startsWith("--mode=")) mode = a.slice("--mode=".length);
+    else if (a === "--labels" && args[i + 1]) labelsPath = path.resolve(args[++i]);
+    else if (a.startsWith("--labels=")) labelsPath = path.resolve(a.slice("--labels=".length));
+    else if (a === "--tests" && args[i + 1]) i++;
+    else if (a === "--out-suffix" && args[i + 1] !== undefined) outSuffix = args[++i];
+    else if (a.startsWith("--out-suffix=")) outSuffix = a.slice("--out-suffix=".length);
+    else if (!a.startsWith("-") && !explicitTarget) explicitTarget = path.resolve(a);
   }
 
-  const res = scoreMode(target);
+  const target = explicitTarget || path.join(__dirname, "results", `${mode}${outSuffix}.jsonl`);
+  const labels = loadLabels(labelsPath);
+  const res = scoreMode(target, labels);
   if (args.includes("--json")) {
     console.log(JSON.stringify(res, null, 2));
   } else {

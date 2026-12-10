@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const TESTS_DIR = path.join(__dirname, "biz", "tests");
+const DEFAULT_TESTS_DIR = path.join(__dirname, "biz", "tests");
 const DEFAULT_OUT_DIR = path.join(__dirname, "results");
 const ALL_MODES = ["ours", "naive_rag", "llm_only"];
 const VALID_MODES = new Set(ALL_MODES);
@@ -23,6 +23,9 @@ function parseArgs(argv) {
   const opts = {
     mode: "all",
     outDir: DEFAULT_OUT_DIR,
+    testsDir: DEFAULT_TESTS_DIR,
+    labelsPath: null,
+    outSuffix: "",
     limit: Infinity,
     timeoutMs: 120000,
   };
@@ -37,6 +40,18 @@ function parseArgs(argv) {
       opts.outDir = path.resolve(argv[++i]);
     } else if (a.startsWith("--out-dir=")) {
       opts.outDir = path.resolve(a.slice("--out-dir=".length));
+    } else if (a === "--tests" && argv[i + 1]) {
+      opts.testsDir = path.resolve(argv[++i]);
+    } else if (a.startsWith("--tests=")) {
+      opts.testsDir = path.resolve(a.slice("--tests=".length));
+    } else if (a === "--labels" && argv[i + 1]) {
+      opts.labelsPath = path.resolve(argv[++i]);
+    } else if (a.startsWith("--labels=")) {
+      opts.labelsPath = path.resolve(a.slice("--labels=".length));
+    } else if (a === "--out-suffix" && argv[i + 1] !== undefined) {
+      opts.outSuffix = argv[++i];
+    } else if (a.startsWith("--out-suffix=")) {
+      opts.outSuffix = a.slice("--out-suffix=".length);
     } else if (a === "--limit" && argv[i + 1]) {
       opts.limit = Number(argv[++i]);
     } else if (a.startsWith("--limit=")) {
@@ -47,7 +62,7 @@ function parseArgs(argv) {
       opts.timeoutMs = Number(a.slice("--timeout-ms=".length));
     } else if (a === "--help" || a === "-h") {
       console.log(
-        "Usage: node eval/run.mjs --mode ours|llm_only|naive_rag|all [--out-dir dir] [--limit N] [--timeout-ms N]"
+        "Usage: node eval/run.mjs --mode ours|llm_only|naive_rag|all [--tests dir] [--labels file] [--out-suffix suffix] [--out-dir dir] [--limit N] [--timeout-ms N]"
       );
       process.exit(0);
     }
@@ -56,17 +71,30 @@ function parseArgs(argv) {
   return opts;
 }
 
-function listTestEmls(limit) {
-  const files = fs
-    .readdirSync(TESTS_DIR)
-    .filter((f) => /^T\d+\.eml$/i.test(f))
-    .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+function listTestEmls(testsDir, labelsPath, limit) {
+  let items;
+  if (labelsPath) {
+    const rows = fs
+      .readFileSync(labelsPath, "utf8")
+      .split(/\r?\n/)
+      .filter((l) => l.trim())
+      .map((l) => JSON.parse(l));
+    items = rows.map((r) => ({
+      id: r.id,
+      absPath: path.resolve(testsDir, path.basename(r.eml)),
+    }));
+  } else {
+    const files = fs
+      .readdirSync(testsDir)
+      .filter((f) => /^[A-Z]+\d+\.eml$/i.test(f))
+      .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+    items = files.map((f) => ({
+      id: path.basename(f, path.extname(f)),
+      absPath: path.resolve(testsDir, f),
+    }));
+  }
 
-  const sliced = Number.isFinite(limit) && limit > 0 ? files.slice(0, limit) : files;
-  return sliced.map((f) => ({
-    id: path.basename(f, path.extname(f)),
-    absPath: path.resolve(TESTS_DIR, f),
-  }));
+  return Number.isFinite(limit) && limit > 0 ? items.slice(0, limit) : items;
 }
 
 async function checkOne(endpoint, emlAbsPath, mode, timeoutMs) {
@@ -134,10 +162,10 @@ async function checkOne(endpoint, emlAbsPath, mode, timeoutMs) {
   }
 }
 
-async function runMode(mode, tests, endpoint, outDir, timeoutMs) {
+async function runMode(mode, tests, endpoint, outDir, outSuffix, timeoutMs) {
   fs.mkdirSync(outDir, { recursive: true });
-  const finalPath = path.join(outDir, `${mode}.jsonl`);
-  const tmpPath = path.join(outDir, `${mode}.jsonl.tmp`);
+  const finalPath = path.join(outDir, `${mode}${outSuffix}.jsonl`);
+  const tmpPath = path.join(outDir, `${mode}${outSuffix}.jsonl.tmp`);
   fs.writeFileSync(tmpPath, "", "utf8");
 
   let okCount = 0;
@@ -182,11 +210,11 @@ async function main() {
 
   const base = (process.env.API_BASE || "http://localhost:8787").replace(/\/+$/, "");
   const endpoint = `${base}/api/check`;
-  const tests = listTestEmls(opts.limit);
+  const tests = listTestEmls(opts.testsDir, opts.labelsPath, opts.limit);
 
-  console.log(`Target: /api/check | modes=${modes.join(",")} | n=${tests.length}`);
+  console.log(`Target: /api/check | modes=${modes.join(",")} | n=${tests.length} | suffix=${opts.outSuffix || "(none)"}`);
   for (const m of modes) {
-    await runMode(m, tests, endpoint, opts.outDir, opts.timeoutMs);
+    await runMode(m, tests, endpoint, opts.outDir, opts.outSuffix, opts.timeoutMs);
   }
 }
 
