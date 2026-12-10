@@ -1,6 +1,6 @@
 // core/baselines.ts — 기준선 llm_only(문서만 보고 판정) · naive_rag(메일+송장 본문으로 AutoRAG Lite 상위 5개 문단을 붙여 판정). 둘 다 Qwen qwen3.7-plus(enable_thinking:false, JSON 모드)가 등급을 정한다.
 import path from "node:path";
-import { readMail } from "./extract.js";
+import { ingest } from "./ingest.js";
 import { chatJson, QWEN_MODEL } from "./qwen.js";
 import { search } from "./retrieve.js";
 import type { CheckResult } from "./check.js";
@@ -20,8 +20,8 @@ function normRisk(v: unknown): Risk {
 
 export async function checkBaseline(emlPath: string, mode: "llm_only" | "naive_rag"): Promise<CheckResult> {
   const t0 = Date.now();
-  const m = await readMail(emlPath);
-  const docText = `[메일 제목] ${m.subject}\n[발신] ${m.from.name ?? ""} <${m.from.email ?? ""}>${m.replyTo.email && m.replyTo.email !== m.from.email ? `\n[Reply-To] ${m.replyTo.email}` : ""}\n[본문]\n${m.body.slice(0, 2000)}\n\n[첨부 송장]\n${m.attachmentText.slice(0, 3000) || "(없음)"}`;
+  const m = await ingest(emlPath);
+  const docText = `[경로] ${m.channel}${m.messenger ? `(${m.messenger})` : ""}\n[메일 제목] ${m.subject}\n[발신] ${m.from.name ?? ""} <${m.from.email ?? ""}>${m.replyTo.email && m.replyTo.email !== m.from.email ? `\n[Reply-To] ${m.replyTo.email}` : ""}\n[본문]\n${m.body.slice(0, 2000)}\n\n[첨부 송장]\n${m.attachmentText.slice(0, 3000) || "(없음)"}`;
 
   let context = "";
   if (mode === "naive_rag") {
@@ -36,7 +36,7 @@ export async function checkBaseline(emlPath: string, mode: "llm_only" | "naive_r
   const q = await chatJson<any>([{ role: "system", content: SYSTEM }, { role: "user", content: user }],
     { model: QWEN_MODEL, doc: m.id, purpose: mode === "naive_rag" ? "기준선 판정(일반 RAG)" : "기준선 판정(LLM만)", maxTokens: 400 });
   return {
-    id: m.id, file: path.basename(emlPath), eml: path.resolve(emlPath), mode, vendor: null, risk: normRisk(q.risk), facts: [],
+    id: m.id, file: path.basename(emlPath), eml: path.resolve(emlPath), channel: m.channel, ...(m.messenger ? { messenger: m.messenger } : {}), mode, vendor: null, risk: normRisk(q.risk), facts: [],
     headline: String(q.headline ?? ""), summary: String(q.summary ?? ""), timing_ms: Date.now() - t0,
   };
 }

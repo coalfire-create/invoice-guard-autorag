@@ -35,8 +35,8 @@ export function decideRisk(f: Facts, vendor: Vendor | null, facts: FactResult[],
 
   for (const fr of facts) if (/^items\[\d+\]\.unit_price$/.test(fr.field) && fr.status === "mismatch")
     yellow.push(`단가 ${fr.value}이(가) 이력 단가 ${fr.expected}보다 10% 넘게 다르고, 조정 공문이 없습니다.`);
-  if (name?.status === "mismatch" && dom?.status === "match")
-    yellow.push(`처음 보는 담당자 이름(${name.value})입니다. 도메인은 평소와 같습니다.`);
+  if (name?.status === "mismatch" && (dom?.status === "match" || !dom))
+    yellow.push(dom ? `처음 보는 담당자 이름(${name.value})입니다. 도메인은 평소와 같습니다.` : `처음 보는 담당자 이름(${name.value})입니다.`);
 
   if (red.length) return { risk: "red", headline: red[0], reasons: [...red, ...yellow] };
   if (yellow.length) {
