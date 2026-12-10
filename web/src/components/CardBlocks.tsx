@@ -1,5 +1,6 @@
 // 경고 카드 본문 블록: 숫자 비교(계좌·단가) / 요구한 것 목록. 판정은 바꾸지 않는다(보여 주기만).
-import type { CheckResult, Fact } from "../types";
+import type { CheckResult, Citation, Fact } from "../types";
+import { Banknote, Clock, File, FileText, Landmark } from "lucide-react";
 import { baseName, fieldLabel, fmtValue, scrub, type ChannelKey } from "../labels";
 
 const digitsOf = (v: unknown) => String(v ?? "").replace(/\D/g, "");
@@ -32,18 +33,36 @@ function DiffNumber({ value, other, tone }: { value: unknown; other: unknown; to
 }
 
 /** 확인된 계좌의 근거: timeline에서 같은 값의 가장 최근 줄 → 없으면 첫 인용 파일(날짜 없이) */
-function accountEvidence(r: CheckResult, f: Fact): string | null {
+function accountEvidence(r: CheckResult, f: Fact): { date?: string; file: string } | null {
   const want = digitsOf(f.expected);
   const hits = (r.timeline ?? []).filter((t) => t.field === "bank.account" && digitsOf(t.value) === want);
   if (hits.length) {
     const last = [...hits].sort((a, b) => a.date.localeCompare(b.date)).pop()!;
-    return `${last.date} · ${baseName(last.file)}`;
+    return { date: last.date, file: last.file };
   }
   const c = f.citations[0];
-  return c ? baseName(c.file) : null;
+  return c ? { file: c.file } : null;
 }
 
-export function DiffBlock({ r }: { r: CheckResult }) {
+/** '근거: 파일' — 누르면 출처 뷰어로. 같은 파일의 인용이 있으면 그 문단으로, 없으면 값으로 찾는다 */
+function EvidenceLink({ f, ev, onPick }: { f: Fact; ev: { date?: string; file: string }; onPick?: (c: Citation) => void }) {
+  const cite = f.citations.find((c) => c.file === ev.file) ?? { file: ev.file, quote: String(f.expected ?? "") };
+  return (
+    <button
+      type="button"
+      onClick={() => onPick?.(cite)}
+      className="inline-flex items-center gap-1 rounded-[6px] px-1 text-[12px] text-muted transition-colors duration-150 hover:bg-paper hover:text-ink-soft"
+      title="원문 열기"
+    >
+      근거:
+      {ev.date ? <span>{ev.date} ·</span> : null}
+      <File className="h-3 w-3" aria-hidden />
+      <span className="underline decoration-rule underline-offset-2">{baseName(ev.file)}</span>
+    </button>
+  );
+}
+
+export function DiffBlock({ r, onPickCitation }: { r: CheckResult; onPickCitation?: (c: Citation) => void }) {
   const acct = r.facts.find((f) => f.field === "bank.account" && f.status === "mismatch");
   const prices = r.facts.filter((f) => /^items\[\d+\]\.unit_price$/.test(f.field) && f.status === "mismatch");
   if (!acct && !prices.length) return null;
@@ -57,7 +76,10 @@ export function DiffBlock({ r }: { r: CheckResult }) {
             <span className="text-[13px] text-muted">확인된 계좌</span>
             <span className="flex flex-wrap items-baseline gap-x-3">
               <DiffNumber value={acct.expected} other={acct.value} tone="good" />
-              {accountEvidence(r, acct) ? <span className="text-[12px] text-muted">근거: {accountEvidence(r, acct)}</span> : null}
+              {(() => {
+                const ev = accountEvidence(r, acct);
+                return ev ? <EvidenceLink f={acct} ev={ev} onPick={onPickCitation} /> : null;
+              })()}
             </span>
           </div>
         </div>
@@ -68,7 +90,7 @@ export function DiffBlock({ r }: { r: CheckResult }) {
             const now = Number(f.value);
             const was = Number(f.expected);
             const pct = isFinite(now) && isFinite(was) && was ? Math.round(((now - was) / was) * 100) : null;
-            const src = f.citations[0] ? baseName(f.citations[0].file) : null;
+            const src = f.citations[0] ? { file: f.citations[0].file } : null;
             return (
               <li key={f.field} className="flex flex-wrap items-baseline gap-x-2 text-[15px]">
                 <span className="w-[6.5rem] text-[13px] text-muted">{fieldLabel(f.field)}</span>
@@ -82,7 +104,7 @@ export function DiffBlock({ r }: { r: CheckResult }) {
                     {pct}%
                   </span>
                 ) : null}
-                {src ? <span className="text-[12px] text-muted">근거: {src}</span> : null}
+                {src ? <EvidenceLink f={f} ev={src} onPick={onPickCitation} /> : null}
               </li>
             );
           })}
@@ -94,6 +116,17 @@ export function DiffBlock({ r }: { r: CheckResult }) {
 
 // 돈이 걸린 요청(UI 강조만, 판정과 무관)
 const HOT = /계좌|송금|입금|변경|자회사|긴급/;
+// '계좌 변경 없음 안내'처럼 부정·유지 표현이면 돈이 걸린 요청으로 보지 않는다
+const NEG = /없음|없습니다|없이|그대로|동일|변경 ?없|않/;
+const isHot = (c: string) => HOT.test(c) && !NEG.test(c);
+/** 요구 종류 아이콘: 계좌 / 송금·입금 / 기한 / 송장·서류 */
+function kindIcon(c: string) {
+  if (/계좌|은행/.test(c)) return Landmark;
+  if (/송금|입금|지급|선금|결제|대금/.test(c)) return Banknote;
+  if (/기한|이내|까지|마감|지연|일정/.test(c)) return Clock;
+  if (/송장|서류|청구서|첨부|공문|영수증|B\/L|인보이스/.test(c)) return FileText;
+  return null;
+}
 
 export function ClaimsList({ claims, ch }: { claims?: string[]; ch: ChannelKey }) {
   if (!claims?.length) return null;
@@ -105,7 +138,8 @@ export function ClaimsList({ claims, ch }: { claims?: string[]; ch: ChannelKey }
       </h3>
       <ol className="mt-2 divide-y divide-rule-soft">
         {claims.map((c, i) => {
-          const hot = HOT.test(c);
+          const hot = isHot(c);
+          const Icon = kindIcon(c);
           return (
             <li key={i} className="flex items-start gap-3 py-2.5 text-[15px] leading-[1.5] text-ink-soft">
               <span
@@ -115,7 +149,10 @@ export function ClaimsList({ claims, ch }: { claims?: string[]; ch: ChannelKey }
               >
                 {i + 1}
               </span>
-              <span className="min-w-0 flex-1">{scrub(c)}</span>
+              <span className="flex min-w-0 flex-1 items-start gap-1.5">
+                {Icon ? <Icon className="mt-[3px] h-4 w-4 shrink-0 text-muted" aria-hidden strokeWidth={1.8} /> : null}
+                <span>{scrub(c)}</span>
+              </span>
               {hot ? <span className="mt-[1px] shrink-0 rounded-[6px] bg-red-wash px-1.5 py-0.5 text-[11px] font-bold text-red">돈이 걸린 요청</span> : null}
             </li>
           );
@@ -126,12 +163,6 @@ export function ClaimsList({ claims, ch }: { claims?: string[]; ch: ChannelKey }
 }
 
 // ── Qwen 설명 상자 ──
-const TONE: Record<string, { bar: string; bg: string }> = {
-  red: { bar: "bg-red", bg: "bg-[#FFF5F5]" },
-  yellow: { bar: "bg-amber-ink", bg: "bg-[#FFFAEF]" },
-  green: { bar: "bg-green", bg: "bg-[#F0FBF6]" },
-  gray: { bar: "bg-gray", bg: "bg-soft" },
-};
 
 // 이메일 | 도메인 | 계좌·긴 숫자 | 금액·퍼센트·숫자
 const TOKEN =
@@ -193,29 +224,48 @@ function Marked({ text, facts }: { text: string; facts: Fact[] }) {
   return <>{out}</>;
 }
 
+// 행동을 권하는 문장(마지막에 오는 '~확인해 주세요' 류)
+const ACTION = /(주십시오|주세요|하세요|하십시오|바랍니다|해야 합니다|필요합니다)[.!]?$/;
+
 export function QwenBox({ r, model }: { r: CheckResult; model?: string | null }) {
   if (!r.summary) return null;
-  const tone = TONE[r.risk] ?? TONE.gray;
   // 문장마다 줄을 바꾼다(마침표·물음표·느낌표 뒤, 또는 원래 줄바꿈)
   const sentences = scrub(r.summary)
     .split(/(?<=[.!?。])\s+|\n+/)
     .map((x) => x.trim())
     .filter(Boolean);
+  const action = sentences.length > 1 && ACTION.test(sentences[sentences.length - 1]) ? sentences[sentences.length - 1] : null;
+  const body = action ? sentences.slice(0, -1) : sentences;
+  const [first, ...rest] = body;
   return (
-    <section aria-label="Qwen 설명" className={`relative overflow-hidden rounded-[16px] ${tone.bg} py-4 pl-6 pr-5`}>
-      <span className={`absolute inset-y-0 left-0 w-[3px] ${tone.bar}`} aria-hidden />
+    <section aria-label="Qwen 설명" className="rounded-[16px] bg-soft p-5">
       <div className="flex items-center gap-2">
         <span className="rounded-[6px] bg-violet-wash px-1.5 py-0.5 text-[11px] font-bold text-violet">Qwen</span>
         <h3 className="text-[14px] font-bold text-ink">Qwen이 정리한 이유</h3>
         {model ? <span className="ml-auto text-[12px] text-muted">{model}</span> : null}
       </div>
-      <div className="mt-2 space-y-1.5 text-[15px] leading-[1.6] text-[#333D4B]">
-        {sentences.map((s, i) => (
-          <p key={i}>
-            <Marked text={s} facts={r.facts} />
+      {first ? (
+        <p className="mt-3 text-[16px] font-bold leading-[1.55] text-ink">
+          <Marked text={first} facts={r.facts} />
+        </p>
+      ) : null}
+      {rest.length ? (
+        <div className="mt-1.5 space-y-1 text-[15px] leading-[1.6] text-ink-soft">
+          {rest.map((x, i) => (
+            <p key={i}>
+              <Marked text={x} facts={r.facts} />
+            </p>
+          ))}
+        </div>
+      ) : null}
+      {action ? (
+        <div className="mt-3 flex gap-3 border-t border-rule pt-3 text-[15px] leading-[1.6] text-ink-soft">
+          <span className="mt-[3px] shrink-0 text-[12px] font-semibold text-muted">할 일</span>
+          <p>
+            <Marked text={action} facts={r.facts} />
           </p>
-        ))}
-      </div>
+        </div>
+      ) : null}
     </section>
   );
 }
