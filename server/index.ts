@@ -25,6 +25,10 @@ const ready = initRetrieval().catch((e) => { console.error("[AutoRAG Lite] 초�
 
 const results: CheckResult[] = []; // ours 결과(최신 먼저), 메모리에만
 
+// 최근 trace 200개(새로고침해도 실행 기록 유지). trace에는 원래 키·URL이 없다(core/trace.ts).
+const traces: unknown[] = [];
+bus.on("event", (ev: any) => { if (ev?.type === "trace") { traces.push(ev); if (traces.length > 200) traces.shift(); } });
+
 app.post("/api/check", async (c) => {
   let body: any;
   try { body = await c.req.json(); } catch { return c.json({ error: "JSON 본문이 필요합니다" }, 400); }
@@ -45,13 +49,18 @@ app.post("/api/check", async (c) => {
     }
     if (isAttachment) return c.json({ skipped: true, file: path.basename(emlPath), reason: `같은 이름의 메일(${path.basename(sib)})의 첨부로 보고 메일에서 함께 검사합니다` });
   }
-  if (!["ours", "llm_only", "naive_rag"].includes(mode)) return c.json({ error: "mode는 ours | llm_only | naive_rag" }, 400);
+  if (!["ours", "llm_only", "naive_rag", "rules_ledger"].includes(mode)) return c.json({ error: "mode는 ours | llm_only | naive_rag | rules_ledger" }, 400);
 
   const id = path.basename(emlPath).replace(/\.[^.]+$/, "");
   const fromInbox = body?.verify === true || body?.source === "automate";
   if (fromInbox) emitTrace("autorag-automate", { doc: id, model: null, purpose: `inbox ${path.basename(emlPath)}` });
 
   await ready;
+  if (mode === "rules_ledger") {
+    // 절제 실험: 규칙 동일, 근거=대장만. 결과 목록·SSE result에는 넣지 않음(ours만)
+    try { return c.json(await checkOurs(emlPath, "rules_ledger")); }
+    catch (e) { const msg = safeError(e); console.error(`[check rules_ledger] ${id} 실패: ${msg}`); return c.json({ error: msg, id }, 500); }
+  }
   if (mode !== "ours") {
     try { return c.json(await checkBaseline(emlPath, mode)); }
     catch (e) { const msg = safeError(e); console.error(`[check ${mode}] ${id} 실패: ${msg}`); return c.json({ error: msg, id }, 500); }
@@ -90,6 +99,7 @@ app.post("/api/ask", async (c) => {
 });
 
 app.get("/api/results", (c) => c.json(results));
+app.get("/api/traces", (c) => c.json(traces));
 
 app.get("/api/events", (c) =>
   streamSSE(c, async (stream) => {

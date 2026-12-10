@@ -1,4 +1,5 @@
 // core/ingest.ts — 들어온 파일의 경로(channel)를 정하고 본문 + 보낸 사람 정보를 돌려준다. 메일(.eml)·PDF(unpdf)·이미지(Qwen 이미지 읽기 qwen-vl-ocr, 안 되면 qwen3-vl-plus)·메신저 내보내기(.txt: 카카오톡/WhatsApp).
+import "dotenv/config";
 import path from "node:path";
 import { readFile } from "node:fs/promises";
 import OpenAI from "openai";
@@ -53,7 +54,10 @@ async function ocrImage(abs: string, doc: string): Promise<{ text: string; model
 // 카카오톡: "[이름] [오전 9:02] 내용" / WhatsApp: "12/10/26, 10:41 - 이름: 내용" (또는 "[12/10/26, 10:41:05] 이름: 내용")
 const KAKAO = /^\[([^\]]+)\]\s*\[(?:오전|오후|AM|PM)?\s*[\d:]+\s*(?:AM|PM)?\]\s*(.*)$/i;
 const WA = /^\[?(\d{1,4}[./-]\d{1,2}[./-]\d{1,4}),?\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AP]M)?\]?\s*(?:-\s*)?([^:]{1,60}):\s*(.*)$/i;
-const SELF = /한빛|hanbit|김서연|박준호|한다은|^나$|^me$|^you$/i;
+// 우리 회사(구매자) 쪽 사람 이름: .env BUYER_STAFF(쉼표 구분). 없으면 지금 값.
+const BUYER_STAFF = (process.env.BUYER_STAFF || "한빛,hanbit,김서연,박준호,한다은").split(",").map((x) => x.trim()).filter(Boolean);
+const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const SELF = new RegExp(`${BUYER_STAFF.map(esc).join("|")}|^나$|^me$|^you$`, "i");
 
 function parseMessenger(text: string) {
   const lines = text.split(/\r?\n/);
