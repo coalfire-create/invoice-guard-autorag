@@ -1,4 +1,4 @@
-// core/risk.ts — 위험 등급 규칙(CONTRACT 표 그대로). 모델 호출 없음: LLM은 등급을 정하지 않는다.
+// core/risk.ts — 위험 등급 규칙(CONTRACT 표 그대로 + duplicate_invoice: 과거 송장·메일에 같은 송장번호면 빨강). 모델 호출 없음: LLM은 등급을 정하지 않는다.
 import type { FactResult, Vendor, CompareOutput } from "./compare.js";
 import type { Facts } from "./extract.js";
 
@@ -26,6 +26,9 @@ export function decideRisk(f: Facts, vendor: Vendor | null, facts: FactResult[],
       : `계좌가 이력의 계좌(${acc.expected ?? "대장"})와 다릅니다.`);
   if (dom?.status === "mismatch" && flags.lookalike)
     red.push(`발신 도메인 ${dom.value}은 이력에 없고, 기존 거래처 도메인 ${flags.lookalike}과 비슷합니다(유사 도메인).`);
+  const inv = get(facts, "invoice_no");
+  if (inv?.status === "mismatch")  // duplicate_invoice: 과거 송장·메일에 같은 송장번호
+    red.push(`이미 받은 송장번호예요(이중 청구 의심): ${inv.value}이(가) 과거 기록 ${inv.seen_count}건에 있습니다.`);
   if (rep?.status === "mismatch")
     red.push(`회신 주소(Reply-To) ${rep.value}가 발신 도메인과 다릅니다.`);
   if (dom?.status === "mismatch" && !flags.lookalike && requestsPayment(f))
